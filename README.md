@@ -1,29 +1,29 @@
-# ZAP-[NazwaZespolu] — [Nazwa systemu]
+# ZAP-Fanta — Internetowa wypożyczalnia filmów
 
 > Projekt systemu informatycznego realizowany w ramach przedmiotu **Zaawansowany projekt zespołowy cz. 1**.
 > Produktem semestru jest **Zwarty Dokument Projektowy** (bez implementacji).
 
 | | |
 |---|---|
-| **Temat** | nr [__] z listy tematów: [pełna nazwa tematu] |
-| **Klient (Zamawiający)** | [organizacja z opisu tematu] — w roli Zamawiającego: prowadzący zajęcia |
-| **Grupa zajęciowa** | [G1 / G2] |
-| **Bieżąca wersja** | [v0.1 / v0.5 / v0.9 / v1.0] — patrz [Releases](../../releases) |
-| **Status** | [w opracowaniu / do przeglądu / do odbioru / odebrany / odebrany warunkowo] |
+| **Zespół** | Fanta |
+| **Temat** | System internetowej wypożyczalni filmów z dostępem na 72 godziny |
+| **Zgoda prowadzącego** | Prowadzący zaakceptował temat własny zespołu. |
+| **Klient (Zamawiający)** | Niewielki, fikcyjny operator VOD. W rolę zamawiającego wciela się prowadzący zajęcia. |
+| **Grupa zajęciowa** | Do ustalenia |
+| **Bieżąca wersja** | W przygotowaniu — [wydania projektu](https://github.com/Prado8822/ZAP-Fanta/releases) |
+| **Status** | W opracowaniu |
 
 ## Zespół
 
 | Imię i nazwisko | Rola | Login GitHub |
 |---|---|---|
-| [ ] | Project Manager | @[ ] |
-| [ ] | Analityk Biznesowy | @[ ] |
-| [ ] | Architekt Systemu | @[ ] |
-| [ ] | Projektant Danych i Bezpieczeństwa | @[ ] |
-| [ ] | QA / Tech Writer | @[ ] |
+| Ivan Karabut | Project Manager (PM), analityk biznesowy | [@Prado8822](https://github.com/Prado8822) |
 
-## Cel systemu (2–3 zdania)
+## Cel systemu
 
-[Dla kogo powstaje system, jaki problem rozwiązuje i jaka jest najważniejsza korzyść biznesowa.]
+Klient wypożyczalni może samodzielnie wybrać film, opłacić jego wypożyczenie i sprawdzić, ile czasu pozostało na oglądanie.
+Okres 72 godzin rozpoczyna się, gdy system po raz pierwszy zezwoli klientowi na odtworzenie filmu.
+Dzięki temu klient zachowuje pełne 72 godziny na oglądanie, a operator może ograniczyć liczbę zgłoszeń dotyczących terminu wygaśnięcia dostępu.
 
 ## Zwarty Dokument Projektowy
 
