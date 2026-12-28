@@ -18,6 +18,9 @@
 | Imię i nazwisko | Rola | Login GitHub |
 |---|---|---|
 | Ivan Karabut | Project Manager (PM), analityk biznesowy | [@Prado8822](https://github.com/Prado8822) |
+| Nazar Honcharuk | Architekt systemu, projektant danych i bezpieczeństwa | [@OwenSide](https://github.com/OwenSide) |
+
+Obaj członkowie zespołu przygotowują dokumentację i wzajemnie recenzują swoje zmiany. Właściciel każdego rozdziału odpowiada za jego kompletność.
 
 ## Cel systemu
 
@@ -29,14 +32,14 @@ Dzięki temu klient zachowuje pełne 72 godziny na oglądanie, a operator może 
 
 | Rozdz. | Plik | Właściciel | Status |
 |---|---|---|---|
-| — | [Strona tytułowa, historia zmian, spis treści](docs/00_zwarty_dokument.md) | QA / Tech Writer | ☐ |
-| 1 | [Karta Projektu i Uzasadnienie Biznesowe](docs/01_karta_projektu.md) | PM | ☐ |
-| 2 | [Specyfikacja Wymagań Systemowych](docs/02_wymagania.md) | Analityk + QA | ☐ |
-| 3 | [Architektura Systemu i Decyzje Technologiczne](docs/03_architektura.md) | Architekt | ☐ |
-| 4 | [Szczegółowy Projekt Danych i Logiki](docs/04_dane_i_logika.md) | Projektant Danych + Architekt | ☐ |
-| 5 | [Bezpieczeństwo, Infrastruktura i Eksploatacja](docs/05_bezpieczenstwo_eksploatacja.md) | Projektant Danych i Bezpieczeństwa | ☐ |
-| 6 | [Matryca Śledzenia Wymagań](docs/06_macierz_sledzenia.md) | QA / Tech Writer | ☐ |
-| — | [Rejestr decyzji architektonicznych (ADR)](docs/adr/README.md) | Architekt | ☐ |
+| — | [Strona tytułowa, historia zmian, spis treści](docs/00_zwarty_dokument.md) | Ivan Karabut | ☐ |
+| 1 | [Karta Projektu i Uzasadnienie Biznesowe](docs/01_karta_projektu.md) | Ivan Karabut | ☐ |
+| 2 | [Specyfikacja Wymagań Systemowych](docs/02_wymagania.md) | Ivan Karabut | ☐ |
+| 3 | [Architektura Systemu i Decyzje Technologiczne](docs/03_architektura.md) | Nazar Honcharuk | ☐ |
+| 4 | [Szczegółowy Projekt Danych i Logiki](docs/04_dane_i_logika.md) | Nazar Honcharuk | ☐ |
+| 5 | [Bezpieczeństwo, Infrastruktura i Eksploatacja](docs/05_bezpieczenstwo_eksploatacja.md) | Nazar Honcharuk | ☐ |
+| 6 | [Matryca Śledzenia Wymagań](docs/06_macierz_sledzenia.md) | Nazar Honcharuk | ☐ |
+| — | [Rejestr decyzji architektonicznych (ADR)](docs/adr/README.md) | Nazar Honcharuk | ☐ |
 
 Statusy: ☐ nie rozpoczęto · ◐ w opracowaniu · ☑ zrecenzowane i scalone.
 
