@@ -10,7 +10,42 @@ NFR bez liczby i warunków pomiaru; diagram bez ścieżki błędu; inne nazwy ak
 
 ## 2.1. Aktorzy systemu (role użytkowników i uprawnienia)
 
-Gość (ACT-01) wyszukuje film bez logowania. Klient (ACT-02) ma konto i po zalogowaniu może zamówić film. Pełne profile aktorów i zakresy uprawnień pozostają do opracowania.
+| ID | Aktor | Cel i odpowiedzialność | Uwierzytelnianie | Interesariusz |
+|---|---|---|---|---|
+| <a name="act-01"></a>ACT-01 | Gość | Chce znaleźć film i poznać cenę przed założeniem konta. Może zarejestrować konto klienta. | Bez logowania | [INT-02](01_karta_projektu.md#int-02) Widzowie |
+| <a name="act-02"></a>ACT-02 | Klient | Chce obejrzeć wybrany film i wiedzieć, kiedy wygasa dostęp. Składa i opłaca zamówienie, a w historii sprawdza termin wygaśnięcia wypożyczenia. | Logowanie na konto klienta | [INT-02](01_karta_projektu.md#int-02) Widzowie |
+| <a name="act-03"></a>ACT-03 | Redaktor katalogu | Chce udostępnić widzom ofertę z poprawną ceną. Sprawdza opis filmu i cenę wypożyczenia przed publikacją. | Logowanie na konto z uprawnieniami redaktora | [INT-03](01_karta_projektu.md#int-03) Redakcja katalogu |
+
+Administrator infrastruktury ([INT-04](01_karta_projektu.md#int-04)) diagnozuje awarie na podstawie zapisów zdarzeń. W MVP nie ma odrębnej roli w aplikacji ani dostępu do zamówień przez interfejs użytkownika.
+
+### Macierz uprawnień
+
+<a name="uprawnienia"></a>**✔** oznacza operację dozwoloną, **✖** — zabronioną, a **własne** — dozwoloną wyłącznie w odniesieniu do zasobów zalogowanego użytkownika.
+
+| Operacja | Gość (ACT-01) | Klient (ACT-02) | Redaktor katalogu (ACT-03) |
+|---|:---:|:---:|:---:|
+| Wyszukanie filmu i odczyt ceny opublikowanej oferty ([FR-01](#fr-01)) | ✔ | ✔ | ✔ |
+| Rejestracja konta klienta | ✔ | ✖ | ✖ |
+| Dostęp do konta po zalogowaniu ([FR-02](#fr-02) dla klienta) | ✖ | własne | własne |
+| Wylogowanie z bieżącej sesji | ✖ | własne | własne |
+| Złożenie zamówienia ([FR-03](#fr-03)) | ✖ | ✔ | ✖ |
+| Odczyt listy zamówień, szczegółów i statusu zamówienia | ✖ | własne | ✖ |
+| Zlecenie płatności za zamówienie ([FR-04](#fr-04)) | ✖ | własne | ✖ |
+| Przekazanie wyniku płatności w imieniu operatora | ✖ | ✖ | ✖ |
+| Odczyt historii wypożyczeń i terminu wygaśnięcia | ✖ | własne | ✖ |
+| Żądanie odtworzenia filmu z wypożyczenia ([FR-05](#fr-05)) | ✖ | własne | ✖ |
+| Zakończenie seansu | ✖ | własne | ✖ |
+| Publikacja oferty filmu z opisem i ceną | ✖ | ✖ | ✔ |
+
+**Logowanie.** Formularz logowania jest publiczny. Do chwili poprawnego uwierzytelnienia każdy ma uprawnienia gościa, także po błędnej próbie logowania. Rejestracja konta klienta nie nadaje uprawnień redaktora.
+
+**Własność zasobu.** System przypisuje nowe zamówienie do konta zalogowanego klienta. Przy każdej operacji na zamówieniu, wypożyczeniu lub seansie sprawdza, czy zasób należy do tego konta. W przykładzie z [GWT-03](#gwt-03) klient widzi na liście tylko swoje zamówienie A. Nawet znając identyfikator cudzego zamówienia B, nie może odczytać jego szczegółów, zapłacić za nie ani uruchomić filmu na jego podstawie.
+
+**Płatność i seans.** Wynik płatności przekazuje [operator płatności](01_karta_projektu.md#int-05). Odrzucona płatność nie daje prawa do filmu. Dla opłaconego wypożyczenia okres 72 godzin biegnie od pierwszej zgody na odtworzenie. Odmowa nie rozpoczyna odliczania, a kolejna zgoda nie przesuwa terminu.
+
+**Do uzgodnienia.** Kto nadaje i odbiera uprawnienia redaktora? Kto zatwierdza cenę przed publikacją? Jak wycofanie oferty wpływa na opłacone wypożyczenia? Ilu użytkowników przewiduje zamawiający w każdej roli?
+
+[Powiązania w matrycy](06_macierz_sledzenia.md#powiazania-aktorow) wskazują, które uprawnienia mają już scenariusze akceptacji.
 
 ## 2.2. Modele procesów biznesowych
 
