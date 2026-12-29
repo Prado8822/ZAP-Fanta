@@ -25,17 +25,19 @@ Administrator infrastruktury ([INT-04](01_karta_projektu.md#int-04)) diagnozuje 
 | Operacja | Gość (ACT-01) | Klient (ACT-02) | Redaktor katalogu (ACT-03) |
 |---|:---:|:---:|:---:|
 | Wyszukanie filmu i odczyt ceny opublikowanej oferty ([FR-01](#fr-01)) | ✔ | ✔ | ✔ |
-| Rejestracja konta klienta | ✔ | ✖ | ✖ |
+| Rejestracja konta klienta ([FR-06](#fr-06)) | ✔ | ✖ | ✖ |
 | Dostęp do konta po zalogowaniu ([FR-02](#fr-02) dla klienta) | ✖ | własne | własne |
 | Wylogowanie z bieżącej sesji | ✖ | własne | własne |
 | Złożenie zamówienia ([FR-03](#fr-03)) | ✖ | ✔ | ✖ |
-| Odczyt listy zamówień, szczegółów i statusu zamówienia | ✖ | własne | ✖ |
+| Odczyt listy zamówień, szczegółów i statusu zamówienia ([FR-09](#fr-09)) | ✖ | własne | ✖ |
 | Zlecenie płatności za zamówienie ([FR-04](#fr-04)) | ✖ | własne | ✖ |
 | Przekazanie wyniku płatności w imieniu operatora | ✖ | ✖ | ✖ |
-| Odczyt historii wypożyczeń i terminu wygaśnięcia | ✖ | własne | ✖ |
-| Żądanie odtworzenia filmu z wypożyczenia ([FR-05](#fr-05)) | ✖ | własne | ✖ |
-| Zakończenie seansu | ✖ | własne | ✖ |
-| Publikacja oferty filmu z opisem i ceną | ✖ | ✖ | ✔ |
+| Odczyt historii wypożyczeń i terminu wygaśnięcia ([FR-09](#fr-09)) | ✖ | własne | ✖ |
+| Żądanie odtworzenia filmu z wypożyczenia ([FR-05](#fr-05), [FR-08](#fr-08)) | ✖ | własne | ✖ |
+| Zakończenie własnego seansu przed terminem | ✖ | własne | ✖ |
+| Publikacja oferty filmu z opisem i ceną ([FR-07](#fr-07)) | ✖ | ✖ | ✔ |
+
+Wygaśnięcie dostępu według [FR-08](#fr-08) następuje automatycznie. Klient może wcześniej zakończyć własny seans. W obu przypadkach obowiązuje [RB-04](#rb-04).
 
 **Logowanie.** Formularz logowania jest publiczny. Do chwili poprawnego uwierzytelnienia każdy ma uprawnienia gościa, także po błędnej próbie logowania. Rejestracja konta klienta nie nadaje uprawnień redaktora.
 
@@ -61,15 +63,22 @@ W tabeli w rozdziale 2.3 podano nazwy procesów, które porządkują historie. M
 
 <!-- Priorytet MoSCoW: Must / Should / Could / Won't. Kryteria akceptacji Given/When/Then — obowiązkowo dla każdego Must. -->
 
-### Zestawienie
+[Zestawienie dziewięciu historii Must Have](#zestawienie) zamyka tę sekcję. Każda historia ma dwa podstawowe scenariusze i co najmniej jeden [dodatkowy przypadek graniczny](#przypadki-graniczne).
 
-| ID | Tytuł | User Story | Aktor | Priorytet | Proces | Moduł |
-|---|---|---|---|---|---|---|
-| [FR-01](#fr-01) | Wyszukanie filmu | Jako gość chcę wyszukać film po tytule, aby poznać cenę wypożyczenia przed założeniem konta. | Gość (ACT-01) | Must Have | Zamówienie i płatność | [MOD-02](01_karta_projektu.md#mod-02) |
-| [FR-02](#fr-02) | Logowanie | Jako klient chcę zalogować się na swoje konto, aby uzyskać dostęp do własnych zamówień. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-01](01_karta_projektu.md#mod-01) |
-| [FR-03](#fr-03) | Złożenie zamówienia | Jako klient chcę zamówić wypożyczenie wybranego filmu, aby przed zapłatą sprawdzić tytuł i kwotę należności. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-03](01_karta_projektu.md#mod-03) |
-| [FR-04](#fr-04) | Płatność za zamówienie | Jako klient chcę opłacić swoje zamówienie, aby uzyskać prawo do uruchomienia filmu. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-04](01_karta_projektu.md#mod-04) |
-| [FR-05](#fr-05) | Pierwsze odtworzenie filmu | Jako klient chcę uruchomić opłacony film, aby wykorzystać pełne 72 godziny na oglądanie od pierwszej zgody na odtworzenie. | Klient (ACT-02) | Must Have | Uruchomienie i zakończenie seansu | [MOD-05](01_karta_projektu.md#mod-05) |
+### Reguły biznesowe i źródła decyzji
+
+Zakres MVP i sposób liczenia 72 godzin wynikają z [karty projektu, rozdz. 1.3](01_karta_projektu.md#mod-05). Role i dostęp do własnych zasobów określa [macierz uprawnień](#uprawnienia). [Matryca śledzenia](06_macierz_sledzenia.md#zrodla-fr) wskazuje źródło potrzeby i reguły dla każdej historii. Propozycje zespołu wymagają uzgodnienia z zamawiającym.
+
+| Reguła | Zakres MVP lub otwarta kwestia | Propozycja lub sposób weryfikacji | Źródło w karcie projektu |
+|---|---|---|---|
+| <a name="rb-01"></a>RB-01 Cena zamówienia | Cena widoczna przy składaniu zamówienia pochodzi z opublikowanej oferty. | **Propozycja zespołu.** Kwotę i walutę zapisujemy w chwili złożenia zamówienia. Późniejsze zmiany oferty nie zmieniają tej należności. | [MOD-02](01_karta_projektu.md#mod-02), [MOD-03](01_karta_projektu.md#mod-03), [MOD-06](01_karta_projektu.md#mod-06) |
+| <a name="rb-02"></a>RB-02 Potwierdzenie zapłaty | Prawo do filmu powstaje po potwierdzeniu zapłaty przez operatora. Odrzucenie płatności nie daje prawa. | **Propozycja zespołu.** Każdą transakcję rozpoznajemy po unikalnym identyfikatorze. Sprawdzamy zgodność zamówienia, kwoty i waluty. Przy rozbieżności wstrzymujemy przyznanie prawa do wyjaśnienia sprawy. Na jedno zamówienie przypada najwyżej jedno prawo, także po powtórzeniu potwierdzenia. Gdy wynik jest nieznany, sprawdzamy go przed ponownym obciążeniem. | [MOD-04](01_karta_projektu.md#mod-04), [INT-05](01_karta_projektu.md#int-05), [ZAL-02](01_karta_projektu.md#zal-02) |
+| <a name="rb-03"></a>RB-03 Pierwsza zgoda | Pierwsza zgoda na odtworzenie w ramach danego wypożyczenia rozpoczyna okres 72 godzin. Zapłata i odmowa dostępu nie rozpoczynają odliczania. | **Propozycja zespołu.** Początek i koniec zapisujemy razem w UTC, tylko raz dla danego wypożyczenia, także przy równoczesnych żądaniach. | [MOD-05](01_karta_projektu.md#mod-05), [ZAL-01](01_karta_projektu.md#zal-01) |
+| <a name="rb-04"></a>RB-04 Koniec dostępu | Od pierwszej zgody można wznawiać seans wyłącznie przed upływem 72 godzin. Zatrzymanie i ponowne uruchomienie nie zmieniają terminu. W chwili wygaśnięcia ustaje również dostęp do trwającego seansu. | **Do sprawdzenia z dostawcą.** Jak przerwać transmisję dokładnie w chwili wygaśnięcia? Żadna zgoda na rozpoczęcie ani kontynuację seansu nie może sięgać poza ten termin. | [MOD-05](01_karta_projektu.md#mod-05), [INT-06](01_karta_projektu.md#int-06), [ZAL-03](01_karta_projektu.md#zal-03) |
+| <a name="rb-05"></a>RB-05 Równoczesne seanse | Zamawiający ma rozstrzygnąć, czy liczyć urządzenia, czy seanse. | **Propozycja zespołu.** Najwyżej dwa aktywne seanse na konto. Przy jednym wolnym miejscu tylko jedno z dwóch równoczesnych żądań może je zająć. Ponowienie tego samego żądania nie zajmuje kolejnego miejsca. Zakończenie lub wygaśnięcie seansu zwalnia miejsce. | [MOD-05](01_karta_projektu.md#mod-05) |
+| <a name="rb-06"></a>RB-06 Koniec oferty | Zamawiający ma określić skutki wycofania oferty dla już opłaconych zamówień. | **Propozycja zespołu.** Po wycofaniu oferty nie można jej zamówić. Zachowujemy historię i opłacone prawa do filmu na dotychczasowych warunkach. | [MOD-02](01_karta_projektu.md#mod-02), [MOD-03](01_karta_projektu.md#mod-03), [MOD-05](01_karta_projektu.md#mod-05), [MOD-06](01_karta_projektu.md#mod-06) |
+
+**Otwarte pytania.** Kto zatwierdza cenę i co zrobić, gdy zmieni się przed złożeniem zamówienia? Jak rozliczyć opóźnioną wpłatę po anulowaniu lub zwrot? Ile czasu może upłynąć od zapłaty do pierwszej zgody i jak potraktować awarię po jej wydaniu? Jak rozpoznać ponowienie żądania i kiedy zwolnić miejsce po zerwaniu połączenia?
 
 ### Kryteria akceptacji
 
@@ -155,9 +164,106 @@ Kwoty, tytuły filmów i oznaczenia zamówień to dane przykładowe. Każdy scen
 - **When** Klient żąda odtworzenia filmu z zamówienia B.
 - **Then** System odmawia odtworzenia i informuje o braku potwierdzonej zapłaty. Nie zapisuje początku ani końca okresu 72 godzin.
 
-**Granica 72 godzin.** Kolejna zgoda na odtworzenie tego samego wypożyczenia nie zmienia terminu wygaśnięcia. W przykładzie z GWT-09 system odmawia dostępu już w piątek o 20.00 UTC. [Przykład w matrycy](06_macierz_sledzenia.md#granica-czasu) pokazuje też odmowę przed pierwszą zgodą i wznowienie seansu.
+#### FR-06: Rejestracja konta klienta
 
-**Do uzgodnienia z zamawiającym.** [Karta projektu](01_karta_projektu.md) pozostawia otwarte pytania o zmianę ceny, sposób potwierdzenia kwoty i obsługę opóźnionych lub powtórzonych potwierdzeń płatności. Trzeba też ustalić, ile czasu klient ma na pierwszy seans i co zrobić, gdy po udzieleniu zgody dostawca nie uruchomi filmu.
+<a name="fr-06"></a>[MOD-01](01_karta_projektu.md#mod-01) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-06)
+
+Na potrzeby scenariuszy zespół przyjął, że identyfikator logowania musi być unikalny. Wybór identyfikatora i zakres danych rejestracyjnych wymagają uzgodnienia.
+
+<a name="gwt-11"></a>**GWT-11 — Nowe konto**
+
+- **Given** Gość podał komplet wymaganych danych. Identyfikator logowania „widz17” jest wolny.
+- **When** Gość zatwierdza rejestrację.
+- **Then** System potwierdza utworzenie jednego konta „widz17” z rolą klienta. Konto pozwala się zalogować i nie daje uprawnień redaktora.
+
+<a name="gwt-12"></a>**GWT-12 — Zajęty identyfikator**
+
+- **Given** Istnieje jedno konto „widz17” z zamówieniem A.
+- **When** Gość wysyła formularz rejestracji z tym samym identyfikatorem.
+- **Then** System odmawia rejestracji. Nadal istnieje jedno konto „widz17”, a gość nie uzyskuje dostępu do A.
+
+#### FR-07: Publikacja oferty filmu
+
+<a name="fr-07"></a>[MOD-06](01_karta_projektu.md#mod-06) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-07)
+
+<a name="gwt-13"></a>**GWT-13 — Oferta dostępna w katalogu**
+
+- **Given** Zalogowany redaktor katalogu przygotował opis filmu „Latarnia” i cenę wypożyczenia 9 zł. W katalogu nie ma jeszcze oferty tego filmu.
+- **When** Redaktor publikuje ofertę.
+- **Then** W katalogu pojawia się jedna oferta filmu „Latarnia” z podanym opisem i ceną 9 zł. Klient może ją wybrać do zamówienia.
+
+<a name="gwt-14"></a>**GWT-14 — Próba publikacji przez klienta**
+
+- **Given** Zalogowany klient bez uprawnień redaktora zna tytuł, opis i cenę filmu „Latarnia”. W katalogu nie ma tego filmu.
+- **When** Klient wysyła żądanie publikacji oferty.
+- **Then** System odmawia publikacji z powodu braku uprawnień. W katalogu nadal nie ma oferty filmu „Latarnia”.
+
+#### FR-08: Wygaśnięcie dostępu do filmu
+
+<a name="fr-08"></a>[MOD-05](01_karta_projektu.md#mod-05) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-08)
+
+<a name="gwt-15"></a>**GWT-15 — Sekunda przed wygaśnięciem**
+
+- **Given** Zalogowany klient otrzymał pierwszą zgodę na odtworzenie we wtorek o 20:00:00 UTC. Zakończył poprzedni seans i spełnia pozostałe warunki dostępu.
+- **When** W piątek o 19:59:59 UTC klient ponownie uruchamia film z tego wypożyczenia.
+- **Then** System udziela zgody tylko na pozostałą sekundę. Historia nadal wskazuje, że dostęp wygasa w piątek o 20:00:00 UTC.
+
+<a name="gwt-16"></a>**GWT-16 — Dokładnie po 72 godzinach**
+
+- **Given** Pierwszą zgodę na odtworzenie klient otrzymał we wtorek o 20:00:00 UTC. Jest zalogowany i nie ma innego wypożyczenia tego filmu.
+- **When** W piątek o 20:00:00 UTC klient próbuje wznowić seans.
+- **Then** System odmawia dostępu i informuje o wygaśnięciu wypożyczenia. Nie powstaje nowy seans. Termin wygaśnięcia pozostaje bez zmian.
+
+#### FR-09: Historia wypożyczeń i stan zamówienia
+
+<a name="fr-09"></a>[MOD-03](01_karta_projektu.md#mod-03) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-09)
+
+<a name="gwt-17"></a>**GWT-17 — Własne zamówienia na różnych etapach**
+
+- **Given** Zalogowany klient ma trzy zamówienia. Wypożyczenie z A wygasa w piątek o 20:00 UTC. Operator odrzucił płatność za C. Klient opłacił D i jeszcze nie uzyskał pierwszej zgody. Zamówienie B należy do innego klienta.
+- **When** W piątek o 18:00 UTC klient otwiera historię na swoim koncie.
+- **Then** Widoczne są wyłącznie A, C i D. Przy A klient widzi potwierdzenie zapłaty, termin 20:00 UTC i 2 godziny do końca. Przy C widzi odrzucenie płatności i brak prawa do filmu, bez terminu wygaśnięcia. Przy D widzi potwierdzenie zapłaty i informację, że 72 godziny jeszcze nie biegną.
+
+<a name="gwt-18"></a>**GWT-18 — Cudze zamówienie**
+
+- **Given** Zalogowany klient zna identyfikator zamówienia B należącego do innego klienta.
+- **When** Klient podaje identyfikator B, aby odczytać szczegóły tego zamówienia.
+- **Then** System odmawia dostępu. Odpowiedź nie zawiera tytułu, kwoty, stanu płatności, terminu dostępu ani danych właściciela B.
+
+### Dodatkowe przypadki graniczne
+
+<a name="przypadki-graniczne"></a>Scenariusze oznaczone jako propozycje pokazują skutki rozważanych reguł. [Przykład w matrycy](06_macierz_sledzenia.md#granica-czasu) łączy zapłatę, pierwszą zgodę, wznowienie i wygaśnięcie w jednym przebiegu.
+
+| Scenariusz i wymaganie | Given | When | Then |
+|---|---|---|---|
+| <a name="gwt-19"></a>GWT-19 · [FR-01](#fr-01) | Jedyną ofertę filmu „Latarnia” przygotowano do publikacji, ale jeszcze jej nie opublikowano. | Gość wpisuje w wyszukiwarce tytuł „Latarnia”. | Lista jest pusta. Gość nie widzi roboczej ceny. |
+| <a name="gwt-20"></a>GWT-20 · [FR-02](#fr-02) | Wylogowany redaktor ma konto z uprawnieniami do publikacji. | Redaktor podaje poprawne dane logowania. | Uzyskuje dostęp do publikacji. Nie uzyskuje dostępu do historii klientów. |
+| <a name="gwt-21"></a>GWT-21 · [FR-03](#fr-03) | Klient złożył zamówienie A za 12 zł. Cena w katalogu wzrosła do 15 zł. | Klient otwiera podsumowanie A. | **Propozycja RB-01.** Kwota do zapłaty za A nadal wynosi 12 zł. |
+| <a name="gwt-22"></a>GWT-22 · [FR-04](#fr-04) | Operator potwierdził transakcję P dla A. Klient ma z tego zamówienia jedno prawo do filmu. | Operator ponownie przesyła potwierdzenie P. | **Propozycja RB-02.** A nadal daje jedno prawo. Powiadomienie nie uruchamia odliczania. |
+| <a name="gwt-23"></a>GWT-23 · [FR-05](#fr-05) | Klient ma opłacone wypożyczenie bez daty aktywacji i jeden trwający seans innego filmu. | Klient równocześnie wysyła dwa różne żądania pierwszego odtworzenia z tego wypożyczenia. | **Propozycja RB-05.** Jedna zgoda i jedna odmowa. Łącznie trwają dwa seanse. Pierwsza zgoda wyznacza jeden termin wygaśnięcia zgodnie z RB-03. |
+| <a name="gwt-24"></a>GWT-24 · [FR-06](#fr-06) | Gość ma komplet danych do rejestracji. | Gość próbuje zarejestrować się z rolą redaktora. | System odmawia nadania roli redaktora. Gość nie może publikować ofert. |
+| <a name="gwt-25"></a>GWT-25 · [FR-07](#fr-07) | Zalogowany redaktor przygotował opis filmu bez ceny. | Redaktor próbuje opublikować ofertę. | System wskazuje brak ceny. Oferta nie pojawia się w katalogu. |
+| <a name="gwt-26"></a>GWT-26 · [FR-08](#fr-08) | Trwa seans z wypożyczenia aktywowanego we wtorek o 20:00:00 UTC. | Nadchodzi piątek, 20:00:00 UTC. | Dostęp wygasa. System nie przedłuża seansu, a odtwarzanie ustaje. Możliwość przerwania transmisji wymaga potwierdzenia u dostawcy. |
+| <a name="gwt-27"></a>GWT-27 · [FR-09](#fr-09) | Gość zna identyfikator zamówienia A. | Gość żąda szczegółów A. | System wymaga logowania i nie zwraca danych zamówienia. |
+| <a name="gwt-28"></a>GWT-28 · [FR-09](#fr-09) | Zalogowany redaktor zna identyfikator konta klienta. | Redaktor żąda historii wypożyczeń tego klienta. | System odmawia dostępu i nie zwraca żadnego wpisu. |
+| <a name="gwt-29"></a>GWT-29 · [FR-09](#fr-09) | Oferta została wycofana. Opłacone wypożyczenie klienta ma wygasnąć w piątek o 20:00 UTC. | Klient otwiera historię w czwartek. | **Propozycja RB-06.** Wpis nadal jest widoczny, a dostęp pozostaje aktywny do godziny 20:00 UTC w piątek. |
+| <a name="gwt-30"></a>GWT-30 · [FR-05](#fr-05) | Klient ma już dwa aktywne seanse i trzecie opłacone wypożyczenie bez daty aktywacji. | Klient próbuje po raz pierwszy odtworzyć trzeci film. | **Propozycja RB-05.** System odmawia z powodu limitu. Nadal trwają dwa seanse. Dla trzeciego wypożyczenia odliczanie nie rozpoczyna się. |
+| <a name="gwt-31"></a>GWT-31 · [FR-04](#fr-04) | Zalogowany klient zna identyfikator cudzego nieopłaconego zamówienia B. | Klient zleca płatność za B. | System odmawia. Do operatora nie trafia żadne zlecenie, a B pozostaje nieopłacone. |
+| <a name="gwt-32"></a>GWT-32 · [FR-05](#fr-05) | Zalogowany klient zna identyfikator cudzego opłaconego wypożyczenia bez daty aktywacji. | Klient żąda odtworzenia w ramach tego wypożyczenia. | System odmawia dostępu. Nie powstaje seans, a okres 72 godzin właściciela nie zaczyna biec. |
+
+### Zestawienie
+
+| ID | Tytuł | User Story | Aktor | Priorytet | Proces | Moduł |
+|---|---|---|---|---|---|---|
+| [FR-01](#fr-01) | Wyszukanie filmu | Jako gość chcę wyszukać film po tytule, aby poznać cenę wypożyczenia przed założeniem konta. | Gość (ACT-01) | Must Have | Zamówienie i płatność | [MOD-02](01_karta_projektu.md#mod-02) |
+| [FR-02](#fr-02) | Logowanie | Jako klient chcę zalogować się na swoje konto, aby uzyskać dostęp do własnych zamówień. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-01](01_karta_projektu.md#mod-01) |
+| [FR-03](#fr-03) | Złożenie zamówienia | Jako klient chcę zamówić wypożyczenie wybranego filmu, aby przed zapłatą sprawdzić tytuł i kwotę należności. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-03](01_karta_projektu.md#mod-03) |
+| [FR-04](#fr-04) | Płatność za zamówienie | Jako klient chcę opłacić swoje zamówienie, aby uzyskać prawo do uruchomienia filmu. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-04](01_karta_projektu.md#mod-04) |
+| [FR-05](#fr-05) | Pierwsze odtworzenie filmu | Jako klient chcę uruchomić opłacony film, aby wykorzystać pełne 72 godziny na oglądanie od pierwszej zgody na odtworzenie. | Klient (ACT-02) | Must Have | Uruchomienie i zakończenie seansu | [MOD-05](01_karta_projektu.md#mod-05) |
+| [FR-06](#fr-06) | Rejestracja konta klienta | Jako gość chcę założyć konto klienta, aby móc zamówić wybrany film we własnym imieniu. | Gość (ACT-01) | Must Have | Zamówienie i płatność | [MOD-01](01_karta_projektu.md#mod-01) |
+| [FR-07](#fr-07) | Publikacja oferty filmu | Jako redaktor katalogu chcę opublikować ofertę filmu z opisem i ceną, aby widz mógł znaleźć film i zamówić go za podaną kwotę. | Redaktor katalogu (ACT-03) | Must Have | Publikacja oferty | [MOD-06](01_karta_projektu.md#mod-06) |
+| [FR-08](#fr-08) | Wygaśnięcie dostępu do filmu | Jako klient chcę móc wznowić seans do chwili wygaśnięcia wypożyczenia, aby wykorzystać opłacony czas i wiedzieć, kiedy dostęp się kończy. | Klient (ACT-02) | Must Have | Uruchomienie i zakończenie seansu | [MOD-05](01_karta_projektu.md#mod-05) |
+| [FR-09](#fr-09) | Historia wypożyczeń i stan zamówienia | Jako klient chcę sprawdzić w historii stan własnego zamówienia, aby ustalić, czy mogę już obejrzeć film i ile czasu mi pozostało. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-03](01_karta_projektu.md#mod-03) |
 
 ## 2.4. Wymagania niefunkcjonalne (ISO/IEC 25010)
 

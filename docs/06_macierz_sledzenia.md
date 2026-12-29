@@ -27,8 +27,8 @@ Każdy wiersz wskazuje, od kogo pozyskać dane do pomiaru. Wartości bazowe i do
 | Miernik | Interesariusze i dane | Moduły | Co sprawdzić w wymaganiach |
 |---|---|---|---|
 | [CEL-01](01_karta_projektu.md#cel-01) Odsetek zamówień z prawem przyznanym w ciągu 60 s | Widz [INT-02](01_karta_projektu.md#int-02) czeka na dostęp. Operator [INT-05](01_karta_projektu.md#int-05) potwierdza zapłatę, a administrator [INT-04](01_karta_projektu.md#int-04) pomaga zestawić czasy zdarzeń. | [MOD-03](01_karta_projektu.md#mod-03), [MOD-04](01_karta_projektu.md#mod-04) | W [FR-03](02_wymagania.md#fr-03) powstaje zamówienie. W [FR-04](02_wymagania.md#fr-04) czas mierzymy od potwierdzenia zapłaty do przyznania prawa. Zamówienie uwzględniamy dopiero po potwierdzeniu zapłaty, nawet jeśli operator odrzucił wcześniejszą próbę. |
-| [CEL-02](01_karta_projektu.md#cel-02) Zgłoszenia o terminie dostępu | Właściciel [INT-01](01_karta_projektu.md#int-01) zestawia zgłoszenia widzów [INT-02](01_karta_projektu.md#int-02) z liczbą wypożyczeń. Dostawca [INT-06](01_karta_projektu.md#int-06) pomaga wyjaśnić przerwy w seansie. | [MOD-03](01_karta_projektu.md#mod-03), [MOD-04](01_karta_projektu.md#mod-04), [MOD-05](01_karta_projektu.md#mod-05) | [FR-02](02_wymagania.md#fr-02) umożliwia dostęp do własnych zamówień. [FR-04](02_wymagania.md#fr-04) określa przyznanie prawa, a [FR-05](02_wymagania.md#fr-05) początek odliczania. Zgłoszenia liczymy poza systemem zgodnie z [OUT-04](01_karta_projektu.md#out-04). |
-| [CEL-03](01_karta_projektu.md#cel-03) Oferty bez korekty ceny | Redakcja [INT-03](01_karta_projektu.md#int-03) wskazuje w dzienniku przyczynę zmiany ceny. | [MOD-06](01_karta_projektu.md#mod-06), [MOD-02](01_karta_projektu.md#mod-02), [MOD-03](01_karta_projektu.md#mod-03) | [FR-01](02_wymagania.md#fr-01) i [FR-03](02_wymagania.md#fr-03) pokazują cenę widzowi. Do pomiaru potrzebne są zapisy redakcji o publikacji i korektach. Wymaganie dotyczące publikacji oferty pozostaje do opisania. |
+| [CEL-02](01_karta_projektu.md#cel-02) Zgłoszenia o terminie dostępu | Właściciel [INT-01](01_karta_projektu.md#int-01) zestawia zgłoszenia widzów [INT-02](01_karta_projektu.md#int-02) z liczbą wypożyczeń. Dostawca [INT-06](01_karta_projektu.md#int-06) pomaga wyjaśnić przerwy w seansie. | [MOD-03](01_karta_projektu.md#mod-03), [MOD-04](01_karta_projektu.md#mod-04), [MOD-05](01_karta_projektu.md#mod-05) | [FR-02](02_wymagania.md#fr-02) umożliwia dostęp do własnych zamówień. [FR-04](02_wymagania.md#fr-04) określa przyznanie prawa, a [FR-05](02_wymagania.md#fr-05) początek odliczania. Termin wygaśnięcia określa [FR-08](02_wymagania.md#fr-08), a klient sprawdza go w [FR-09](02_wymagania.md#fr-09). Zgłoszenia liczymy poza systemem zgodnie z [OUT-04](01_karta_projektu.md#out-04). |
+| [CEL-03](01_karta_projektu.md#cel-03) Oferty bez korekty ceny | Redakcja [INT-03](01_karta_projektu.md#int-03) wskazuje w dzienniku przyczynę zmiany ceny. | [MOD-06](01_karta_projektu.md#mod-06), [MOD-02](01_karta_projektu.md#mod-02), [MOD-03](01_karta_projektu.md#mod-03) | [FR-01](02_wymagania.md#fr-01) i [FR-03](02_wymagania.md#fr-03) pokazują cenę widzowi. Do pomiaru potrzebne są zapisy redakcji o publikacji i korektach. Punktem wyjścia do pomiaru jest publikacja oferty w [FR-07](02_wymagania.md#fr-07). |
 
 ### Aktorzy i zakres dostępu
 
@@ -36,9 +36,9 @@ Każdy wiersz wskazuje, od kogo pozyskać dane do pomiaru. Wartości bazowe i do
 
 | Interesariusz | Aktor | Powiązanie z wymaganiami i modułami | Granica dostępu do sprawdzenia |
 |---|---|---|---|
-| [INT-02](01_karta_projektu.md#int-02) | [ACT-01](02_wymagania.md#act-01) Gość | [FR-01](#wiersz-fr-01) obejmuje publiczne wyszukiwanie. W [GWT-06](02_wymagania.md#gwt-06) gość nie może złożyć zamówienia. | Gość nie odczyta listy ani szczegółów zamówienia, nawet gdy zna jego identyfikator. |
-| [INT-02](01_karta_projektu.md#int-02) | [ACT-02](02_wymagania.md#act-02) Klient | [FR-02](#wiersz-fr-02) ogranicza listę do własnych zamówień. [FR-03](#wiersz-fr-03) przypisuje zamówienie do konta. [FR-04](#wiersz-fr-04) i [FR-05](#wiersz-fr-05) rozdzielają płatność i zgodę na odtworzenie. | W [GWT-03](02_wymagania.md#gwt-03) klient widzi tylko A. Trzeba jeszcze sprawdzić, czy system odrzuca próby odczytu, zapłaty i odtworzenia po podaniu identyfikatora cudzego zamówienia B. |
-| [INT-03](01_karta_projektu.md#int-03) | [ACT-03](02_wymagania.md#act-03) Redaktor katalogu | Po zalogowaniu w [MOD-01](01_karta_projektu.md#mod-01) publikuje ofertę w [MOD-06](01_karta_projektu.md#mod-06). Oferta trafia do [MOD-02](01_karta_projektu.md#mod-02). | Redaktor może opublikować ofertę, ale nie może odczytać zamówień ani historii wypożyczeń klientów. Brakuje jeszcze scenariuszy publikacji. |
+| [INT-02](01_karta_projektu.md#int-02) | [ACT-01](02_wymagania.md#act-01) Gość | [FR-01](#wiersz-fr-01) obejmuje publiczne wyszukiwanie. [FR-06](#wiersz-fr-06) pozwala założyć konto klienta. W [GWT-06](02_wymagania.md#gwt-06) gość nie może złożyć zamówienia. | Odmowę odczytu zamówienia opisuje [GWT-27](02_wymagania.md#gwt-27), a próbę uzyskania uprawnień redaktora [GWT-24](02_wymagania.md#gwt-24). |
+| [INT-02](01_karta_projektu.md#int-02) | [ACT-02](02_wymagania.md#act-02) Klient | [FR-02](#wiersz-fr-02) ogranicza listę do własnych zamówień. [FR-03](#wiersz-fr-03) przypisuje zamówienie do konta. [FR-04](#wiersz-fr-04) i [FR-05](#wiersz-fr-05) rozdzielają płatność i zgodę na odtworzenie. | W [GWT-03](02_wymagania.md#gwt-03) klient widzi tylko A. [FR-08](#wiersz-fr-08) ogranicza czas dostępu. W [FR-09](#wiersz-fr-09) klient widzi własną historię. Próba odczytu cudzego B kończy się odmową ([GWT-18](02_wymagania.md#gwt-18)). |
+| [INT-03](01_karta_projektu.md#int-03) | [ACT-03](02_wymagania.md#act-03) Redaktor katalogu | Po zalogowaniu w [MOD-01](01_karta_projektu.md#mod-01) publikuje ofertę w [MOD-06](01_karta_projektu.md#mod-06). Oferta trafia do [MOD-02](01_karta_projektu.md#mod-02). | Redaktor może opublikować ofertę, ale nie może odczytać zamówień ani historii wypożyczeń klientów. Publikację opisuje [FR-07](#wiersz-fr-07), a odmowę odczytu historii [GWT-28](02_wymagania.md#gwt-28). |
 | [INT-04](01_karta_projektu.md#int-04) | Brak roli w aplikacji | Administrator diagnozuje opóźnienia opisane przy [CEL-01](01_karta_projektu.md#cel-01). | Dostęp do zapisów zdarzeń nie daje uprawnień klienta ani redaktora. |
 
 ### Założenia, ograniczenia i ryzyka
@@ -48,7 +48,7 @@ Każdy wiersz wskazuje, od kogo pozyskać dane do pomiaru. Wartości bazowe i do
 | [ZAL-01](01_karta_projektu.md#zal-01) | [FR-04](02_wymagania.md#fr-04), [FR-05](02_wymagania.md#fr-05) | Czy klient może odłożyć aktywację bez limitu? [Przykład 72 godzin](#granica-czasu) zakłada, że może poczekać do następnego dnia. |
 | [ZAL-02](01_karta_projektu.md#zal-02) | [MOD-04](01_karta_projektu.md#mod-04), [INT-05](01_karta_projektu.md#int-05) | Jak powiązać opóźnione potwierdzenie z zamówieniem i sprawdzić wynik wcześniejszej próby płatności? |
 | [ZAL-03](01_karta_projektu.md#zal-03) | [MOD-05](01_karta_projektu.md#mod-05), [INT-06](01_karta_projektu.md#int-06) | Jak dostawca przerywa seans, gdy upływa czas wypożyczenia? |
-| [OGR-01](01_karta_projektu.md#ogr-01) | [OUT-05](01_karta_projektu.md#out-05) | Czy każdą z pięciu historii można zrealizować online w przeglądarce? |
+| [OGR-01](01_karta_projektu.md#ogr-01) | [OUT-05](01_karta_projektu.md#out-05) | Czy każdą z dziewięciu historii można zrealizować online w przeglądarce? |
 | [OGR-02](01_karta_projektu.md#ogr-02) | [FR-01](02_wymagania.md#fr-01), [FR-03](02_wymagania.md#fr-03), [FR-04](02_wymagania.md#fr-04) | Czy oferta, zamówienie i płatność mają używać wyłącznie PLN? Kwoty w scenariuszach są przykładowe. |
 | [R-01](01_karta_projektu.md#r-01) | Karta projektu, rozdz. 1.1–1.3 | Czy odpowiedzi zamawiającego uwzględniono we wszystkich powiązanych wymaganiach? |
 | [R-02](01_karta_projektu.md#r-02) | Recenzje, rozdz. 1.4 | Czy uzgodniono czas pracy obu osób i termin recenzji? |
@@ -60,23 +60,43 @@ Każdy wiersz wskazuje, od kogo pozyskać dane do pomiaru. Wartości bazowe i do
 <a name="granica-czasu"></a>Wszystkie godziny podano w UTC. W przykładzie zakładamy, że klient może odłożyć pierwszy seans do następnego dnia.
 
 1. W poniedziałek o 18.00 operator potwierdza płatność ([MOD-04](01_karta_projektu.md#mod-04)). Odliczanie jeszcze się nie zaczyna.
-2. We wtorek o 19.55 system odmawia dostępu. Dopiero o 20.00 po raz pierwszy zezwala na odtworzenie ([MOD-05](01_karta_projektu.md#mod-05)). Od tej chwili biegną 72 godziny.
+2. We wtorek o 19.55 system odmawia dostępu. Dopiero o 20.00 po raz pierwszy zezwala na odtworzenie ([GWT-09](02_wymagania.md#gwt-09)). Od tej chwili biegną 72 godziny.
 3. Wznowienie seansu w czwartek nie przesuwa terminu widocznego w historii ([MOD-03](01_karta_projektu.md#mod-03)).
-4. W piątek o 20.00 wypożyczenie wygasa. System odmawia kolejnego uruchomienia.
+4. W piątek o 19:59:59 UTC można jeszcze wznowić seans na sekundę ([GWT-15](02_wymagania.md#gwt-15)). O 20:00:00 UTC dostęp wygasa. System odmawia wznowienia ([GWT-16](02_wymagania.md#gwt-16)) i kończy dostęp także podczas seansu ([GWT-26](02_wymagania.md#gwt-26)).
 
 ## 6.1. Wymagania funkcjonalne
 
-Każdy identyfikator FR prowadzi do kryteriów akceptacji w rozdziale 2.3. Pierwszy scenariusz w parze opisuje powodzenie, drugi — brak wyniku lub odmowę.
+Każdy identyfikator FR prowadzi do kryteriów akceptacji w rozdziale 2.3. W każdej parze pierwszy scenariusz opisuje powodzenie, a drugi brak wyniku lub odmowę. Dodatkowe przypadki graniczne zestawiono [poniżej](#zrodla-fr).
 
 | Wymaganie | Moduł | Tytuł | Priorytet | Wynik do sprawdzenia | Scenariusze |
 |---|---|---|---|---|---|
 | <a name="wiersz-fr-01"></a>[FR-01](02_wymagania.md#fr-01) | [MOD-02](01_karta_projektu.md#mod-02) | Wyszukanie filmu | Must Have | Oferta i cena albo informacja o braku wyników. | [GWT-01](02_wymagania.md#gwt-01), [GWT-02](02_wymagania.md#gwt-02) |
-| <a name="wiersz-fr-02"></a>[FR-02](02_wymagania.md#fr-02) | [MOD-01](01_karta_projektu.md#mod-01) | Logowanie | Must Have | Dostęp do własnych zamówień tylko po udanym logowaniu. | [GWT-03](02_wymagania.md#gwt-03), [GWT-04](02_wymagania.md#gwt-04) |
+| <a name="wiersz-fr-02"></a>[FR-02](02_wymagania.md#fr-02) | [MOD-01](01_karta_projektu.md#mod-01) | Logowanie | Must Have | Klient widzi własne zamówienia po udanym logowaniu. Redaktor uzyskuje dostęp do publikacji. | [GWT-03](02_wymagania.md#gwt-03), [GWT-04](02_wymagania.md#gwt-04) |
 | <a name="wiersz-fr-03"></a>[FR-03](02_wymagania.md#fr-03) | [MOD-03](01_karta_projektu.md#mod-03) | Złożenie zamówienia | Must Have | Zamówienie jednego filmu z kwotą do zapłaty albo odmowa złożenia zamówienia. | [GWT-05](02_wymagania.md#gwt-05), [GWT-06](02_wymagania.md#gwt-06) |
 | <a name="wiersz-fr-04"></a>[FR-04](02_wymagania.md#fr-04) | [MOD-04](01_karta_projektu.md#mod-04) | Płatność za zamówienie | Must Have | Tylko potwierdzona zapłata daje prawo do uruchomienia filmu. Ani potwierdzenie, ani odrzucenie płatności nie rozpoczyna odliczania. | [GWT-07](02_wymagania.md#gwt-07), [GWT-08](02_wymagania.md#gwt-08) |
 | <a name="wiersz-fr-05"></a>[FR-05](02_wymagania.md#fr-05) | [MOD-05](01_karta_projektu.md#mod-05) | Pierwsze odtworzenie filmu | Must Have | Pierwsza zgoda wyznacza termin wygaśnięcia po 72 godzinach. Odmowa nie uruchamia odliczania, a kolejna zgoda nie przesuwa terminu. | [GWT-09](02_wymagania.md#gwt-09), [GWT-10](02_wymagania.md#gwt-10) |
+| <a name="wiersz-fr-06"></a>[FR-06](02_wymagania.md#fr-06) | [MOD-01](01_karta_projektu.md#mod-01) | Rejestracja konta klienta | Must Have | Powstaje jedno konto klienta. Próba ponownej rejestracji z tym samym identyfikatorem nie daje dostępu do istniejącego konta. | [GWT-11](02_wymagania.md#gwt-11), [GWT-12](02_wymagania.md#gwt-12) |
+| <a name="wiersz-fr-07"></a>[FR-07](02_wymagania.md#fr-07) | [MOD-06](01_karta_projektu.md#mod-06) | Publikacja oferty filmu | Must Have | Oferta z opisem i ceną jest dostępna po publikacji przez redaktora. Próba publikacji przez klienta kończy się odmową. | [GWT-13](02_wymagania.md#gwt-13), [GWT-14](02_wymagania.md#gwt-14) |
+| <a name="wiersz-fr-08"></a>[FR-08](02_wymagania.md#fr-08) | [MOD-05](01_karta_projektu.md#mod-05) | Wygaśnięcie dostępu do filmu | Must Have | Wznowienie sekundę przed terminem nie wydłuża wypożyczenia. Dokładnie po 72 godzinach dostęp wygasa. | [GWT-15](02_wymagania.md#gwt-15), [GWT-16](02_wymagania.md#gwt-16) |
+| <a name="wiersz-fr-09"></a>[FR-09](02_wymagania.md#fr-09) | [MOD-03](01_karta_projektu.md#mod-03) | Historia wypożyczeń i stan zamówienia | Must Have | Klient widzi własne zamówienia, wynik płatności i pozostały czas. Nie może odczytać cudzego zamówienia po identyfikatorze. | [GWT-17](02_wymagania.md#gwt-17), [GWT-18](02_wymagania.md#gwt-18) |
 
 [Cele biznesowe](#cele-biznesowe) pokazują, do czego służą wyniki poszczególnych historii. Powiązania z modelami procesów, architekturą, API, danymi i sekwencjami uzupełnimy po ich opracowaniu.
+
+### Źródła i przypadki graniczne
+
+<a name="zrodla-fr"></a>Źródłem potrzeb są opisy interesariuszy w karcie projektu. Status każdej reguły podano w rozdziale 2.3. Warianty proponowane przez zespół służą do uzgodnień z zamawiającym.
+
+| Wymaganie i przypadek | Źródło potrzeby | Reguły lub uprawnienia | Dodatkowe scenariusze | Co sprawdzić |
+|---|---|---|---|---|
+| [FR-01](#wiersz-fr-01) · Widoczność oferty | [INT-02](01_karta_projektu.md#int-02) | [RB-01](02_wymagania.md#rb-01) | [GWT-19](02_wymagania.md#gwt-19) | Tylko opublikowana oferta pojawia się w wynikach. |
+| [FR-02](#wiersz-fr-02) · Zakres po zalogowaniu | [INT-02](01_karta_projektu.md#int-02), [INT-03](01_karta_projektu.md#int-03) | [Uprawnienia](02_wymagania.md#uprawnienia) | [GWT-20](02_wymagania.md#gwt-20) | Rolę redaktora potwierdzają uprawnienia konta. Błędne dane pozostawiają użytkownika z dostępem gościa. |
+| [FR-03](#wiersz-fr-03) · Zmiana ceny | [INT-02](01_karta_projektu.md#int-02) | [RB-01](02_wymagania.md#rb-01) | [GWT-21](02_wymagania.md#gwt-21) | Do uzgodnienia, czy kwota już złożonego zamówienia jest stała. |
+| [FR-04](#wiersz-fr-04) · Ponowne potwierdzenie | [INT-02](01_karta_projektu.md#int-02), [INT-05](01_karta_projektu.md#int-05) | [RB-02](02_wymagania.md#rb-02), [RB-03](02_wymagania.md#rb-03) | [GWT-22](02_wymagania.md#gwt-22), [GWT-31](02_wymagania.md#gwt-31) | Płatność może zlecić tylko właściciel. Sposób wykrywania powtórzeń wymaga uzgodnienia. |
+| [FR-05](#wiersz-fr-05) · Równoczesne żądania | [INT-02](01_karta_projektu.md#int-02) | [RB-02](02_wymagania.md#rb-02), [RB-03](02_wymagania.md#rb-03), [RB-04](02_wymagania.md#rb-04), [RB-05](02_wymagania.md#rb-05) | [GWT-23](02_wymagania.md#gwt-23), [GWT-30](02_wymagania.md#gwt-30), [GWT-32](02_wymagania.md#gwt-32) | Tylko właściciel może aktywować wypożyczenie. Pierwsza zgoda wyznacza jeden termin. Limit dwóch seansów to propozycja. |
+| [FR-06](#wiersz-fr-06) · Zakres rejestracji | [INT-02](01_karta_projektu.md#int-02) | [Uprawnienia](02_wymagania.md#uprawnienia) | [GWT-24](02_wymagania.md#gwt-24) | Rejestracja klienta nie daje uprawnień redaktora. |
+| [FR-07](#wiersz-fr-07) · Niepełna oferta | [INT-03](01_karta_projektu.md#int-03) | [RB-01](02_wymagania.md#rb-01) | [GWT-25](02_wymagania.md#gwt-25) | Oferta bez ceny nie trafia do publicznego katalogu. |
+| [FR-08](#wiersz-fr-08) · Koniec trwającego seansu | [INT-02](01_karta_projektu.md#int-02), [INT-06](01_karta_projektu.md#int-06) | [RB-03](02_wymagania.md#rb-03), [RB-04](02_wymagania.md#rb-04), [RB-05](02_wymagania.md#rb-05) | [GWT-26](02_wymagania.md#gwt-26) | Sprawdzić u dostawcy przerwanie dostępu dla aktywnego seansu i odmowę przedłużenia po terminie. |
+| [FR-09](#wiersz-fr-09) · Prywatność i trwałość historii | [INT-02](01_karta_projektu.md#int-02) | [RB-02](02_wymagania.md#rb-02), [RB-03](02_wymagania.md#rb-03), [RB-04](02_wymagania.md#rb-04), [RB-06](02_wymagania.md#rb-06) | [GWT-27](02_wymagania.md#gwt-27), [GWT-28](02_wymagania.md#gwt-28), [GWT-29](02_wymagania.md#gwt-29) | Gość i redaktor nie widzą zamówień klienta. Zachowanie praw po wycofaniu oferty wymaga uzgodnienia. |
 
 <!-- Układ tabeli dla wymagań funkcjonalnych z rozdziału 2.3.
 | ID Wymagania | Moduł | Opis skrócony | Priorytet | Proces | Element Architektury (C4/API) | Tabela w ERD | Diagram Sekwencji | Cel (CEL) |
@@ -94,15 +114,16 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 
 ## 6.3. Kontrola pokrycia
 
-| Miara | Stan po określeniu uprawnień |
+| Miara | Stan po opisaniu dziewięciu historii Must Have |
 |---|---|
 | Aktorzy powiązani z interesariuszami i kolumnami macierzy uprawnień | 3 z 3 |
-| Aktorzy z co najmniej jedną historią w rozdziale 2.3 | 2 z 3. Brakuje historii redaktora katalogu. |
+| Aktorzy z co najmniej jedną historią w rozdziale 2.3 | 3 z 3, w tym [FR-07](#wiersz-fr-07) dla redaktora katalogu. |
 | Mierniki powiązane z interesariuszami i modułami | 3 z 3. Wartości do potwierdzenia. |
 | Moduły z opisanym wynikiem | 6 z 6 |
 | Wyłączenia powiązane z co najmniej jednym modułem | 5 z 5 |
-| Historie Must Have z przypisanym modułem i dwoma scenariuszami | 5 z 5, łącznie 10 scenariuszy |
-| Wymagania Must Have z powiązaniem z architekturą, danymi lub sekwencją | 0 z 5. Rozdziały 3 i 4 pozostają do opracowania. |
+| Historie Must Have z modułem, scenariuszem powodzenia i przypadkiem negatywnym | 9 z 9. Łącznie 18 scenariuszy podstawowych i 14 dodatkowych. |
+| Reguły biznesowe powiązane z wymaganiami | 6 z 6. Propozycje wymagają potwierdzenia. |
+| Wymagania Must Have z powiązaniem z architekturą, danymi lub sekwencją | 0 z 9. Rozdziały 3 i 4 pozostają do opracowania. |
 | Pokrycie wymagań niefunkcjonalnych | Do oceny po opracowaniu rozdziału 2.4 i rozwiązań projektowych. |
 | Elementy architektury i tabele ERD bez powiązania z wymaganiem | Do sprawdzenia po opracowaniu rozdziałów 3 i 4. |
 
