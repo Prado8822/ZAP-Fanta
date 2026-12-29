@@ -86,6 +86,37 @@ Gość wybiera ofertę ([FR-01](#fr-01)), w razie potrzeby zakłada konto ([FR-0
 
 [Powiązania PROC-01 w matrycy](06_macierz_sledzenia.md#powiazania-proc-01)
 
+### PROC-02. Uruchomienie i zakończenie seansu
+
+<a name="proc-02"></a>**Wyzwalacz** — zalogowany [klient](#act-02) wybiera „Odtwórz” w historii wypożyczeń. System sprawdza, czy wypożyczenie należy do klienta i czy operator potwierdził zapłatę w [PROC-01](#proc-01).
+
+**Miejsce na seans** oznacza możliwość rozpoczęcia jednego seansu w ramach proponowanego limitu dla konta ([RB-05](#rb-05)). Liczba miejsc i wybór między liczeniem seansów a liczeniem urządzeń wymagają uzgodnienia.
+
+```mermaid
+flowchart TD
+    Start(["Klient wybiera „Odtwórz”"])
+    Start --> Access{"System sprawdza<br/>prawo do filmu<br/>i termin dostępu"}
+    Access -- "Brak prawa" --> Deny(["System odmawia.<br/>Nie powstaje seans<br/>ani nowy termin"])
+    Access -- "Dostęp wygasł" --> Deny
+    Access -- "Prawo ważne" --> Slot{"System sprawdza<br/>limit seansów"}
+    Slot -- "Brak miejsca" --> Deny
+    Slot -- "Wolne miejsce" --> Mode{"Czy system wydał już<br/>zgodę w ramach tego<br/>wypożyczenia?"}
+    Mode -- "Nie" --> First["System udziela pierwszej<br/>zgody i zajmuje miejsce.<br/>Od tej chwili biegną<br/>72 godziny"]
+    Mode -- "Tak" --> Resume["System zajmuje miejsce<br/>i zezwala na wznowienie<br/>tylko do ustalonego<br/>terminu"]
+    First --> Play["Klient ogląda film.<br/>W historii widzi termin<br/>wygaśnięcia dostępu"]
+    Resume --> Play
+    Play --> Event{"Co kończy lub<br/>przerywa seans?"}
+    Event -- "Klient kończy seans" --> Stop(["System zwalnia miejsce.<br/>Termin pozostaje bez zmian"])
+    Event -- "Mija termin dostępu" --> Expire(["System kończy dostęp<br/>i zwalnia miejsce"])
+    Event -- "Połączenie zerwane" --> Lost(["Seans przerwany.<br/>Kiedy zwolnić miejsce?<br/>Do uzgodnienia"])
+```
+
+Przy odmowie system nie zajmuje miejsca, a jeśli klient nie uzyskał jeszcze pierwszej zgody, 72 godziny nie zaczynają biec ([FR-05](#fr-05), [RB-03](#rb-03)). Klient może wznowić seans tylko przed terminem widocznym w historii ([FR-09](#fr-09)), a w chwili wygaśnięcia system odmawia wznowienia i kończy dostęp także podczas oglądania ([FR-08](#fr-08), [RB-04](#rb-04)). Wznowienie, zakończenie seansu i utrata połączenia nie przesuwają terminu wypożyczenia.
+
+**Utrata połączenia.** Po czym system rozpozna koniec seansu i kiedy zwolni miejsce? Jak odróżni powrót do tego samego seansu od próby zajęcia kolejnego miejsca? Z dostawcą trzeba też potwierdzić możliwość przerwania transmisji dokładnie w chwili wygaśnięcia dostępu ([ZAL-03](01_karta_projektu.md#zal-03)).
+
+[Powiązania PROC-02 w matrycy](06_macierz_sledzenia.md#powiazania-proc-02)
+
 ## 2.3. Wymagania funkcjonalne (User Stories)
 
 <!-- Priorytet MoSCoW: Must / Should / Could / Won't. Kryteria akceptacji Given/When/Then — obowiązkowo dla każdego Must. -->
