@@ -63,7 +63,7 @@ W tabeli w rozdziale 2.3 podano nazwy procesów, które porządkują historie. M
 
 <!-- Priorytet MoSCoW: Must / Should / Could / Won't. Kryteria akceptacji Given/When/Then — obowiązkowo dla każdego Must. -->
 
-[Zestawienie dziewięciu historii Must Have](#zestawienie) zamyka tę sekcję. Każda historia ma dwa podstawowe scenariusze i co najmniej jeden [dodatkowy przypadek graniczny](#przypadki-graniczne).
+[Zestawienie 15 historii](#zestawienie) zamyka tę sekcję. Dziewięć historii Must Have ma po dwa podstawowe scenariusze i po co najmniej jednym [dodatkowym przypadku granicznym](#przypadki-graniczne).
 
 ### Reguły biznesowe i źródła decyzji
 
@@ -251,7 +251,112 @@ Na potrzeby scenariuszy zespół przyjął, że identyfikator logowania musi by�
 | <a name="gwt-31"></a>GWT-31 · [FR-04](#fr-04) | Zalogowany klient zna identyfikator cudzego nieopłaconego zamówienia B. | Klient zleca płatność za B. | System odmawia. Do operatora nie trafia żadne zlecenie, a B pozostaje nieopłacone. |
 | <a name="gwt-32"></a>GWT-32 · [FR-05](#fr-05) | Zalogowany klient zna identyfikator cudzego opłaconego wypożyczenia bez daty aktywacji. | Klient żąda odtworzenia w ramach tego wypożyczenia. | System odmawia dostępu. Nie powstaje seans, a okres 72 godzin właściciela nie zaczyna biec. |
 
+### Wymagania dodatkowe
+
+Wymagania Should Have i Could Have rozwijają katalog oraz pracę redakcji. Gość i klient mogą filtrować i sortować tylko publiczne wyniki. Wycofanie, korekta, dziennik i podgląd są dostępne wyłącznie po zalogowaniu z uprawnieniami redaktora katalogu. Zasady dostępu do zamówień, płatności i wypożyczeń wynikają z [macierzy uprawnień](#uprawnienia).
+
+#### FR-10: Przedterminowe wycofanie oferty
+
+<a name="fr-10"></a>[MOD-06](01_karta_projektu.md#mod-06) · [INT-03](01_karta_projektu.md#int-03) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-10)
+
+Wycofanie dotyczy oferty w katalogu. Termin wypożyczenia biegnie według [RB-03](#rb-03) i [RB-04](#rb-04). Skutki wycofania dla wcześniej opłaconych wypożyczeń pozostają do uzgodnienia zgodnie z [RB-06](#rb-06). Nie zakładamy automatycznego anulowania, zwrotu ani skrócenia dostępu. Sposób ustalania planowanego końca dostępności oferty wymaga uzgodnienia.
+
+<a name="gwt-33"></a>**GWT-33**
+
+- **Given** Zalogowany redaktor ma opublikowaną ofertę filmu „Latarnia”, nadal dostępną do zamówienia.
+- **When** Redaktor wycofuje ofertę.
+- **Then** Oferta znika z wyników wyszukiwania. Nawet przy otwartej wcześniej stronie oferty system odrzuca złożenie nowego zamówienia.
+
+#### FR-11: Filtrowanie katalogu według gatunku
+
+<a name="fr-11"></a>[MOD-02](01_karta_projektu.md#mod-02) · [INT-02](01_karta_projektu.md#int-02) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-11)
+
+Przyjęto gatunek jako pierwszy filtr. Lista gatunków i ewentualne inne kryteria wymagają uzgodnienia. Filtr zawęża publiczne wyniki zgodnie z [FR-01](#fr-01).
+
+<a name="gwt-34"></a>**GWT-34**
+
+- **Given** W katalogu są opublikowane oferty komedii „Latarnia” i dramatu „Północny brzeg”. Inna komedia ma ofertę roboczą.
+- **When** Gość wybiera gatunek „komedia”.
+- **Then** Wyniki zawierają wyłącznie opublikowaną ofertę filmu „Latarnia” z jej ceną.
+
+#### FR-12: Korekta opisu opublikowanej oferty
+
+<a name="fr-12"></a>[MOD-06](01_karta_projektu.md#mod-06) · [INT-03](01_karta_projektu.md#int-03) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-12)
+
+Korekta obejmuje opis filmu. Zmiana ceny i zasady dotyczące kwoty zamówienia pozostają odrębnymi zagadnieniami zgodnie z [RB-01](#rb-01). Operacja nie nadaje redaktorowi dostępu do danych klientów.
+
+<a name="gwt-35"></a>**GWT-35**
+
+- **Given** „Latarnia” jest opublikowana za 9 zł, a jej opis zawiera błędny rok premiery.
+- **When** Zalogowany redaktor poprawia rok w opisie filmu.
+- **Then** Publiczna oferta pokazuje poprawiony opis. Cena nadal wynosi 9 zł, a istniejące zamówienia i wypożyczenia zachowują swój stan.
+
+#### FR-13: Sortowanie wyników według tytułu
+
+<a name="fr-13"></a>[MOD-02](01_karta_projektu.md#mod-02) · [INT-02](01_karta_projektu.md#int-02) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-13)
+
+Przyjęto porządek alfabetyczny według tytułu. Obsługa remisów i dodatkowe klucze sortowania wymagają uzgodnienia.
+
+<a name="gwt-36"></a>**GWT-36**
+
+- **Given** W wynikach są dwie różne opublikowane oferty w kolejności „Północny brzeg”, „Latarnia”.
+- **When** Gość wybiera sortowanie tytułów od A do Z.
+- **Then** Lista pokazuje film „Latarnia” przed filmem „Północny brzeg”. Zestaw ofert i ich ceny są takie same jak przed sortowaniem.
+
+#### FR-14: Dziennik działań redaktora
+
+<a name="fr-14"></a>[MOD-06](01_karta_projektu.md#mod-06) · [INT-03](01_karta_projektu.md#int-03) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-14)
+
+Przyjęto wgląd we własne wpisy redaktora. Wystarczą zdarzenia publikacji z [FR-07](#fr-07). Zakres innych działań, dostęp do wpisów innych redaktorów i okres przechowywania wymagają uzgodnienia. Dziennik nie zawiera zamówień, płatności ani historii klientów.
+
+<a name="gwt-37"></a>**GWT-37**
+
+- **Given** Zalogowana redaktorka opublikowała „Latarnię” o 10:00 UTC. Inny redaktor opublikował „Północny brzeg” o 11:00 UTC. To jedyne publikacje.
+- **When** Redaktorka otwiera swój dziennik.
+- **Then** Widnieje jeden wpis z ofertą „Latarnia”, działaniem „Publikacja” i czasem 10:00 UTC. Wpis drugiego redaktora oraz dane klientów są niedostępne.
+
+#### FR-15: Podgląd oferty przed publikacją
+
+<a name="fr-15"></a>[MOD-06](01_karta_projektu.md#mod-06) · [INT-03](01_karta_projektu.md#int-03) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-15)
+
+Podgląd dotyczy danych oferty widocznych w katalogu. Nie udziela zgody na odtworzenie i nie uruchamia transmisji. Publikacja w [FR-07](#fr-07) może nastąpić bez podglądu.
+
+<a name="gwt-38"></a>**GWT-38**
+
+- **Given** Zalogowany redaktor przygotował w formularzu tytuł „Latarnia”, opis i cenę 9 zł. Oferta nie została opublikowana.
+- **When** Redaktor otwiera podgląd.
+- **Then** Widzi tytuł, opis i cenę 9 zł. Publiczny katalog nadal nie pokazuje tej oferty i nie można jej zamówić.
+
+### Ocena INVEST
+
+<a name="invest-fr-10-15"></a>Dla każdej z sześciu historii sprawdzono niezależność od pozostałych funkcji dodatkowych, możliwość uzgodnienia szczegółów, wartość dla aktora, zakres do oszacowania, wielkość i testowalność. Kolumna E/S wskazuje zadanie, które można oszacować osobno. Szczegóły wymienione w kolumnie N pozostają otwarte.
+
+| Historia | I · Niezależność | N · Do uzgodnienia | V · Wartość | E/S · Zakres i wielkość | T · Test |
+|---|---|---|---|---|---|
+| [FR-10](#fr-10) | Wystarcza oferta opublikowana w FR-07. | Sposób wskazania planowanego końca i obsługi już opłaconych zamówień do uzgodnienia. | Redakcja może wstrzymać nowe zamówienia. | Jedna zmiana dostępności pojedynczej oferty. | GWT-33 sprawdza widoczność i możliwość zamówienia. |
+| [FR-11](#fr-11) | Wystarcza publiczny katalog z FR-01. Sortowanie jest osobną funkcją. | Zestaw gatunków i sposób ich wyboru do uzgodnienia. | Gość przegląda mniej wyników. | Jeden filtr na opublikowanych ofertach. | GWT-34 sprawdza wyniki dla jednego gatunku. |
+| [FR-12](#fr-12) | Wystarcza opublikowana oferta z FR-07. | Pola opisu i sposób ich edycji do uzgodnienia. | Widz otrzymuje poprawne informacje. | Jedna korekta opisu bez zmiany warunków handlowych. | GWT-35 porównuje opis, cenę i stan zamówień. |
+| [FR-13](#fr-13) | Wystarcza lista wyników z FR-01. Filtrowanie jest osobną funkcją. | Dalsze klucze sortowania i kolejność przy tym samym tytule do uzgodnienia. | Gość łatwiej odnajduje znany tytuł. | Jeden porządek, bez zmiany zbioru ofert. | GWT-36 porównuje kolejność i zawartość listy. |
+| [FR-14](#fr-14) | Wystarcza zdarzenie publikacji z FR-07. | Zakres wpisów, dostęp i okres przechowywania do uzgodnienia. | Redaktor może sprawdzić czas własnej publikacji. | Jeden widok własnych zdarzeń publikacji. | GWT-37 sprawdza pola wpisu i zakres widoczności. |
+| [FR-15](#fr-15) | Wystarczą dane formularza FR-07. | Forma podglądu do uzgodnienia. | Redaktor może wykryć pomyłkę przed publikacją. | Jeden podgląd danych oferty. | GWT-38 sprawdza treść i brak publikacji. |
+
+### Zakres Must Have
+
+<a name="zakres-bez-funkcji-dodatkowych"></a>Do wyszukania i wybrania filmu wystarcza podstawowy katalog w [FR-01](#fr-01). Konto, zamówienie i płatność korzystają z [FR-02](#fr-02), [FR-03](#fr-03), [FR-04](#fr-04) i [FR-06](#fr-06). Redaktor może opublikować ofertę w [FR-07](#fr-07) bez podglądu, dziennika, korekty i przedterminowego wycofania. Przyznanie prawa, pierwsza zgoda, wygaśnięcie i historia działają w [FR-04](#fr-04), [FR-05](#fr-05), [FR-08](#fr-08) i [FR-09](#fr-09) również przy wyłączonych FR-10–FR-15.
+
+### Won't Have w tej wersji
+
+<a name="wylaczenia-wont"></a>Poniższe granice odsyłają do istniejących wyłączeń w karcie projektu. Zestawienie funkcjonalne obejmuje 15 historii.
+
+- [OUT-01](01_karta_projektu.md#out-01) — Zakup filmu na stałe.
+- [OUT-02](01_karta_projektu.md#out-02) — Abonamenty i seriale.
+- [OUT-03](01_karta_projektu.md#out-03) — Własna transmisja wideo, DRM i transkodowanie.
+- [OUT-04](01_karta_projektu.md#out-04) — Własne rozliczanie transakcji, automatyczne zwroty i moduł obsługi zgłoszeń.
+- [OUT-05](01_karta_projektu.md#out-05) — Natywne aplikacje mobilne i oglądanie offline.
+
 ### Zestawienie
+
+Podział MoSCoW obejmuje 9 Must Have (60%), 3 Should Have (20%) i 3 Could Have (20%).
 
 | ID | Tytuł | User Story | Aktor | Priorytet | Proces | Moduł |
 |---|---|---|---|---|---|---|
@@ -264,6 +369,12 @@ Na potrzeby scenariuszy zespół przyjął, że identyfikator logowania musi by�
 | [FR-07](#fr-07) | Publikacja oferty filmu | Jako redaktor katalogu chcę opublikować ofertę filmu z opisem i ceną, aby widz mógł znaleźć film i zamówić go za podaną kwotę. | Redaktor katalogu (ACT-03) | Must Have | Publikacja oferty | [MOD-06](01_karta_projektu.md#mod-06) |
 | [FR-08](#fr-08) | Wygaśnięcie dostępu do filmu | Jako klient chcę móc wznowić seans do chwili wygaśnięcia wypożyczenia, aby wykorzystać opłacony czas i wiedzieć, kiedy dostęp się kończy. | Klient (ACT-02) | Must Have | Uruchomienie i zakończenie seansu | [MOD-05](01_karta_projektu.md#mod-05) |
 | [FR-09](#fr-09) | Historia wypożyczeń i stan zamówienia | Jako klient chcę sprawdzić w historii stan własnego zamówienia, aby ustalić, czy mogę już obejrzeć film i ile czasu mi pozostało. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-03](01_karta_projektu.md#mod-03) |
+| [FR-10](#fr-10) | Przedterminowe wycofanie oferty | Jako redaktor katalogu chcę wycofać opublikowaną ofertę przed planowanym końcem jej dostępności, aby wstrzymać przyjmowanie nowych zamówień. | Redaktor katalogu (ACT-03) | Should Have | Publikacja oferty | [MOD-06](01_karta_projektu.md#mod-06) |
+| [FR-11](#fr-11) | Filtrowanie katalogu według gatunku | Jako gość chcę zawęzić katalog do wybranego gatunku, aby szybciej znaleźć film, który mnie interesuje. | Gość (ACT-01) | Should Have | Zamówienie i płatność | [MOD-02](01_karta_projektu.md#mod-02) |
+| [FR-12](#fr-12) | Korekta opisu opublikowanej oferty | Jako redaktor katalogu chcę poprawić opis opublikowanej oferty, aby widz otrzymał poprawne informacje o filmie. | Redaktor katalogu (ACT-03) | Should Have | Publikacja oferty | [MOD-06](01_karta_projektu.md#mod-06) |
+| [FR-13](#fr-13) | Sortowanie wyników według tytułu | Jako gość chcę uporządkować wyniki według tytułu, aby szybciej odnaleźć konkretną ofertę na liście. | Gość (ACT-01) | Could Have | Zamówienie i płatność | [MOD-02](01_karta_projektu.md#mod-02) |
+| [FR-14](#fr-14) | Dziennik działań redaktora | Jako redaktor katalogu chcę zobaczyć zapis własnych publikacji, aby móc sprawdzić, kiedy dana oferta trafiła do katalogu. | Redaktor katalogu (ACT-03) | Could Have | Publikacja oferty | [MOD-06](01_karta_projektu.md#mod-06) |
+| [FR-15](#fr-15) | Podgląd oferty przed publikacją | Jako redaktor katalogu chcę zobaczyć podgląd tytułu, opisu i ceny przed publikacją, aby wykryć pomyłkę przed udostępnieniem oferty widzom. | Redaktor katalogu (ACT-03) | Could Have | Publikacja oferty | [MOD-06](01_karta_projektu.md#mod-06) |
 
 ## 2.4. Wymagania niefunkcjonalne (ISO/IEC 25010)
 

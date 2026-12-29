@@ -9,7 +9,7 @@ Typowe błędy: macierz uzupełniana w ostatniej chwili i niezgodna z treścią;
 
 ## Granice MVP
 
-Punktem wyjścia jest [karta projektu](01_karta_projektu.md). Każdy wiersz wskazuje, jak rozpoznać wynik działania modułu i które wyłączenia ograniczają jego zakres. Odnośniki prowadzą do definicji w rozdziale 1.3.
+Punktem wyjścia jest [karta projektu](01_karta_projektu.md). Każdy wiersz wskazuje wynik modułu i wyłączenia, które ograniczają jego zakres. OUT-01–OUT-05 mają priorytet [Won’t Have w tej wersji](02_wymagania.md#wylaczenia-wont). Odnośniki prowadzą do definicji w rozdziale 1.3.
 
 | Moduł | Warunek lub dane wejściowe | Wynik do sprawdzenia | Granica zakresu |
 |---|---|---|---|
@@ -48,7 +48,7 @@ Każdy wiersz wskazuje, od kogo pozyskać dane do pomiaru. Wartości bazowe i do
 | [ZAL-01](01_karta_projektu.md#zal-01) | [FR-04](02_wymagania.md#fr-04), [FR-05](02_wymagania.md#fr-05) | Czy klient może odłożyć aktywację bez limitu? [Przykład 72 godzin](#granica-czasu) zakłada, że może poczekać do następnego dnia. |
 | [ZAL-02](01_karta_projektu.md#zal-02) | [MOD-04](01_karta_projektu.md#mod-04), [INT-05](01_karta_projektu.md#int-05) | Jak powiązać opóźnione potwierdzenie z zamówieniem i sprawdzić wynik wcześniejszej próby płatności? |
 | [ZAL-03](01_karta_projektu.md#zal-03) | [MOD-05](01_karta_projektu.md#mod-05), [INT-06](01_karta_projektu.md#int-06) | Jak dostawca przerywa seans, gdy upływa czas wypożyczenia? |
-| [OGR-01](01_karta_projektu.md#ogr-01) | [OUT-05](01_karta_projektu.md#out-05) | Czy każdą z dziewięciu historii można zrealizować online w przeglądarce? |
+| [OGR-01](01_karta_projektu.md#ogr-01) | [OUT-05](01_karta_projektu.md#out-05) | Czy każdą z 15 historii można zrealizować online w przeglądarce? |
 | [OGR-02](01_karta_projektu.md#ogr-02) | [FR-01](02_wymagania.md#fr-01), [FR-03](02_wymagania.md#fr-03), [FR-04](02_wymagania.md#fr-04) | Czy oferta, zamówienie i płatność mają używać wyłącznie PLN? Kwoty w scenariuszach są przykładowe. |
 | [R-01](01_karta_projektu.md#r-01) | Karta projektu, rozdz. 1.1–1.3 | Czy odpowiedzi zamawiającego uwzględniono we wszystkich powiązanych wymaganiach? |
 | [R-02](01_karta_projektu.md#r-02) | Recenzje, rozdz. 1.4 | Czy uzgodniono czas pracy obu osób i termin recenzji? |
@@ -66,7 +66,7 @@ Każdy wiersz wskazuje, od kogo pozyskać dane do pomiaru. Wartości bazowe i do
 
 ## 6.1. Wymagania funkcjonalne
 
-Każdy identyfikator FR prowadzi do kryteriów akceptacji w rozdziale 2.3. W każdej parze pierwszy scenariusz opisuje powodzenie, a drugi brak wyniku lub odmowę. Dodatkowe przypadki graniczne zestawiono [poniżej](#zrodla-fr).
+Każdy identyfikator FR prowadzi do kryteriów akceptacji w rozdziale 2.3. Każda historia Must Have ma parę scenariuszy i co najmniej jeden [dodatkowy przypadek graniczny](#zrodla-fr). Historie Should Have i Could Have mają po jednym scenariuszu oraz [ocenę INVEST](02_wymagania.md#invest-fr-10-15).
 
 | Wymaganie | Moduł | Tytuł | Priorytet | Wynik do sprawdzenia | Scenariusze |
 |---|---|---|---|---|---|
@@ -79,8 +79,22 @@ Każdy identyfikator FR prowadzi do kryteriów akceptacji w rozdziale 2.3. W ka�
 | <a name="wiersz-fr-07"></a>[FR-07](02_wymagania.md#fr-07) | [MOD-06](01_karta_projektu.md#mod-06) | Publikacja oferty filmu | Must Have | Oferta z opisem i ceną jest dostępna po publikacji przez redaktora. Próba publikacji przez klienta kończy się odmową. | [GWT-13](02_wymagania.md#gwt-13), [GWT-14](02_wymagania.md#gwt-14) |
 | <a name="wiersz-fr-08"></a>[FR-08](02_wymagania.md#fr-08) | [MOD-05](01_karta_projektu.md#mod-05) | Wygaśnięcie dostępu do filmu | Must Have | Wznowienie sekundę przed terminem nie wydłuża wypożyczenia. Dokładnie po 72 godzinach dostęp wygasa. | [GWT-15](02_wymagania.md#gwt-15), [GWT-16](02_wymagania.md#gwt-16) |
 | <a name="wiersz-fr-09"></a>[FR-09](02_wymagania.md#fr-09) | [MOD-03](01_karta_projektu.md#mod-03) | Historia wypożyczeń i stan zamówienia | Must Have | Klient widzi własne zamówienia, wynik płatności i pozostały czas. Nie może odczytać cudzego zamówienia po identyfikatorze. | [GWT-17](02_wymagania.md#gwt-17), [GWT-18](02_wymagania.md#gwt-18) |
+| <a name="wiersz-fr-10"></a>[FR-10](02_wymagania.md#fr-10) | [MOD-06](01_karta_projektu.md#mod-06) | Przedterminowe wycofanie oferty | Should Have | Po wycofaniu oferta znika z wyników i nie można złożyć na nią nowego zamówienia. | [GWT-33](02_wymagania.md#gwt-33) |
+| <a name="wiersz-fr-11"></a>[FR-11](02_wymagania.md#fr-11) | [MOD-02](01_karta_projektu.md#mod-02) | Filtrowanie katalogu według gatunku | Should Have | Wyniki zawierają tylko opublikowane oferty z wybranego gatunku. | [GWT-34](02_wymagania.md#gwt-34) |
+| <a name="wiersz-fr-12"></a>[FR-12](02_wymagania.md#fr-12) | [MOD-06](01_karta_projektu.md#mod-06) | Korekta opisu opublikowanej oferty | Should Have | Katalog pokazuje poprawiony opis, a cena i stan zamówień pozostają bez zmian. | [GWT-35](02_wymagania.md#gwt-35) |
+| <a name="wiersz-fr-13"></a>[FR-13](02_wymagania.md#fr-13) | [MOD-02](01_karta_projektu.md#mod-02) | Sortowanie wyników według tytułu | Could Have | Sortowanie zmienia kolejność wyników bez zmiany zestawu ofert i cen. | [GWT-36](02_wymagania.md#gwt-36) |
+| <a name="wiersz-fr-14"></a>[FR-14](02_wymagania.md#fr-14) | [MOD-06](01_karta_projektu.md#mod-06) | Dziennik działań redaktora | Could Have | Redaktor widzi w dzienniku własne wpisy publikacji z ofertą, rodzajem działania i czasem. | [GWT-37](02_wymagania.md#gwt-37) |
+| <a name="wiersz-fr-15"></a>[FR-15](02_wymagania.md#fr-15) | [MOD-06](01_karta_projektu.md#mod-06) | Podgląd oferty przed publikacją | Could Have | Podgląd pokazuje dane z formularza i nie powoduje publikacji. | [GWT-38](02_wymagania.md#gwt-38) |
 
 [Cele biznesowe](#cele-biznesowe) pokazują, do czego służą wyniki poszczególnych historii. Powiązania z modelami procesów, architekturą, API, danymi i sekwencjami uzupełnimy po ich opracowaniu.
+
+### Funkcje dodatkowe i granice uprawnień
+
+| Historie | Aktor i źródło potrzeby | Warunek w zakresie Must Have | Wpływ na zakres Must Have |
+|---|---|---|---|
+| [FR-11](#wiersz-fr-11), [FR-13](#wiersz-fr-13) | [ACT-01](02_wymagania.md#act-01) Gość · [INT-02](01_karta_projektu.md#int-02) Widzowie | [FR-01](#wiersz-fr-01) dostarcza wyniki wyszukiwania. | Bez filtra i sortowania gość nadal może znaleźć ofertę po tytule. |
+| [FR-10](#wiersz-fr-10), [FR-12](#wiersz-fr-12) | [ACT-03](02_wymagania.md#act-03) Redaktor katalogu · [INT-03](01_karta_projektu.md#int-03) Redakcja katalogu | [FR-07](#wiersz-fr-07) udostępnia opublikowaną ofertę. | Wycofanie dotyczy nowych zamówień, a korekta dotyczy opisu. Skutki wycofania dla opłaconych wypożyczeń są otwarte w [RB-06](02_wymagania.md#rb-06). |
+| [FR-14](#wiersz-fr-14), [FR-15](#wiersz-fr-15) | [ACT-03](02_wymagania.md#act-03) Redaktor katalogu · [INT-03](01_karta_projektu.md#int-03) Redakcja katalogu | [FR-07](#wiersz-fr-07) dostarcza dane oferty do podglądu i zdarzenie publikacji do dziennika. | Publikacja działa samodzielnie. Podgląd nie publikuje oferty, a dziennik nie obejmuje danych klientów. |
 
 ### Źródła i przypadki graniczne
 
@@ -114,11 +128,14 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 
 ## 6.3. Kontrola pokrycia
 
-| Miara | Stan po opisaniu dziewięciu historii Must Have |
+| Miara | Stan po ustaleniu priorytetów |
 |---|---|
 | Aktorzy powiązani z interesariuszami i kolumnami macierzy uprawnień | 3 z 3 |
 | Aktorzy z co najmniej jedną historią w rozdziale 2.3 | 3 z 3, w tym [FR-07](#wiersz-fr-07) dla redaktora katalogu. |
 | Mierniki powiązane z interesariuszami i modułami | 3 z 3. Wartości do potwierdzenia. |
+| Historie według MoSCoW | 15. Must Have 9, Should Have 3, Could Have 3. |
+| Historie Should Have i Could Have ze scenariuszem i oceną INVEST | 6 z 6. Łącznie 38 scenariuszy dla wszystkich historii. |
+| Historie Must Have zależne od Should Have lub Could Have | 0 z 9. [Zakres Must Have](02_wymagania.md#zakres-bez-funkcji-dodatkowych) opisuje przebieg bez funkcji dodatkowych. |
 | Moduły z opisanym wynikiem | 6 z 6 |
 | Wyłączenia powiązane z co najmniej jednym modułem | 5 z 5 |
 | Historie Must Have z modułem, scenariuszem powodzenia i przypadkiem negatywnym | 9 z 9. Łącznie 18 scenariuszy podstawowych i 14 dodatkowych. |
