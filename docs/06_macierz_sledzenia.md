@@ -22,7 +22,7 @@ Punktem wyjścia jest [karta projektu](01_karta_projektu.md). Każdy wiersz wska
 
 ### Przykład kontroli granicy 72 godzin
 
-Wszystkie godziny podano w UTC. W przykładzie zakładamy, że klient może odłożyć pierwszy seans do następnego dnia.
+<a name="granica-czasu"></a>Wszystkie godziny podano w UTC. W przykładzie zakładamy, że klient może odłożyć pierwszy seans do następnego dnia.
 
 1. W poniedziałek o 18.00 operator potwierdza płatność ([MOD-04](01_karta_projektu.md#mod-04)). Odliczanie jeszcze się nie zaczyna.
 2. We wtorek o 19.55 system odmawia dostępu. Dopiero o 20.00 po raz pierwszy zezwala na odtworzenie ([MOD-05](01_karta_projektu.md#mod-05)). Od tej chwili biegną 72 godziny.
@@ -31,7 +31,17 @@ Wszystkie godziny podano w UTC. W przykładzie zakładamy, że klient może odł
 
 ## 6.1. Wymagania funkcjonalne
 
-Po opisaniu historii użytkowników w rozdziale 2 każda z nich otrzyma powiązanie z modułem. Pierwsze powiązania obejmą wyszukanie filmu, logowanie, zamówienie, potwierdzenie płatności i rozpoczęcie odtwarzania.
+Każdy identyfikator FR prowadzi do kryteriów akceptacji w rozdziale 2.3. Pierwszy scenariusz w parze opisuje powodzenie, drugi — brak wyniku lub odmowę.
+
+| Wymaganie | Moduł | Tytuł | Priorytet | Wynik do sprawdzenia | Scenariusze |
+|---|---|---|---|---|---|
+| <a name="wiersz-fr-01"></a>[FR-01](02_wymagania.md#fr-01) | [MOD-02](01_karta_projektu.md#mod-02) | Wyszukanie filmu | Must Have | Oferta i cena albo informacja o braku wyników. | [GWT-01](02_wymagania.md#gwt-01), [GWT-02](02_wymagania.md#gwt-02) |
+| <a name="wiersz-fr-02"></a>[FR-02](02_wymagania.md#fr-02) | [MOD-01](01_karta_projektu.md#mod-01) | Logowanie | Must Have | Dostęp do własnych zamówień tylko po udanym logowaniu. | [GWT-03](02_wymagania.md#gwt-03), [GWT-04](02_wymagania.md#gwt-04) |
+| <a name="wiersz-fr-03"></a>[FR-03](02_wymagania.md#fr-03) | [MOD-03](01_karta_projektu.md#mod-03) | Złożenie zamówienia | Must Have | Zamówienie jednego filmu z kwotą do zapłaty albo odmowa złożenia zamówienia. | [GWT-05](02_wymagania.md#gwt-05), [GWT-06](02_wymagania.md#gwt-06) |
+| <a name="wiersz-fr-04"></a>[FR-04](02_wymagania.md#fr-04) | [MOD-04](01_karta_projektu.md#mod-04) | Płatność za zamówienie | Must Have | Tylko potwierdzona zapłata daje prawo do uruchomienia filmu. Ani potwierdzenie, ani odrzucenie płatności nie rozpoczyna odliczania. | [GWT-07](02_wymagania.md#gwt-07), [GWT-08](02_wymagania.md#gwt-08) |
+| <a name="wiersz-fr-05"></a>[FR-05](02_wymagania.md#fr-05) | [MOD-05](01_karta_projektu.md#mod-05) | Pierwsze odtworzenie filmu | Must Have | Pierwsza zgoda wyznacza termin wygaśnięcia po 72 godzinach. Odmowa nie uruchamia odliczania, a kolejna zgoda nie przesuwa terminu. | [GWT-09](02_wymagania.md#gwt-09), [GWT-10](02_wymagania.md#gwt-10) |
+
+Powiązania z celami, modelami procesów, architekturą, API, danymi i sekwencjami uzupełnimy po ich opracowaniu.
 
 <!-- Układ tabeli dla wymagań funkcjonalnych z rozdziału 2.3.
 | ID Wymagania | Moduł | Opis skrócony | Priorytet | Proces | Element Architektury (C4/API) | Tabela w ERD | Diagram Sekwencji | Cel (CEL) |
@@ -49,11 +59,13 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 
 ## 6.3. Kontrola pokrycia
 
-| Miara | Wynik na etapie określania zakresu |
+| Miara | Wynik dla v0.1 w przygotowaniu |
 |---|---|
 | Moduły z opisanym wynikiem | 6 z 6 |
 | Wyłączenia powiązane z co najmniej jednym modułem | 5 z 5 |
-| Pokrycie wymagań funkcjonalnych Must i niefunkcjonalnych | Do oceny po zdefiniowaniu wymagań i wskazaniu elementów projektu, które je realizują. |
+| Historie Must Have z przypisanym modułem i dwoma scenariuszami | 5 z 5, łącznie 10 scenariuszy |
+| Wymagania Must Have z powiązaniem z architekturą, danymi lub sekwencją | 0 z 5. Rozdziały 3 i 4 pozostają do opracowania. |
+| Pokrycie wymagań niefunkcjonalnych | Do oceny po opracowaniu rozdziału 2.4 i rozwiązań projektowych. |
 | Elementy architektury i tabele ERD bez powiązania z wymaganiem | Do sprawdzenia po opracowaniu rozdziałów 3 i 4. |
 
 Powiązania modułów z wyłączeniami opisują zakres MVP. Przy obliczaniu pokrycia wymagań uwzględnimy wyłącznie powiązania z konkretnymi elementami projektu.

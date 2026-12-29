@@ -10,13 +10,7 @@ NFR bez liczby i warunków pomiaru; diagram bez ścieżki błędu; inne nazwy ak
 
 ## 2.1. Aktorzy systemu (role użytkowników i uprawnienia)
 
-| ID | Aktor | Opis | Kluczowe uprawnienia | Interesariusz |
-|---|---|---|---|---|
-| ACT-01 | [Gość] | [niezalogowany użytkownik] | [przeglądanie oferty] | INT-02 |
-| ACT-02 | [Klient] | [ ] | [ ] | INT-02 |
-| ACT-03 | [Pracownik obsługi] | [ ] | [ ] | INT-03 |
-| ACT-04 | [Administrator] | [ ] | [zarządzanie kontami i słownikami] | INT-04 |
-| ACT-05 | [System zewnętrzny — np. bramka płatności] | aktor systemowy | [ ] | INT-05 |
+Gość (ACT-01) wyszukuje film bez logowania. Klient (ACT-02) ma konto i po zalogowaniu może zamówić film. Pełne profile aktorów i zakresy uprawnień pozostają do opracowania.
 
 ## 2.2. Modele procesów biznesowych
 
@@ -26,49 +20,7 @@ Tory (swimlanes) w Mermaid: subgraph na aktora. BPMN z innego narzędzia → źr
 Wzorce: S08 — atlas diagramów.
 -->
 
-### PROC-01: [Nazwa procesu, np. Rezerwacja terminu]
-
-**Wyzwalacz:** [ ] · **Aktorzy:** ACT-02, ACT-03 · **Powiązane wymagania:** FR-01, FR-02, FR-03
-
-```mermaid
-flowchart TD
-    subgraph K["Klient (ACT-02)"]
-        S([Start]) --> A1[Wybiera usługę i termin]
-        A1 --> A2[Potwierdza dane]
-    end
-    subgraph SYS["System"]
-        A2 --> B1{Termin wolny?}
-        B1 -- tak --> B2[Zapisuje rezerwację<br/>status: NOWA]
-        B1 -- nie --> B3[Wyświetla komunikat<br/>i proponuje inne terminy]
-        B3 --> A1
-        B2 --> B4[Wysyła potwierdzenie e-mail]
-    end
-    subgraph P["Pracownik obsługi (ACT-03)"]
-        B4 --> C1{Akceptuje?}
-        C1 -- tak --> C2[Zatwierdza rezerwację]
-        C1 -- nie --> C3[Odrzuca z uzasadnieniem]
-    end
-    C2 --> E([Koniec])
-    C3 --> E
-```
-
-**Opis:** [1–3 zdania: co pokazuje diagram, jakie są ścieżki błędów]
-
-### PROC-02: [Nazwa procesu]
-
-**Wyzwalacz:** [ ] · **Aktorzy:** [ ] · **Powiązane wymagania:** [ ]
-
-```mermaid
-flowchart TD
-    S([Start]) --> A[Krok 1]
-    A --> D{Warunek?}
-    D -- tak --> B[Krok 2]
-    D -- nie --> X[Obsługa błędu]
-    B --> E([Koniec])
-    X --> E
-```
-
-**Opis:** [ ]
+W tabeli w rozdziale 2.3 podano nazwy procesów, które porządkują historie. Modele procesów powstaną w kolejnej wersji dokumentu.
 
 ## 2.3. Wymagania funkcjonalne (User Stories)
 
@@ -78,50 +30,106 @@ flowchart TD
 
 | ID | Tytuł | User Story | Aktor | Priorytet | Proces | Moduł |
 |---|---|---|---|---|---|---|
-| FR-01 | [ ] | Jako [aktor] chcę [akcja], aby [wartość]. | ACT-02 | Must | PROC-01 | MOD-01 |
-| FR-02 | [ ] | Jako … chcę … aby … | | Must | | |
-| FR-03 | [ ] | | | Must | | |
-| FR-04 | [ ] | | | Must | | |
-| FR-05 | [ ] | | | Must | | |
-| FR-06 | [ ] | | | Should | | |
-| FR-07 | [ ] | | | Should | | |
-| FR-08 | [ ] | | | Should | | |
-| FR-09 | [ ] | | | Could | | |
-| FR-10 | [ ] | | | Won't (v1.0) | | |
+| [FR-01](#fr-01) | Wyszukanie filmu | Jako gość chcę wyszukać film po tytule, aby poznać cenę wypożyczenia przed założeniem konta. | Gość (ACT-01) | Must Have | Zamówienie i płatność | [MOD-02](01_karta_projektu.md#mod-02) |
+| [FR-02](#fr-02) | Logowanie | Jako klient chcę zalogować się na swoje konto, aby uzyskać dostęp do własnych zamówień. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-01](01_karta_projektu.md#mod-01) |
+| [FR-03](#fr-03) | Złożenie zamówienia | Jako klient chcę zamówić wypożyczenie wybranego filmu, aby przed zapłatą sprawdzić tytuł i kwotę należności. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-03](01_karta_projektu.md#mod-03) |
+| [FR-04](#fr-04) | Płatność za zamówienie | Jako klient chcę opłacić swoje zamówienie, aby uzyskać prawo do uruchomienia filmu. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-04](01_karta_projektu.md#mod-04) |
+| [FR-05](#fr-05) | Pierwsze odtworzenie filmu | Jako klient chcę uruchomić opłacony film, aby wykorzystać pełne 72 godziny na oglądanie od pierwszej zgody na odtworzenie. | Klient (ACT-02) | Must Have | Uruchomienie i zakończenie seansu | [MOD-05](01_karta_projektu.md#mod-05) |
 
 ### Kryteria akceptacji
 
-#### FR-01: [Tytuł]
+Kwoty, tytuły filmów i oznaczenia zamówień to dane przykładowe. Każdy scenariusz opisuje osobny przypadek.
 
-- **Given** [stan początkowy, np. klient jest zalogowany i termin 12.03 10:00 ma wolne miejsca]
-- **When** [akcja, np. klient wybiera termin i klika „Rezerwuj”]
-- **Then** [oczekiwany wynik, np. system zapisuje rezerwację ze statusem NOWA i wysyła e-mail z numerem rezerwacji]
+#### FR-01: Wyszukanie filmu
 
-*Scenariusz błędu:*
+<a name="fr-01"></a>[MOD-02](01_karta_projektu.md#mod-02) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-01)
 
-- **Given** [ ]
-- **When** [ ]
-- **Then** [ ]
+<a name="gwt-01"></a>**GWT-01 — Film w ofercie**
 
-#### FR-02: [Tytuł]
+- **Given** W katalogu są tylko dwa filmy z opublikowaną ofertą — „Północny brzeg” za 12 zł i „Latarnia” za 9 zł.
+- **When** Gość wyszukuje „Północny brzeg”.
+- **Then** System wyświetla jeden wynik, „Północny brzeg”, z ceną wypożyczenia 12 zł.
 
-- **Given** [ ]
-- **When** [ ]
-- **Then** [ ]
+<a name="gwt-02"></a>**GWT-02 — Brak wyników**
+
+- **Given** Gość widzi wynik poprzedniego wyszukiwania. W katalogu nie ma filmu „Letni deszcz”.
+- **When** Gość wyszukuje „Letni deszcz”.
+- **Then** System pokazuje pustą listę i informację o braku wyników. Poprzedni wynik znika.
+
+#### FR-02: Logowanie
+
+<a name="fr-02"></a>[MOD-01](01_karta_projektu.md#mod-01) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-02)
+
+<a name="gwt-03"></a>**GWT-03 — Poprawne dane**
+
+- **Given** Klient jest wylogowany. Na jego koncie widnieje tylko zamówienie A, a zamówienie B należy do innego klienta.
+- **When** Klient podaje poprawne dane logowania.
+- **Then** System loguje klienta. Na liście jego zamówień widnieje wyłącznie A.
+
+<a name="gwt-04"></a>**GWT-04 — Błędne dane**
+
+- **Given** Klient ma konto i jest wylogowany.
+- **When** Klient podaje nieprawidłowe dane logowania.
+- **Then** System informuje o nieudanym logowaniu. Klient pozostaje wylogowany i nie ma dostępu do listy zamówień.
+
+#### FR-03: Złożenie zamówienia
+
+<a name="fr-03"></a>[MOD-03](01_karta_projektu.md#mod-03) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-03)
+
+<a name="gwt-05"></a>**GWT-05 — Dostępna oferta**
+
+- **Given** Zalogowany klient wybrał „Północny brzeg”. Oferta pozostaje dostępna w cenie 12 zł.
+- **When** Klient potwierdza zamówienie.
+- **Then** System tworzy na koncie klienta jedno nieopłacone zamówienie. W podsumowaniu widnieją „Północny brzeg” i kwota 12 zł do zapłaty.
+
+<a name="gwt-06"></a>**GWT-06 — Próba zamówienia bez logowania**
+
+- **Given** Gość wybrał dostępną ofertę filmu i nie jest zalogowany.
+- **When** Gość próbuje złożyć zamówienie.
+- **Then** System prosi o zalogowanie. Nie powstaje zamówienie ani zobowiązanie do zapłaty.
+
+#### FR-04: Płatność za zamówienie
+
+<a name="fr-04"></a>[MOD-04](01_karta_projektu.md#mod-04) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-04)
+
+<a name="gwt-07"></a>**GWT-07 — Operator potwierdza zapłatę**
+
+- **Given** Klient zlecił płatność za własne nieopłacone zamówienie A. Nie ma jeszcze prawa do uruchomienia filmu z tego zamówienia.
+- **When** Operator potwierdza zapłatę za zamówienie A.
+- **Then** System oznacza A jako opłacone i przyznaje klientowi prawo do uruchomienia filmu. Początek i koniec okresu 72 godzin pozostają nieustalone.
+
+<a name="gwt-08"></a>**GWT-08 — Operator odrzuca płatność**
+
+- **Given** Klient płaci za nieopłacone zamówienie B. Nie ma innego wypożyczenia tego filmu.
+- **When** Operator odrzuca płatność za B.
+- **Then** System pokazuje odrzucenie płatności. Zamówienie B pozostaje nieopłacone, klient nie uzyskuje prawa do uruchomienia filmu i odliczanie nie rozpoczyna się.
+
+#### FR-05: Pierwsze odtworzenie filmu
+
+<a name="fr-05"></a>[MOD-05](01_karta_projektu.md#mod-05) · [Wiersz w matrycy](06_macierz_sledzenia.md#wiersz-fr-05)
+
+<a name="gwt-09"></a>**GWT-09 — Pierwsza zgoda na odtworzenie**
+
+- **Given** Zalogowany klient ma prawo do uruchomienia filmu z opłaconego zamówienia A. Nie otrzymał jeszcze zgody na odtworzenie. Termin wygaśnięcia nie jest ustalony. Wszystkie warunki dostępu są spełnione.
+- **When** Klient wybiera „Odtwórz”.
+- **Then** System zezwala na odtworzenie i zapisuje chwilę wydania tej pierwszej zgody jako początek okresu 72 godzin. Jeśli wydaje zgodę we wtorek o 20.00 UTC, pokazuje klientowi termin wygaśnięcia w piątek o 20.00 UTC.
+
+<a name="gwt-10"></a>**GWT-10 — Próba odtworzenia po odrzuceniu płatności**
+
+- **Given** Operator odrzucił płatność za zamówienie B. Zalogowany klient nie ma innego prawa do tego filmu.
+- **When** Klient żąda odtworzenia filmu z zamówienia B.
+- **Then** System odmawia odtworzenia i informuje o braku potwierdzonej zapłaty. Nie zapisuje początku ani końca okresu 72 godzin.
+
+**Granica 72 godzin.** Kolejna zgoda na odtworzenie tego samego wypożyczenia nie zmienia terminu wygaśnięcia. W przykładzie z GWT-09 system odmawia dostępu już w piątek o 20.00 UTC. [Przykład w matrycy](06_macierz_sledzenia.md#granica-czasu) pokazuje też odmowę przed pierwszą zgodą i wznowienie seansu.
+
+**Do uzgodnienia z zamawiającym.** [Karta projektu](01_karta_projektu.md) pozostawia otwarte pytania o zmianę ceny, sposób potwierdzenia kwoty i obsługę opóźnionych lub powtórzonych potwierdzeń płatności. Trzeba też ustalić, ile czasu klient ma na pierwszy seans i co zrobić, gdy po udzieleniu zgody dostawca nie uruchomi filmu.
 
 ## 2.4. Wymagania niefunkcjonalne (ISO/IEC 25010)
 
 <!--
 Charakterystyki ISO/IEC 25010: przydatność funkcjonalna, wydajność, kompatybilność, użyteczność (interaction capability),
 niezawodność, bezpieczeństwo, utrzymywalność, przenaszalność (flexibility), [w wersji 2023 także: safety].
-Każde NFR: wartość + jednostka + warunki + sposób weryfikacji. ZŁE: "System ma być szybki". DOBRE: poniżej.
+Każde NFR: wartość + jednostka + warunki + sposób weryfikacji. ZŁE: "System ma być szybki".
 -->
 
-| ID | Charakterystyka ISO 25010 | Wymaganie (mierzalne) | Sposób weryfikacji (cz. 2) | Priorytet |
-|---|---|---|---|---|
-| NFR-01 | Wydajność — czas odpowiedzi | [95% żądań wyszukiwania terminów obsłużonych w < 500 ms przy 100 równoczesnych użytkownikach] | [test obciążeniowy] | Must |
-| NFR-02 | Bezpieczeństwo — poufność | [hasła przechowywane wyłącznie jako skrót Argon2id; komunikacja wyłącznie TLS 1.2+] | [przegląd konfiguracji] | Must |
-| NFR-03 | Niezawodność — dostępność | [dostępność ≥ 99,5% w miesiącu, poza oknem serwisowym nd. 2:00–4:00] | [monitoring] | Should |
-| NFR-04 | Użyteczność — dostępność cyfrowa | [interfejs zgodny z WCAG 2.1 na poziomie AA] | [audyt narzędziem + test manualny] | Must |
-| NFR-05 | Utrzymywalność | [ ] | [ ] | |
-| NFR-06 | Przenaszalność / kompatybilność | [np. obsługa 2 ostatnich wersji Chrome, Firefox, Edge, Safari] | [ ] | |
+Wersja v0.1 obejmuje wymagania funkcjonalne. Wymagania niefunkcjonalne i sposób ich pomiaru pozostają do opracowania.

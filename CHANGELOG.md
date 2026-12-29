@@ -1,18 +1,9 @@
 # Historia wersji
 
-Format: każda wersja odpowiada tagowi Git i GitHub Release. Najnowsza na górze.
+## [v0.1] — w przygotowaniu
 
-## [v1.0] — RRRR-MM-DD — wersja do odbioru
-- …
-
-## [v0.9] — RRRR-MM-DD — kandydat do odbioru (rozdz. 1–6)
-- …
-
-## [v0.5] — RRRR-MM-DD — rozdziały 1–2
-- docs: …
-
-## [v0.1] — RRRR-MM-DD — Zjazd 1
-- chore: utworzono repozytorium z szablonu przedmiotu
-- docs: skład zespołu w README
-- docs: karta projektu v0.1 (cel, In/Out-of-Scope)
-- docs: pierwsze User Stories (FR-01…FR-05, Must)
+- Zaimportowano lokalny szablon dokumentacji z materiałów kursu.
+- W [README](README.md) opisano temat, zespół Fanta i odpowiedzialność za rozdziały. Uzupełniono [stronę tytułową i historię zmian](docs/00_zwarty_dokument.md).
+- W [karcie projektu](docs/01_karta_projektu.md) określono problem i cel, sześć modułów, pięć wyłączeń z MVP oraz wstępny podział odpowiedzialności w macierzy RACI.
+- Opisano [pięć historii Must Have](docs/02_wymagania.md#zestawienie) (FR-01–FR-05) i 10 scenariuszy Given/When/Then. Obejmują wyszukanie filmu, logowanie, zamówienie, płatność i pierwsze odtworzenie.
+- W [matrycy śledzenia](docs/06_macierz_sledzenia.md#wiersz-fr-01) powiązano każdą historię z modułem i parą scenariuszy. Odrzucona płatność nie daje prawa do uruchomienia filmu. Odliczanie 72 godzin rozpoczyna się dopiero przy pierwszej zgodzie na odtworzenie.

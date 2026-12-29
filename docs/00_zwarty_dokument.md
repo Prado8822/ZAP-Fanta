@@ -1,19 +1,18 @@
-# PROJEKT SYSTEMU INFORMATYCZNEGO: [NAZWA SYSTEMU]
+# Projekt systemu informatycznego — internetowa wypożyczalnia filmów z dostępem na 72 godziny
 
-**Dokumentacja Projektowa Techniczna** | Wersja: [1.0] | Data: [RRRR-MM-DD]
+**Dokumentacja projektowa** · v0.1 w przygotowaniu · Data wydania do ustalenia
 
-**Zespół Wykonawczy:** [Nazwa/Numer Zespołu] | **Grupa:** [G1/G2] | **Repozytorium:** [https://github.com/…/ZAP-NazwaZespolu]
+**Zespół wykonawczy** — Fanta · **Grupa** — do ustalenia · **Repozytorium** — [Prado8822/ZAP-Fanta](https://github.com/Prado8822/ZAP-Fanta)
 
-**Zamawiający:** [Organizacja z opisu tematu] (w roli Zamawiającego: prowadzący zajęcia)
-**Przedmiot:** Zaawansowany projekt zespołowy cz. 1
+**Zamawiający** — niewielki, fikcyjny operator VOD reprezentowany przez prowadzącego zajęcia.
+
+**Przedmiot** — Zaawansowany projekt zespołowy cz. 1
 
 | Rola | Imię i nazwisko |
 |---|---|
-| Project Manager | [ ] |
-| Analityk Biznesowy | [ ] |
-| Architekt Systemu | [ ] |
-| Projektant Danych i Bezpieczeństwa | [ ] |
-| QA / Tech Writer | [ ] |
+| Project Manager i analityk biznesowy | Ivan Karabut |
+| Architekt systemu, projektant danych i bezpieczeństwa | Nazar Honcharuk |
+| Przygotowanie dokumentacji i wzajemne recenzje | Ivan Karabut i Nazar Honcharuk |
 
 <!--
 Ten plik służy dwóm celom:
@@ -28,10 +27,9 @@ PDF NIE jest commitowany (.gitignore) — dołączamy go do GitHub Release v1.0.
 
 | Wersja | Data | Autor(zy) | Zakres zmian | Recenzent |
 |---|---|---|---|---|
-| 0.1 | [ ] | [ ] | Karta projektu v0.1, pierwsze User Stories | [ ] |
-| 0.5 | [ ] | [ ] | Rozdz. 1–2 kompletne | [ ] |
-| 0.9 | [ ] | [ ] | Rozdz. 3–6, poprawki po przeglądzie v0.5 | [ ] |
-| 1.0 | [ ] | [ ] | Wersja do odbioru, poprawki po recenzji krzyżowej i autokontroli | [ ] |
+| v0.1 | W przygotowaniu | Ivan Karabut i Nazar Honcharuk | [README](../README.md) ze składem zespołu, karta projektu z granicami MVP i wstępną macierzą RACI, pięć historii Must Have (FR-01–FR-05), 10 scenariuszy Given/When/Then i powiązania z modułami w matrycy. | Ivan Karabut i Nazar Honcharuk recenzowali wzajemnie zmiany w README. Nazar Honcharuk zatwierdził kartę projektu. Historie czekają na recenzję. |
+
+Historie obejmują wyszukanie filmu, logowanie, złożenie zamówienia, płatność i pierwsze odtworzenie. W spisie treści znajdują się również rozdziały 3–5, które na tym etapie są szablonami.
 
 ## Spis treści
 
@@ -82,4 +80,4 @@ Załączniki: [Rejestr decyzji architektonicznych (ADR)](adr/README.md) · [Maki
 
 ## Załącznik B. Recenzje i odbiór
 
-Rejestr uwag z recenzji krzyżowej i od Zamawiającego: Issues z etykietami `recenzja`, `uwaga-prowadzacego` i `uwaga-odbioru` w repozytorium. Protokół zdawczo-odbiorczy: `zalaczniki/protokol_odbioru.md`, zaakceptowany na sesji odbiorczej w PR nr [#… — uzupełnia PM].
+Rejestr uwag z recenzji krzyżowej i od Zamawiającego: Issues z etykietami `recenzja`, `uwaga-prowadzacego` i `uwaga-odbioru` w repozytorium. Protokół zdawczo-odbiorczy zostanie dołączony na etapie odbioru.

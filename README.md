@@ -10,7 +10,7 @@
 | **Zgoda prowadzącego** | Prowadzący zaakceptował temat własny zespołu. |
 | **Klient (Zamawiający)** | Niewielki, fikcyjny operator VOD. W rolę zamawiającego wciela się prowadzący zajęcia. |
 | **Grupa zajęciowa** | Do ustalenia |
-| **Bieżąca wersja** | W przygotowaniu — [wydania projektu](https://github.com/Prado8822/ZAP-Fanta/releases) |
+| **Bieżąca wersja** | v0.1 w przygotowaniu — [wydania projektu](https://github.com/Prado8822/ZAP-Fanta/releases) |
 | **Status** | W opracowaniu |
 
 ## Zespół
@@ -28,17 +28,25 @@ Klient wypożyczalni może samodzielnie wybrać film, opłacić jego wypożyczen
 Okres 72 godzin rozpoczyna się, gdy system po raz pierwszy zezwoli klientowi na odtworzenie filmu.
 Dzięki temu klient zachowuje pełne 72 godziny na oglądanie, a operator może ograniczyć liczbę zgłoszeń dotyczących terminu wygaśnięcia dostępu.
 
+## Zakres v0.1 w przygotowaniu
+
+- README przedstawia zespół, a [karta projektu](docs/01_karta_projektu.md) opisuje cel, sześć modułów, pięć wyłączeń z MVP i wstępny podział odpowiedzialności.
+- [Pięć historii Must Have](docs/02_wymagania.md#zestawienie) (FR-01–FR-05) obejmuje wyszukanie filmu, logowanie, zamówienie, płatność i pierwsze odtworzenie.
+- [Matryca](docs/06_macierz_sledzenia.md#wiersz-fr-01) łączy każdą historię z modułem i dwoma scenariuszami Given/When/Then. Łącznie opisano 10 scenariuszy.
+
+[Historia wersji](CHANGELOG.md)
+
 ## Zwarty Dokument Projektowy
 
 | Rozdz. | Plik | Właściciel | Status |
 |---|---|---|---|
-| — | [Strona tytułowa, historia zmian, spis treści](docs/00_zwarty_dokument.md) | Ivan Karabut | ☐ |
-| 1 | [Karta Projektu i Uzasadnienie Biznesowe](docs/01_karta_projektu.md) | Ivan Karabut | ☐ |
-| 2 | [Specyfikacja Wymagań Systemowych](docs/02_wymagania.md) | Ivan Karabut | ☐ |
+| — | [Strona tytułowa, historia zmian, spis treści](docs/00_zwarty_dokument.md) | Ivan Karabut | ◐ |
+| 1 | [Karta Projektu i Uzasadnienie Biznesowe](docs/01_karta_projektu.md) | Ivan Karabut | ◐ |
+| 2 | [Specyfikacja Wymagań Systemowych](docs/02_wymagania.md) | Ivan Karabut | ◐ |
 | 3 | [Architektura Systemu i Decyzje Technologiczne](docs/03_architektura.md) | Nazar Honcharuk | ☐ |
 | 4 | [Szczegółowy Projekt Danych i Logiki](docs/04_dane_i_logika.md) | Nazar Honcharuk | ☐ |
 | 5 | [Bezpieczeństwo, Infrastruktura i Eksploatacja](docs/05_bezpieczenstwo_eksploatacja.md) | Nazar Honcharuk | ☐ |
-| 6 | [Matryca Śledzenia Wymagań](docs/06_macierz_sledzenia.md) | Nazar Honcharuk | ☐ |
+| 6 | [Matryca Śledzenia Wymagań](docs/06_macierz_sledzenia.md) | Nazar Honcharuk | ◐ |
 | — | [Rejestr decyzji architektonicznych (ADR)](docs/adr/README.md) | Nazar Honcharuk | ☐ |
 
 Statusy: ☐ nie rozpoczęto · ◐ w opracowaniu · ☑ zrecenzowane i scalone.
@@ -49,7 +57,7 @@ Statusy: ☐ nie rozpoczęto · ◐ w opracowaniu · ☑ zrecenzowane i scalone.
 /
 ├── README.md                 ← ten plik
 ├── CONTRIBUTING.md           ← zasady pracy zespołu (gałęzie, PR, recenzje)
-├── CHANGELOG.md              ← historia wersji (tagów)
+├── CHANGELOG.md              ← historia wersji
 ├── .github/                  ← szablony PR i Issues
 └── docs/
     ├── 00_zwarty_dokument.md ← scalenie rozdziałów do PDF
