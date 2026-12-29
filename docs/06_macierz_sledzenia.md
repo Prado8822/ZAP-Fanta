@@ -30,6 +30,17 @@ Każdy wiersz wskazuje, od kogo pozyskać dane do pomiaru. Wartości bazowe i do
 | [CEL-02](01_karta_projektu.md#cel-02) Zgłoszenia o terminie dostępu | Właściciel [INT-01](01_karta_projektu.md#int-01) zestawia zgłoszenia widzów [INT-02](01_karta_projektu.md#int-02) z liczbą wypożyczeń. Dostawca [INT-06](01_karta_projektu.md#int-06) pomaga wyjaśnić przerwy w seansie. | [MOD-03](01_karta_projektu.md#mod-03), [MOD-04](01_karta_projektu.md#mod-04), [MOD-05](01_karta_projektu.md#mod-05) | [FR-02](02_wymagania.md#fr-02) umożliwia dostęp do własnych zamówień. [FR-04](02_wymagania.md#fr-04) określa przyznanie prawa, a [FR-05](02_wymagania.md#fr-05) początek odliczania. Zgłoszenia liczymy poza systemem zgodnie z [OUT-04](01_karta_projektu.md#out-04). |
 | [CEL-03](01_karta_projektu.md#cel-03) Oferty bez korekty ceny | Redakcja [INT-03](01_karta_projektu.md#int-03) wskazuje w dzienniku przyczynę zmiany ceny. | [MOD-06](01_karta_projektu.md#mod-06), [MOD-02](01_karta_projektu.md#mod-02), [MOD-03](01_karta_projektu.md#mod-03) | [FR-01](02_wymagania.md#fr-01) i [FR-03](02_wymagania.md#fr-03) pokazują cenę widzowi. Do pomiaru potrzebne są zapisy redakcji o publikacji i korektach. Wymaganie dotyczące publikacji oferty pozostaje do opisania. |
 
+### Aktorzy i zakres dostępu
+
+<a name="powiazania-aktorow"></a>W [macierzy uprawnień](02_wymagania.md#uprawnienia) każda kolumna odpowiada jednej roli. Poniżej rozróżniamy zachowania opisane w scenariuszach i przypadki, które wymagają jeszcze osobnego sprawdzenia.
+
+| Interesariusz | Aktor | Powiązanie z wymaganiami i modułami | Granica dostępu do sprawdzenia |
+|---|---|---|---|
+| [INT-02](01_karta_projektu.md#int-02) | [ACT-01](02_wymagania.md#act-01) Gość | [FR-01](#wiersz-fr-01) obejmuje publiczne wyszukiwanie. W [GWT-06](02_wymagania.md#gwt-06) gość nie może złożyć zamówienia. | Gość nie odczyta listy ani szczegółów zamówienia, nawet gdy zna jego identyfikator. |
+| [INT-02](01_karta_projektu.md#int-02) | [ACT-02](02_wymagania.md#act-02) Klient | [FR-02](#wiersz-fr-02) ogranicza listę do własnych zamówień. [FR-03](#wiersz-fr-03) przypisuje zamówienie do konta. [FR-04](#wiersz-fr-04) i [FR-05](#wiersz-fr-05) rozdzielają płatność i zgodę na odtworzenie. | W [GWT-03](02_wymagania.md#gwt-03) klient widzi tylko A. Trzeba jeszcze sprawdzić, czy system odrzuca próby odczytu, zapłaty i odtworzenia po podaniu identyfikatora cudzego zamówienia B. |
+| [INT-03](01_karta_projektu.md#int-03) | [ACT-03](02_wymagania.md#act-03) Redaktor katalogu | Po zalogowaniu w [MOD-01](01_karta_projektu.md#mod-01) publikuje ofertę w [MOD-06](01_karta_projektu.md#mod-06). Oferta trafia do [MOD-02](01_karta_projektu.md#mod-02). | Redaktor może opublikować ofertę, ale nie może odczytać zamówień ani historii wypożyczeń klientów. Brakuje jeszcze scenariuszy publikacji. |
+| [INT-04](01_karta_projektu.md#int-04) | Brak roli w aplikacji | Administrator diagnozuje opóźnienia opisane przy [CEL-01](01_karta_projektu.md#cel-01). | Dostęp do zapisów zdarzeń nie daje uprawnień klienta ani redaktora. |
+
 ### Założenia, ograniczenia i ryzyka
 
 | Odniesienie do karty | Obszar | Co trzeba zweryfikować |
@@ -83,8 +94,10 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 
 ## 6.3. Kontrola pokrycia
 
-| Miara | Stan po uzupełnieniu karty projektu |
+| Miara | Stan po określeniu uprawnień |
 |---|---|
+| Aktorzy powiązani z interesariuszami i kolumnami macierzy uprawnień | 3 z 3 |
+| Aktorzy z co najmniej jedną historią w rozdziale 2.3 | 2 z 3. Brakuje historii redaktora katalogu. |
 | Mierniki powiązane z interesariuszami i modułami | 3 z 3. Wartości do potwierdzenia. |
 | Moduły z opisanym wynikiem | 6 z 6 |
 | Wyłączenia powiązane z co najmniej jednym modułem | 5 z 5 |
