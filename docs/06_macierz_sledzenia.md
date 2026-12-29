@@ -101,6 +101,19 @@ Każdy identyfikator FR prowadzi do kryteriów akceptacji w rozdziale 2.3. Każd
 | Odrzucenie płatności | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09) | Zamówienie nieopłacone. W historii widać odrzucenie. Brak prawa do filmu. | [GWT-08](02_wymagania.md#gwt-08), [GWT-17](02_wymagania.md#gwt-17) |
 | Brak odpowiedzi operatora | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09) | Zamówienie bez potwierdzenia zapłaty. Wynik nieznany, brak prawa do filmu. Sam powrót z bramki nie rozstrzyga wyniku. | [RB-02](02_wymagania.md#rb-02), [ZAL-02](01_karta_projektu.md#zal-02). Sposób weryfikacji, ponowienie i obsługa opóźnionej odpowiedzi pozostają otwarte. |
 
+### PROC-02. Uruchomienie i zakończenie seansu
+
+<a name="powiazania-proc-02"></a>[Diagram PROC-02](02_wymagania.md#proc-02) łączy decyzję o odtworzeniu w [MOD-05](01_karta_projektu.md#mod-05) z terminem widocznym w historii zamówień ([MOD-03](01_karta_projektu.md#mod-03)). [Przykład 72 godzin](#granica-czasu) pozwala prześledzić jedno wypożyczenie od zapłaty do wygaśnięcia.
+
+| Przebieg | Wymagania | Termin i miejsce na seans | Podstawa weryfikacji |
+|---|---|---|---|
+| Brak potwierdzenia zapłaty lub cudze wypożyczenie | [FR-05](#wiersz-fr-05) | System odmawia. Nie zajmuje miejsca ani nie zmienia terminu właściciela. | [GWT-10](02_wymagania.md#gwt-10), [GWT-32](02_wymagania.md#gwt-32) |
+| Brak wolnego miejsca | [FR-05](#wiersz-fr-05) | Klient zachowuje prawo do filmu. Przed pierwszą zgodą odliczanie się nie zaczyna. Odmowa wznowienia nie zatrzymuje odliczania. Liczba zajętych miejsc się nie zmienia. | Propozycja [RB-05](02_wymagania.md#rb-05), [GWT-30](02_wymagania.md#gwt-30) |
+| Pierwsza zgoda | [FR-05](#wiersz-fr-05), [FR-09](#wiersz-fr-09) | Seans zajmuje jedno miejsce. W historii klient widzi, że dostęp wygaśnie dokładnie 72 godziny po pierwszej zgodzie. | [RB-03](02_wymagania.md#rb-03), [GWT-09](02_wymagania.md#gwt-09), [GWT-17](02_wymagania.md#gwt-17). Według propozycji z [GWT-23](02_wymagania.md#gwt-23) tylko jedno z dwóch równoczesnych żądań zajmuje ostatnie miejsce. |
+| Klient kończy seans i później wznawia film | [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09) | Koniec seansu zwalnia miejsce. Wznowienie wymaga wolnego miejsca. Przy wznowieniu sekundę przed wygaśnięciem system zezwala na odtwarzanie przez jedną sekundę. | [RB-04](02_wymagania.md#rb-04), [RB-05](02_wymagania.md#rb-05), [GWT-15](02_wymagania.md#gwt-15) |
+| Dokładnie 72 godziny od pierwszej zgody | [FR-08](#wiersz-fr-08) | Nowa próba kończy się odmową. Trwający seans kończy się i zwalnia miejsce. | [GWT-16](02_wymagania.md#gwt-16), [GWT-26](02_wymagania.md#gwt-26), do potwierdzenia z dostawcą [ZAL-03](01_karta_projektu.md#zal-03) |
+| Zerwanie połączenia | [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09) | Termin w historii pozostaje bez zmian. Trzeba uzgodnić, kiedy zwolnić miejsce i jak rozpoznać powrót do seansu. | [RB-05](02_wymagania.md#rb-05) i [pytania w PROC-02](02_wymagania.md#proc-02) |
+
 ### Funkcje dodatkowe i granice uprawnień
 
 | Historie | Aktor i źródło potrzeby | Warunek w zakresie Must Have | Wpływ na zakres Must Have |
@@ -141,7 +154,7 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 
 ## 6.3. Kontrola pokrycia
 
-| Miara | Stan po opracowaniu PROC-01 |
+| Miara | Stan po opracowaniu PROC-02 |
 |---|---|
 | Aktorzy powiązani z interesariuszami i kolumnami macierzy uprawnień | 3 z 3 |
 | Aktorzy z co najmniej jedną historią w rozdziale 2.3 | 3 z 3, w tym [FR-07](#wiersz-fr-07) dla redaktora katalogu. |
@@ -152,7 +165,7 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 | Moduły z opisanym wynikiem | 6 z 6 |
 | Wyłączenia powiązane z co najmniej jednym modułem | 5 z 5 |
 | Historie Must Have z modułem, scenariuszem powodzenia i przypadkiem negatywnym | 9 z 9. Łącznie 18 scenariuszy podstawowych i 14 dodatkowych. |
-| Historie Must Have ujęte na diagramach procesów | 6 z 9. [PROC-01](#powiazania-proc-01) obejmuje wybór oferty, dostęp do konta, zamówienie, płatność i odczyt stanu. |
+| Historie Must Have ujęte na diagramach procesów | 8 z 9. [PROC-01](#powiazania-proc-01) i [PROC-02](#powiazania-proc-02) mają wspólną historię [FR-09](#wiersz-fr-09). Do zamodelowania pozostaje [FR-07](#wiersz-fr-07). |
 | Reguły biznesowe powiązane z wymaganiami | 6 z 6. Propozycje wymagają potwierdzenia. |
 | Wymagania Must Have z powiązaniem z architekturą, danymi lub sekwencją | 0 z 9. Rozdziały 3 i 4 pozostają do opracowania. |
 | Pokrycie wymagań niefunkcjonalnych | Do oceny po opracowaniu rozdziału 2.4 i rozwiązań projektowych. |
