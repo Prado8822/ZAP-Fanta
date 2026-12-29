@@ -86,7 +86,20 @@ Każdy identyfikator FR prowadzi do kryteriów akceptacji w rozdziale 2.3. Każd
 | <a name="wiersz-fr-14"></a>[FR-14](02_wymagania.md#fr-14) | [MOD-06](01_karta_projektu.md#mod-06) | Dziennik działań redaktora | Could Have | Redaktor widzi w dzienniku własne wpisy publikacji z ofertą, rodzajem działania i czasem. | [GWT-37](02_wymagania.md#gwt-37) |
 | <a name="wiersz-fr-15"></a>[FR-15](02_wymagania.md#fr-15) | [MOD-06](01_karta_projektu.md#mod-06) | Podgląd oferty przed publikacją | Could Have | Podgląd pokazuje dane z formularza i nie powoduje publikacji. | [GWT-38](02_wymagania.md#gwt-38) |
 
-[Cele biznesowe](#cele-biznesowe) pokazują, do czego służą wyniki poszczególnych historii. Powiązania z modelami procesów, architekturą, API, danymi i sekwencjami uzupełnimy po ich opracowaniu.
+[Cele biznesowe](#cele-biznesowe) pokazują, do czego służą wyniki poszczególnych historii. Powiązania z architekturą, API, danymi i sekwencjami uzupełnimy po ich opracowaniu.
+
+### PROC-01. Zamówienie i płatność
+
+<a name="powiazania-proc-01"></a>[Diagram PROC-01](02_wymagania.md#proc-01) obejmuje sześć historii Must Have. Stan zamówienia w historii może sprawdzić tylko jego właściciel ([GWT-17](02_wymagania.md#gwt-17), [GWT-18](02_wymagania.md#gwt-18)).
+
+| Etap lub wynik | Wymagania | Stan zamówienia i prawo do filmu | Podstawa weryfikacji |
+|---|---|---|---|
+| Wybór oferty i dostęp do konta | [FR-01](#wiersz-fr-01), [FR-06](#wiersz-fr-06), [FR-02](#wiersz-fr-02) | Wyszukanie filmu, rejestracja i logowanie nie tworzą zamówienia. Gość nie może go złożyć. | [GWT-01](02_wymagania.md#gwt-01), [GWT-11](02_wymagania.md#gwt-11), [GWT-03](02_wymagania.md#gwt-03), [GWT-06](02_wymagania.md#gwt-06) |
+| Decyzja klienta | [FR-03](#wiersz-fr-03) | Rezygnacja przed potwierdzeniem oznacza brak zamówienia. Po potwierdzeniu powstaje jedno nieopłacone zamówienie bez prawa do filmu. | [GWT-05](02_wymagania.md#gwt-05). Zachowanie ceny z chwili złożenia zamówienia to propozycja [RB-01](02_wymagania.md#rb-01) z [GWT-21](02_wymagania.md#gwt-21). |
+| Zlecenie płatności | [FR-04](#wiersz-fr-04) | Tylko właściciel może zlecić płatność. Próba zapłaty za cudze zamówienie nie trafia do operatora i nie zmienia stanu zamówienia. | [GWT-31](02_wymagania.md#gwt-31) |
+| Potwierdzenie zapłaty | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09) | Zamówienie opłacone. Klient ma prawo do filmu, ale nie ma jeszcze terminu wygaśnięcia. | [GWT-07](02_wymagania.md#gwt-07), [GWT-17](02_wymagania.md#gwt-17), [RB-03](02_wymagania.md#rb-03) i [przykład 72 godzin](#granica-czasu) |
+| Odrzucenie płatności | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09) | Zamówienie nieopłacone. W historii widać odrzucenie. Brak prawa do filmu. | [GWT-08](02_wymagania.md#gwt-08), [GWT-17](02_wymagania.md#gwt-17) |
+| Brak odpowiedzi operatora | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09) | Zamówienie bez potwierdzenia zapłaty. Wynik nieznany, brak prawa do filmu. Sam powrót z bramki nie rozstrzyga wyniku. | [RB-02](02_wymagania.md#rb-02), [ZAL-02](01_karta_projektu.md#zal-02). Sposób weryfikacji, ponowienie i obsługa opóźnionej odpowiedzi pozostają otwarte. |
 
 ### Funkcje dodatkowe i granice uprawnień
 
@@ -128,7 +141,7 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 
 ## 6.3. Kontrola pokrycia
 
-| Miara | Stan po ustaleniu priorytetów |
+| Miara | Stan po opracowaniu PROC-01 |
 |---|---|
 | Aktorzy powiązani z interesariuszami i kolumnami macierzy uprawnień | 3 z 3 |
 | Aktorzy z co najmniej jedną historią w rozdziale 2.3 | 3 z 3, w tym [FR-07](#wiersz-fr-07) dla redaktora katalogu. |
@@ -139,6 +152,7 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 | Moduły z opisanym wynikiem | 6 z 6 |
 | Wyłączenia powiązane z co najmniej jednym modułem | 5 z 5 |
 | Historie Must Have z modułem, scenariuszem powodzenia i przypadkiem negatywnym | 9 z 9. Łącznie 18 scenariuszy podstawowych i 14 dodatkowych. |
+| Historie Must Have ujęte na diagramach procesów | 6 z 9. [PROC-01](#powiazania-proc-01) obejmuje wybór oferty, dostęp do konta, zamówienie, płatność i odczyt stanu. |
 | Reguły biznesowe powiązane z wymaganiami | 6 z 6. Propozycje wymagają potwierdzenia. |
 | Wymagania Must Have z powiązaniem z architekturą, danymi lub sekwencją | 0 z 9. Rozdziały 3 i 4 pozostają do opracowania. |
 | Pokrycie wymagań niefunkcjonalnych | Do oceny po opracowaniu rozdziału 2.4 i rozwiązań projektowych. |

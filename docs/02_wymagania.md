@@ -51,13 +51,40 @@ Wygaśnięcie dostępu według [FR-08](#fr-08) następuje automatycznie. Klient 
 
 ## 2.2. Modele procesów biznesowych
 
-<!--
-Każdy proces: ID, nazwa, wyzwalacz, aktorzy, ścieżka główna (happy path) + ≥ 1 ścieżka błędu/alternatywna.
-Tory (swimlanes) w Mermaid: subgraph na aktora. BPMN z innego narzędzia → źródło w docs/diagramy/, SVG w docs/img/.
-Wzorce: S08 — atlas diagramów.
--->
+### PROC-01. Zamówienie i płatność
 
-W tabeli w rozdziale 2.3 podano nazwy procesów, które porządkują historie. Modele procesów powstaną w kolejnej wersji dokumentu.
+<a name="proc-01"></a>**Wyzwalacz** — widz wybiera film z opublikowanej oferty i chce go wypożyczyć.
+
+**Uczestnicy** — [Gość](#act-01), [Klient](#act-02), system wypożyczalni i [operator płatności](01_karta_projektu.md#int-05).
+
+```mermaid
+flowchart TD
+    Film(["Gość lub klient wyszukuje<br/>film i wybiera ofertę"])
+    Film -- "Gość" --> Login["Gość w razie potrzeby<br/>zakłada konto, a następnie<br/>podaje dane logowania"]
+    Film -- "Zalogowany klient" --> Auth
+    Login --> Auth{"System sprawdza<br/>sesję klienta"}
+    Auth -- "Brak sesji" --> NoOrder(["Brak zamówienia<br/>i zobowiązania do zapłaty"])
+    Auth -- "Aktywna sesja" --> Offer{"Klient sprawdza<br/>aktualną cenę"}
+    Offer -- "Rezygnuje po zmianie ceny" --> NoOrder
+    Offer -- "Potwierdza zamówienie" --> Order["System tworzy nieopłacone<br/>zamówienie klienta<br/>i pokazuje tytuł oraz kwotę"]
+    Order --> Pay["Klient zleca płatność<br/>za własne zamówienie"]
+    Pay --> Send["System sprawdza własność<br/>i przekazuje zlecenie"]
+    Send --> Process["Operator płatności<br/>przetwarza zlecenie"]
+    Process --> Result{"Co system pokazuje<br/>w historii klienta?"}
+    Result -- "Operator odrzucił płatność" --> Rejected(["Zamówienie nieopłacone<br/>Płatność odrzucona<br/>Brak prawa do filmu"])
+    Result -- "Operator potwierdził zapłatę" --> Paid(["Zamówienie opłacone<br/>System przyznaje prawo<br/>do uruchomienia filmu<br/>72 godziny jeszcze<br/>nie biegną"])
+    Result -- "Brak odpowiedzi operatora" --> Unknown(["Zamówienie bez<br/>potwierdzenia zapłaty<br/>Wynik nieznany<br/>Brak prawa do filmu"])
+```
+
+Gość wybiera ofertę ([FR-01](#fr-01)), w razie potrzeby zakłada konto ([FR-06](#fr-06)) i loguje się ([FR-02](#fr-02)). Zalogowany klient składa zamówienie ([FR-03](#fr-03)), zleca płatność ([FR-04](#fr-04)) i może sprawdzić wynik w swojej historii ([FR-09](#fr-09)). Tylko potwierdzenie zapłaty przez operatora daje prawo do filmu ([RB-02](#rb-02)), a 72 godziny biegną dopiero od pierwszej zgody na odtworzenie danego wypożyczenia ([RB-03](#rb-03)).
+
+**Brak odpowiedzi.** Powrót z bramki płatniczej nie potwierdza zapłaty. Po odrzuceniu płatności zamówienie pozostaje nieopłacone, a gdy operator nie odpowiada, wynik płatności jest nieznany. W obu przypadkach klient nie uzyskuje prawa do filmu z tego zamówienia.
+
+**Do uzgodnienia z operatorem i zamawiającym** ([ZAL-02](01_karta_projektu.md#zal-02)) — jak długo czekać na odpowiedź, jak sprawdzić wynik, kiedy dopuścić ponowienie płatności i jak obsłużyć spóźnione potwierdzenie po anulowaniu zamówienia?
+
+**Zmiana ceny.** Rezygnacja po zmianie ceny to przykładowa decyzja klienta. Sposób akceptacji nowej ceny przed złożeniem zamówienia i propozycja zachowania kwoty już złożonego zamówienia pozostają do uzgodnienia ([RB-01](#rb-01), [GWT-21](#gwt-21)).
+
+[Powiązania PROC-01 w matrycy](06_macierz_sledzenia.md#powiazania-proc-01)
 
 ## 2.3. Wymagania funkcjonalne (User Stories)
 
