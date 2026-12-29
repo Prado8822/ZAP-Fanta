@@ -20,31 +20,34 @@ Po dokonaniu płatności widz nie wie, czy może już uruchomić film i od kiedy
 
 **Cel biznesowy**
 
-Operator chce ograniczyć liczbę zgłoszeń dotyczących terminu wypożyczenia i czas poświęcany na ręczną weryfikację płatności. Klient ma samodzielnie sprawdzić, czy zamówienie jest opłacone i ile czasu zostało na oglądanie. Rozpoczęcie odliczania przy pierwszej zgodzie na odtworzenie pozwoli widzowi wykorzystać pełne 72 godziny.
+Operator chce skrócić oczekiwanie na dostęp po zapłacie i ograniczyć liczbę pytań o termin wygaśnięcia wypożyczenia. Widz ma samodzielnie sprawdzić, kiedy może uruchomić film i ile czasu pozostało na oglądanie. Redakcja chce rzadziej poprawiać błędne ceny już opublikowanych ofert.
 
-**Proponowany miernik** — liczba zgłoszeń dotyczących terminu na 100 wypożyczeń. Proponujemy porównać pierwszy pełny miesiąc po wdrożeniu z ostatnim pełnym miesiącem przed wdrożeniem. Zespół zakłada spadek z 12 do najwyżej 4 zgłoszeń na 100 wypożyczeń. Obie wartości wymagają potwierdzenia przez zamawiającego.
+### Jak ocenić korzyści
 
-<!-- Tabela robocza do uzupełnienia w kolejnej wersji karty.
-| ID | Miernik | Wartość obecna | Wartość docelowa | Sposób pomiaru |
-|---|---|---|---|---|
-| CEL-01 | [np. średni czas obsługi zgłoszenia] | [np. 3 dni] | [np. ≤ 1 dzień] | [np. raport z systemu, po 3 miesiącach] |
-| CEL-02 | [ ] | [ ] | [ ] | [ ] |
-| CEL-03 | [ ] | [ ] | [ ] | [ ] |
--->
+**Hipotezy do potwierdzenia z zamawiającym.** Zespół proponuje poniższe wartości bazowe, cele i zasady pomiaru. Zamawiający nie przekazał jeszcze wyników pomiarów. Porównamy ostatni pełny miesiąc przed wdrożeniem z pierwszym pełnym miesiącem po wdrożeniu, stosując w obu okresach te same definicje.
+
+| ID | Miernik | Baza (hipoteza) | Cel (hipoteza) | Źródło i sposób pomiaru |
+|---|---|---:|---:|---|
+| CEL-01 | <a name="cel-01"></a>Odsetek zamówień, dla których klient uzyskał prawo do uruchomienia filmu w ciągu 60 s od potwierdzenia zapłaty | 80% | ≥ 99% | Z rejestru płatności i rejestru wypożyczeń pobieramy czas pierwszego potwierdzenia zapłaty i czas przyznania prawa dla tego samego zamówienia. Liczbę zamówień z czasem oczekiwania od 0 do 60 s dzielimy przez liczbę zamówień z potwierdzoną zapłatą i mnożymy przez 100%. |
+| CEL-02 | <a name="cel-02"></a>Liczba zgłoszeń dotyczących początku lub końca dostępu na 100 wypożyczeń | 12 | ≤ 4 | Właściciel wypożyczalni klasyfikuje zgłoszenia w rejestrze prowadzonym poza systemem. Liczbę takich zgłoszeń przyjętych w miesiącu dzielimy przez liczbę praw do uruchomienia filmu przyznanych w tym miesiącu i mnożymy przez 100. Kolejne wiadomości w jednej sprawie liczymy raz. |
+| CEL-03 | <a name="cel-03"></a>Odsetek ofert, których ceny nie trzeba było poprawiać po publikacji | 85% | ≥ 98% | W dzienniku redakcji liczymy oferty opublikowane po raz pierwszy w danym miesiącu. Liczbę ofert bez korekty błędnej ceny w ciągu 7 dni od publikacji dzielimy przez liczbę wszystkich tych ofert i mnożymy przez 100%. Planowe zmiany ceny pomijamy przy liczeniu korekt. |
+
+W CEL-01 o przypisaniu do miesiąca decyduje pierwsze potwierdzenie zapłaty. Powtórne powiadomienie o tej samej transakcji nie zwiększa liczby zamówień. Jeżeli po upływie 60 s klient nadal czeka na przyznanie prawa, zamówienie pozostaje tylko w mianowniku. Pomiar kończy się przy przyznaniu prawa, nawet jeśli klient uruchomi film dopiero następnego dnia.
+
+W CEL-03 zamykamy pomiar 7 dni po ostatniej publikacji w miesiącu. Taki okres obserwacji proponuje zespół. Przy zerowym mianowniku lub braku porównywalnych zapisów oznaczamy wynik jako „brak danych”. [Matryca śledzenia](06_macierz_sledzenia.md#cele-biznesowe) wskazuje, kto dostarcza dane i jak zweryfikować każdy miernik.
 
 ## 1.2. Identyfikacja interesariuszy
 
-Właściciel wypożyczalni ocenia korzyści biznesowe. Widz wybiera film i korzysta z wypożyczenia, a redakcja odpowiada za ofertę. Administrator utrzymuje system. Operator płatności przekazuje wynik transakcji, a zewnętrzny dostawca odtwarzania przesyła film. Do uzgodnienia pozostają zakres odpowiedzialności dostawców i sposób wyjaśniania awarii.
+Podział na interesariuszy wewnętrznych i zewnętrznych odnosimy do firmy prowadzącej wypożyczalnię. Oceny wpływu na zakres i zainteresowania wynikiem są wstępne. N oznacza poziom niski, Ś średni, a W wysoki.
 
-<!-- Tabela robocza do uzupełnienia w kolejnej wersji karty.
-| ID | Interesariusz | Typ (wewn./zewn.) | Rola wobec systemu | Potrzeby / oczekiwania | Wpływ (N/Ś/W) | Zainteresowanie (N/Ś/W) |
-|---|---|---|---|---|---|---|
-| INT-01 | [Sponsor — np. dyrektor ds. operacyjnych] | wewn. | finansuje, akceptuje odbiór | [ ] | W | Ś |
-| INT-02 | [Użytkownik końcowy — np. klient] | zewn. | korzysta z systemu | [ ] | Ś | W |
-| INT-03 | [Pracownik obsługi] | wewn. | korzysta z systemu | [ ] | Ś | W |
-| INT-04 | [Administrator systemu] | wewn. | utrzymuje, nadaje uprawnienia | [ ] | Ś | Ś |
-| INT-05 | [Interesariusz zewnętrzny — np. dostawca usługi płatności, urząd, IOD] | zewn. | [ ] | [ ] | [ ] | [ ] |
--->
+| ID | Interesariusz | Typ | Rola wobec systemu | Potrzeby i oczekiwania | Wpływ | Zainteresowanie |
+|---|---|---|---|---|:---:|:---:|
+| INT-01 | <a name="int-01"></a>Właściciel wypożyczalni (sponsor) | wewn. | Ustala zakres, zatwierdza mierniki i ocenia wynik wdrożenia. | Chce znać skalę opóźnień i liczbę spraw wymagających ręcznej obsługi. | W | W |
+| INT-02 | <a name="int-02"></a>Widzowie | zewn. | Gość wyszukuje film, a klient zamawia go i korzysta z wypożyczenia. | Chcą znać cenę, wynik płatności i dokładny termin wygaśnięcia dostępu. | Ś | W |
+| INT-03 | <a name="int-03"></a>Redakcja katalogu | wewn. | Redaktor katalogu publikuje oferty filmów. | Chce sprawdzić cenę przed publikacją i odróżnić korektę błędu od planowej zmiany ceny. | Ś | W |
+| INT-04 | <a name="int-04"></a>Administrator infrastruktury | wewn. | Utrzymuje usługę i diagnozuje awarie. | Potrzebuje zapisów zdarzeń, aby ustalić, na którym etapie wystąpiło opóźnienie. | Ś | W |
+| INT-05 | <a name="int-05"></a>Operator płatności | zewn. | Rozlicza transakcję i przekazuje jej wynik. | Potrzebuje jednoznacznego powiązania transakcji z zamówieniem i zasad ponawiania powiadomień. | W | Ś |
+| INT-06 | <a name="int-06"></a>Dostawca odtwarzania | zewn. | Przesyła film na podstawie zgody wypożyczalni. | Potrzebuje identyfikatora filmu, terminu ważności zgody i zasad postępowania przy awarii. | W | Ś |
 
 ## 1.3. Zakres systemu
 
@@ -77,37 +80,42 @@ Okres 72 godzin rozpoczyna się w chwili, gdy system po raz pierwszy zezwoli kli
 
 ### Założenia i ograniczenia
 
+| ID | Rodzaj | Treść | Status i sposób weryfikacji |
+|---|---|---|---|
+| ZAL-01 | <a name="zal-01"></a>Założenie | Po zapłacie klient może czekać na pierwszą zgodę na odtworzenie bez odrębnego limitu czasu. | Do potwierdzenia z zamawiającym na przykładzie filmu uruchamianego kilka dni po zapłacie. |
+| ZAL-02 | <a name="zal-02"></a>Założenie | Operator płatności przekazuje wynik transakcji i umożliwia sprawdzenie jej stanu, gdy powiadomienie się opóźnia. | Do sprawdzenia z operatorem na przykładzie brakującego i powtórzonego powiadomienia. |
+| ZAL-03 | <a name="zal-03"></a>Założenie | Dostawca odtwarzania potrafi zakończyć dostęp w chwili wygaśnięcia wypożyczenia, również w trakcie seansu. | Do potwierdzenia w specyfikacji dostawcy i na przykładzie seansu trwającego w chwili wygaśnięcia. |
+| OGR-01 | <a name="ogr-01"></a>Ograniczenie | W MVP widz i redaktor korzystają z wypożyczalni online w przeglądarce. | Przyjęte w zakresie MVP. Aplikacje natywne i oglądanie offline są poza zakresem zgodnie z OUT-05. |
+| OGR-02 | <a name="ogr-02"></a>Ograniczenie | Ceny ofert i płatności są wyrażone wyłącznie w PLN. | Propozycja do uzgodnienia z zamawiającym i operatorem płatności. |
+
 **Pytania otwarte do zamawiającego**
 
-- **Płatność (MOD-03, MOD-04).** Jakie potwierdzenie i jaka kwota wystarczają do uznania zamówienia za opłacone? Jak rozliczyć opóźnione lub powtórzone potwierdzenie, wpłatę po anulowaniu i ewentualny zwrot?
+- **Płatność (MOD-03, MOD-04).** Jakie potwierdzenie i jaka kwota wystarczają do uznania zamówienia za opłacone? Czy przed kolejną próbą obciążenia klienta trzeba sprawdzić wynik poprzedniej transakcji? Jak rozliczyć opóźnione lub powtórzone potwierdzenie, wpłatę po anulowaniu i ewentualny zwrot?
 - **Pierwszy seans (MOD-05).** Jak długo po zapłacie można czekać z pierwszym uruchomieniem? Jak postąpić w razie awarii dostawcy, jeśli system udzielił już zgody, a film się nie uruchomił?
 - **Równoczesne oglądanie (MOD-05).** Czy limit dotyczy urządzeń, czy aktywnych seansów na koncie? Kiedy zwolnić miejsce po przerwaniu połączenia?
-- **Oferta (MOD-02, MOD-03, MOD-06).** Kto zatwierdza cenę i co dzieje się z opłaconym dostępem po wycofaniu oferty?
-
-**Założenia robocze do potwierdzenia**
-
-- Klient może czekać na pierwsze uruchomienie bez odrębnego limitu czasu.
-- System zapisuje cenę z chwili złożenia zamówienia i sprawdza, czy operator potwierdził zapłatę tej kwoty.
-- Jeśli wynik płatności jest nieznany, system sprawdza stan transakcji u operatora przed kolejną próbą obciążenia klienta.
-
-<!-- Tabela robocza do uzupełnienia w kolejnej wersji karty.
-| ID | Rodzaj | Treść | Status |
-|---|---|---|---|
-| ZAL-01 | założenie | [np. użytkownicy wewnętrzni logują się kontem firmowym (SSO)] | do potwierdzenia z Zamawiającym |
-| OGR-01 | ograniczenie | [np. dane przechowywane wyłącznie na terenie UE] | potwierdzone |
--->
+- **Oferta (MOD-02, MOD-03, MOD-06).** Kto zatwierdza cenę? Czy wiążąca jest cena z chwili złożenia zamówienia? Co dzieje się z opłaconym dostępem po wycofaniu oferty?
 
 ### Ryzyka projektowe
 
-Z zamawiającym trzeba ocenić dwa ryzyka. Opóźnione potwierdzenie płatności może doprowadzić do ponownego obciążenia klienta. Awaria dostawcy po udzieleniu zgody na odtworzenie może skrócić czas dostępny na obejrzenie filmu.
+Poniższe oceny prawdopodobieństwa i wpływu to wstępne szacunki zespołu w skali N, Ś, W z rozdziału 1.2. Właściciel ryzyka odpowiada za reakcję i sprawdzenie jej skuteczności.
 
-<!-- Tabela robocza do uzupełnienia w kolejnej wersji karty.
-| ID | Ryzyko | Prawdopodobieństwo (N/Ś/W) | Wpływ (N/Ś/W) | Reakcja | Właściciel |
-|---|---|---|---|---|---|
-| R-01 | [ ] | [ ] | [ ] | [ ] | [ ] |
-| R-02 | [ ] | [ ] | [ ] | [ ] | [ ] |
-| R-03 | [ ] | [ ] | [ ] | [ ] | [ ] |
--->
+| ID | Ryzyko i skutek | Prawdopodobieństwo | Wpływ | Reakcja | Właściciel |
+|---|---|:---:|:---:|---|---|
+| R-01 | <a name="r-01"></a>Opóźnienie odpowiedzi zamawiającego może prowadzić do sprzecznych reguł w wymaganiach i modelach. | Ś | W | Zapisać pytanie w Issue, wskazać dotknięte wymagania i oznaczyć założenia. Po odpowiedzi sprawdzić je w karcie i matrycy. | Ivan Karabut |
+| R-02 | <a name="r-02"></a>Obaj członkowie zespołu mogą potrzebować tego samego komputera w czasie przeznaczonym na recenzję. | Ś | Ś | Uzgodnić oddzielne godziny pracy autora i recenzenta. Przed przekazaniem komputera sprawdzić stan właściwej kopii i termin recenzji. | Nazar Honcharuk |
+| R-03 | <a name="r-03"></a>Braki w dokumentacji dostawców utrudnią rozstrzygnięcie, czy ponowienie płatności grozi podwójnym obciążeniem lub czy po awarii można wznowić seans. | Ś | W | Uzgodnić z dostawcami przykłady komunikatów. Prześledzić brak odpowiedzi, powtórne potwierdzenie i awarię po pierwszej zgodzie. | Nazar Honcharuk |
+| R-04 | <a name="r-04"></a>Przy eksporcie do PDF szerokie tabele lub diagramy mogą zostać obcięte. | Ś | Ś | Próbnie wyeksportować dokument, sprawdzić podziały stron i czytelność najdłuższej tabeli oraz największego diagramu. Po poprawkach powtórzyć kontrolę. | Ivan Karabut |
+
+### Słownik pojęć
+
+| Pojęcie | Znaczenie w wypożyczalni |
+|---|---|
+| Oferta | Opis filmu i cena jednego wypożyczenia publikowane przez redaktora katalogu. |
+| Zamówienie | Wybór jednej oferty przez zalogowanego klienta. Zamówienie wskazuje film i kwotę do zapłaty. |
+| Potwierdzenie zapłaty | Informacja od operatora płatności, na podstawie której wypożyczalnia uznaje zamówienie za opłacone. |
+| Wypożyczenie | Prawo konkretnego klienta do uruchomienia filmu przyznane po potwierdzeniu zapłaty. Odrzucona płatność nie daje tego prawa. |
+| Zgoda na odtworzenie | Pozytywny wynik sprawdzenia prawa przy próbie uruchomienia filmu. Pierwsza zgoda aktywuje wypożyczenie i wyznacza termin wygaśnięcia za 72 godziny. |
+| Seans | Oglądanie filmu po uzyskaniu zgody. Kilka seansów w ramach jednego wypożyczenia ma wspólny termin wygaśnięcia. |
 
 ## 1.4. Skład zespołu projektowego i macierz odpowiedzialności (RACI)
 
@@ -116,24 +124,31 @@ Z zamawiającym trzeba ocenić dwa ryzyka. Opóźnione potwierdzenie płatności
 | Ivan Karabut | Project Manager (PM), analityk biznesowy | [@Prado8822](https://github.com/Prado8822) | Dokument zbiorczy oraz rozdziały 1 i 2 |
 | Nazar Honcharuk | Architekt systemu, projektant danych i bezpieczeństwa | [@OwenSide](https://github.com/OwenSide) | Rozdziały 3–6 i rejestr decyzji architektonicznych (ADR) |
 
-**Wstępna macierz RACI**
+**Macierz RACI**
 
-R oznacza wykonawcę, A osobę odpowiedzialną za wynik zadania, C osobę konsultowaną, a I osobę informowaną. Właściciel rozdziału dba o spójność całości, nawet gdy za część prac odpowiada drugi członek zespołu.
+R oznacza wykonawcę, A osobę odpowiedzialną za wynik zadania, C osobę konsultowaną, a I osobę informowaną. Zapis A/R oznacza, że ta sama osoba wykonuje zadanie i odpowiada za wynik. Właściciel rozdziału dba o spójność całości, nawet gdy za część prac odpowiada drugi członek zespołu.
 
 | Zadanie lub produkt | Ivan Karabut | Nazar Honcharuk |
 |---|:---:|:---:|
-| Harmonogram, zadania, kontakt z zamawiającym i wydania | A/R | C |
-| Rozdz. 1 — cel, zakres i podział odpowiedzialności | A/R | C |
+| Harmonogram, dostępy, Issues, kontakt z zamawiającym i wydania | A/R | C |
+| Rozdz. 1 — karta projektu, słownik pojęć i RACI | A/R | C |
 | Rozdz. 2 — historie użytkowników i procesy | A/R | R |
 | Rozdz. 2 — aktorzy i wymagania niefunkcjonalne | C | A/R |
 | Rozdz. 3 — architektura i ADR | R | A/R |
-| Rozdz. 4 — model danych, słownik i API | R | A/R |
+| Rozdz. 4 — model danych, słownik danych i API | R | A/R |
 | Rozdz. 4 — sekwencje i stany | A/R | C |
 | Rozdz. 5 — uwierzytelnianie, uprawnienia i ochrona danych | R | A/R |
 | Rozdz. 5 — środowiska i przywracanie działania systemu po awarii | A/R | C |
 | Rozdz. 6 — aktualizacja powiązań i końcowa kontrola spójności | R | A/R |
-| Integracja dokumentu i przygotowanie PDF | A/R | R |
+| Makiety, integracja dokumentu i przygotowanie PDF | A/R | R |
+| Recenzje i koordynacja poprawek | A/R | R |
+| Przygotowanie prezentacji | R | A/R |
+| Obrona projektu | A/R | R |
 | Przygotowanie protokołu odbioru | C | A/R |
 | Odbiór po stronie wykonawcy | A/R | I |
 
-Obaj członkowie zespołu piszą dokumentację. Autor zmiany aktualizuje powiązania w rozdziale 6, a druga osoba recenzuje zmianę w ciągu 48 godzin. Zespół ustali jeszcze kanał komunikacji, terminy spotkań i zasady zastępstw.
+### Zasady współpracy
+
+Obaj członkowie zespołu przygotowują dokumentację. Autor zmiany aktualizuje powiązania w rozdziale 6, a druga osoba recenzuje PR w ciągu 48 godzin. Ustalenia zapisujemy w Issues i PR. Do scalenia potrzebna jest akceptacja drugiej osoby i zamknięcie dyskusji.
+
+Proponujemy, aby w razie rozbieżności osoba odpowiedzialna za wynik zadania opisała warianty i uzasadniła wybór w Issue. Pytania o zakres lub zasady wypożyczenia kierujemy do zamawiającego. Do uzgodnienia w zespole pozostają kanał bieżącej komunikacji, stały termin spotkań i zasady zastępstw.

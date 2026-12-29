@@ -20,6 +20,30 @@ Punktem wyjścia jest [karta projektu](01_karta_projektu.md). Każdy wiersz wska
 | [MOD-05](01_karta_projektu.md#mod-05) Odtwarzanie | Tożsamość z [MOD-01](01_karta_projektu.md#mod-01) i opłacone wypożyczenie z [MOD-04](01_karta_projektu.md#mod-04) | Pierwsza zgoda na odtworzenie ustala termin wygaśnięcia. Ponowne uruchomienie filmu nie zmienia tego terminu. | [OUT-03](01_karta_projektu.md#out-03), [OUT-05](01_karta_projektu.md#out-05) — transmisja u dostawcy, kontrola dostępu online |
 | [MOD-06](01_karta_projektu.md#mod-06) Redakcja | Redaktor zalogowany w [MOD-01](01_karta_projektu.md#mod-01), opis filmu i cena | Po publikacji oferta pojawia się w [MOD-02](01_karta_projektu.md#mod-02) i można ją wybrać w [MOD-03](01_karta_projektu.md#mod-03). | [OUT-01](01_karta_projektu.md#out-01), [OUT-02](01_karta_projektu.md#out-02), [OUT-03](01_karta_projektu.md#out-03) — publikacja oferty wypożyczenia pojedynczego filmu, bez przetwarzania wideo |
 
+### Cele biznesowe
+
+Każdy wiersz wskazuje, od kogo pozyskać dane do pomiaru. Wartości bazowe i docelowe w [karcie projektu](01_karta_projektu.md#cel-01) są hipotezami. Z właścicielem wypożyczalni ([INT-01](01_karta_projektu.md#int-01)) trzeba uzgodnić dostępność danych oraz sposób porównania wyników.
+
+| Miernik | Interesariusze i dane | Moduły | Co sprawdzić w wymaganiach |
+|---|---|---|---|
+| [CEL-01](01_karta_projektu.md#cel-01) Odsetek zamówień z prawem przyznanym w ciągu 60 s | Widz [INT-02](01_karta_projektu.md#int-02) czeka na dostęp. Operator [INT-05](01_karta_projektu.md#int-05) potwierdza zapłatę, a administrator [INT-04](01_karta_projektu.md#int-04) pomaga zestawić czasy zdarzeń. | [MOD-03](01_karta_projektu.md#mod-03), [MOD-04](01_karta_projektu.md#mod-04) | W [FR-03](02_wymagania.md#fr-03) powstaje zamówienie. W [FR-04](02_wymagania.md#fr-04) czas mierzymy od potwierdzenia zapłaty do przyznania prawa. Zamówienie uwzględniamy dopiero po potwierdzeniu zapłaty, nawet jeśli operator odrzucił wcześniejszą próbę. |
+| [CEL-02](01_karta_projektu.md#cel-02) Zgłoszenia o terminie dostępu | Właściciel [INT-01](01_karta_projektu.md#int-01) zestawia zgłoszenia widzów [INT-02](01_karta_projektu.md#int-02) z liczbą wypożyczeń. Dostawca [INT-06](01_karta_projektu.md#int-06) pomaga wyjaśnić przerwy w seansie. | [MOD-03](01_karta_projektu.md#mod-03), [MOD-04](01_karta_projektu.md#mod-04), [MOD-05](01_karta_projektu.md#mod-05) | [FR-02](02_wymagania.md#fr-02) umożliwia dostęp do własnych zamówień. [FR-04](02_wymagania.md#fr-04) określa przyznanie prawa, a [FR-05](02_wymagania.md#fr-05) początek odliczania. Zgłoszenia liczymy poza systemem zgodnie z [OUT-04](01_karta_projektu.md#out-04). |
+| [CEL-03](01_karta_projektu.md#cel-03) Oferty bez korekty ceny | Redakcja [INT-03](01_karta_projektu.md#int-03) wskazuje w dzienniku przyczynę zmiany ceny. | [MOD-06](01_karta_projektu.md#mod-06), [MOD-02](01_karta_projektu.md#mod-02), [MOD-03](01_karta_projektu.md#mod-03) | [FR-01](02_wymagania.md#fr-01) i [FR-03](02_wymagania.md#fr-03) pokazują cenę widzowi. Do pomiaru potrzebne są zapisy redakcji o publikacji i korektach. Wymaganie dotyczące publikacji oferty pozostaje do opisania. |
+
+### Założenia, ograniczenia i ryzyka
+
+| Odniesienie do karty | Obszar | Co trzeba zweryfikować |
+|---|---|---|
+| [ZAL-01](01_karta_projektu.md#zal-01) | [FR-04](02_wymagania.md#fr-04), [FR-05](02_wymagania.md#fr-05) | Czy klient może odłożyć aktywację bez limitu? [Przykład 72 godzin](#granica-czasu) zakłada, że może poczekać do następnego dnia. |
+| [ZAL-02](01_karta_projektu.md#zal-02) | [MOD-04](01_karta_projektu.md#mod-04), [INT-05](01_karta_projektu.md#int-05) | Jak powiązać opóźnione potwierdzenie z zamówieniem i sprawdzić wynik wcześniejszej próby płatności? |
+| [ZAL-03](01_karta_projektu.md#zal-03) | [MOD-05](01_karta_projektu.md#mod-05), [INT-06](01_karta_projektu.md#int-06) | Jak dostawca przerywa seans, gdy upływa czas wypożyczenia? |
+| [OGR-01](01_karta_projektu.md#ogr-01) | [OUT-05](01_karta_projektu.md#out-05) | Czy każdą z pięciu historii można zrealizować online w przeglądarce? |
+| [OGR-02](01_karta_projektu.md#ogr-02) | [FR-01](02_wymagania.md#fr-01), [FR-03](02_wymagania.md#fr-03), [FR-04](02_wymagania.md#fr-04) | Czy oferta, zamówienie i płatność mają używać wyłącznie PLN? Kwoty w scenariuszach są przykładowe. |
+| [R-01](01_karta_projektu.md#r-01) | Karta projektu, rozdz. 1.1–1.3 | Czy odpowiedzi zamawiającego uwzględniono we wszystkich powiązanych wymaganiach? |
+| [R-02](01_karta_projektu.md#r-02) | Recenzje, rozdz. 1.4 | Czy uzgodniono czas pracy obu osób i termin recenzji? |
+| [R-03](01_karta_projektu.md#r-03) | [ZAL-02](01_karta_projektu.md#zal-02), [ZAL-03](01_karta_projektu.md#zal-03) | Czy dokumentacja obu dostawców pozwala rozstrzygnąć przypadki opóźnienia i awarii? |
+| [R-04](01_karta_projektu.md#r-04) | Dokument zbiorczy, w tym rozdz. 6 | Czy po eksporcie widać wszystkie kolumny tabel i podpisy diagramów? |
+
 ### Przykład kontroli granicy 72 godzin
 
 <a name="granica-czasu"></a>Wszystkie godziny podano w UTC. W przykładzie zakładamy, że klient może odłożyć pierwszy seans do następnego dnia.
@@ -41,7 +65,7 @@ Każdy identyfikator FR prowadzi do kryteriów akceptacji w rozdziale 2.3. Pierw
 | <a name="wiersz-fr-04"></a>[FR-04](02_wymagania.md#fr-04) | [MOD-04](01_karta_projektu.md#mod-04) | Płatność za zamówienie | Must Have | Tylko potwierdzona zapłata daje prawo do uruchomienia filmu. Ani potwierdzenie, ani odrzucenie płatności nie rozpoczyna odliczania. | [GWT-07](02_wymagania.md#gwt-07), [GWT-08](02_wymagania.md#gwt-08) |
 | <a name="wiersz-fr-05"></a>[FR-05](02_wymagania.md#fr-05) | [MOD-05](01_karta_projektu.md#mod-05) | Pierwsze odtworzenie filmu | Must Have | Pierwsza zgoda wyznacza termin wygaśnięcia po 72 godzinach. Odmowa nie uruchamia odliczania, a kolejna zgoda nie przesuwa terminu. | [GWT-09](02_wymagania.md#gwt-09), [GWT-10](02_wymagania.md#gwt-10) |
 
-Powiązania z celami, modelami procesów, architekturą, API, danymi i sekwencjami uzupełnimy po ich opracowaniu.
+[Cele biznesowe](#cele-biznesowe) pokazują, do czego służą wyniki poszczególnych historii. Powiązania z modelami procesów, architekturą, API, danymi i sekwencjami uzupełnimy po ich opracowaniu.
 
 <!-- Układ tabeli dla wymagań funkcjonalnych z rozdziału 2.3.
 | ID Wymagania | Moduł | Opis skrócony | Priorytet | Proces | Element Architektury (C4/API) | Tabela w ERD | Diagram Sekwencji | Cel (CEL) |
@@ -59,8 +83,9 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 
 ## 6.3. Kontrola pokrycia
 
-| Miara | Wynik dla v0.1 w przygotowaniu |
+| Miara | Stan po uzupełnieniu karty projektu |
 |---|---|
+| Mierniki powiązane z interesariuszami i modułami | 3 z 3. Wartości do potwierdzenia. |
 | Moduły z opisanym wynikiem | 6 z 6 |
 | Wyłączenia powiązane z co najmniej jednym modułem | 5 z 5 |
 | Historie Must Have z przypisanym modułem i dwoma scenariuszami | 5 z 5, łącznie 10 scenariuszy |
