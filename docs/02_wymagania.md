@@ -117,6 +117,39 @@ Przy odmowie system nie zajmuje miejsca, a jeśli klient nie uzyskał jeszcze pi
 
 [Powiązania PROC-02 w matrycy](06_macierz_sledzenia.md#powiazania-proc-02)
 
+### PROC-03. Publikacja oferty
+
+<a name="proc-03"></a>**Wyzwalacz** — [redaktor katalogu](#act-03) chce udostępnić ofertę wypożyczenia jednego filmu. Loguje się na konto redaktora zgodnie z [FR-02](#fr-02) i [GWT-20](#gwt-20).
+
+```mermaid
+flowchart TD
+    Start(["Redaktor loguje się<br/>i otwiera formularz oferty"])
+    Start --> Film{"Redaktor wybiera film"}
+    Film -- "Film w katalogu" --> Existing["Redaktor wskazuje<br/>istniejący film"]
+    Film -- "Nowy film" --> New["Redaktor wprowadza<br/>dane nowego filmu"]
+    Existing --> Submit["Redaktor podaje opis i cenę<br/>oraz wybiera „Opublikuj”"]
+    New --> Submit
+    Submit --> Role{"System sprawdza sesję<br/>i uprawnienie do publikacji"}
+    Role -- "Brak sesji lub uprawnienia" --> Deny(["System odmawia.<br/>Brak publikacji"])
+    Role -- "Uprawnienie potwierdzone" --> Valid{"System sprawdza<br/>opis i cenę"}
+    Valid -- "Błędna cena lub opis" --> Invalid(["System wskazuje brak<br/>lub błąd danych.<br/>Brak publikacji"])
+    Valid -- "Dane poprawne" --> Conflict{"System sprawdza,<br/>czy zapis koliduje<br/>z danymi katalogu"}
+    Conflict -- "Konflikt lub duplikat" --> Reject(["System odrzuca zapis.<br/>Publiczna oferta<br/>pozostaje bez zmian"])
+    Conflict -- "Brak konfliktu" --> Publish(["System publikuje ofertę<br/>z opisem i ceną.<br/>Oferta widoczna w katalogu"])
+```
+
+[FR-07](#fr-07) pozwala opublikować ofertę zarówno dla filmu już ujętego w katalogu, jak i dla nowego filmu. Przy próbie publikacji system ponownie sprawdza uprawnienie redaktora i odrzuca zgłoszenie przy braku uprawnienia, błędzie danych lub konflikcie. Po błędzie redaktor może poprawić dane i ponowić próbę, a przy konflikcie sprawdza stan katalogu, który system zachowuje bez zmian.
+
+**Funkcje opcjonalne.** Przed publikacją redaktor może wyświetlić podgląd danych ([FR-15](#fr-15), Could Have). Gdy oferta jest opublikowana, może poprawić jej opis ([FR-12](#fr-12), Should Have) lub wycofać ją z nowych zamówień ([FR-10](#fr-10), Should Have). Może też sprawdzić własne wpisy o udanych publikacjach ([FR-14](#fr-14), Could Have). Podgląd nie zmienia katalogu, a korekta opisu nie zmienia ceny. Wyłączenie każdej z tych funkcji pozostawia główną ścieżkę FR-07 dostępną.
+
+**Do uzgodnienia z zamawiającym.**
+
+- Co identyfikuje film i równoważną ofertę? Konflikt może wystąpić, gdy w trakcie pracy redaktora opublikowano już tę samą ofertę. Sam zbieżny tytuł nie rozstrzyga, czy chodzi o ten sam film.
+- Kto zatwierdza cenę, jakie kwoty i waluty są dopuszczalne i jak rozliczyć wcześniej złożone zamówienia po zmianie ceny? Zachowanie ceny z chwili zamówienia to propozycja [RB-01](#rb-01), do sprawdzenia według [GWT-21](#gwt-21).
+- Czy i jak redaktor wskazuje planowany koniec dostępności oferty? Skutki wycofania dla opłaconych wypożyczeń wymagają decyzji zgodnie z [RB-06](#rb-06). Termin dostępności oferty dotyczy składania zamówień. Okno 72 godzin danego wypożyczenia jest liczone według [RB-03](#rb-03).
+
+[Powiązania PROC-03 w matrycy](06_macierz_sledzenia.md#powiazania-proc-03)
+
 ## 2.3. Wymagania funkcjonalne (User Stories)
 
 <!-- Priorytet MoSCoW: Must / Should / Could / Won't. Kryteria akceptacji Given/When/Then — obowiązkowo dla każdego Must. -->

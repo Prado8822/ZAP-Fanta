@@ -114,6 +114,20 @@ Każdy identyfikator FR prowadzi do kryteriów akceptacji w rozdziale 2.3. Każd
 | Dokładnie 72 godziny od pierwszej zgody | [FR-08](#wiersz-fr-08) | Nowa próba kończy się odmową. Trwający seans kończy się i zwalnia miejsce. | [GWT-16](02_wymagania.md#gwt-16), [GWT-26](02_wymagania.md#gwt-26), do potwierdzenia z dostawcą [ZAL-03](01_karta_projektu.md#zal-03) |
 | Zerwanie połączenia | [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09) | Termin w historii pozostaje bez zmian. Trzeba uzgodnić, kiedy zwolnić miejsce i jak rozpoznać powrót do seansu. | [RB-05](02_wymagania.md#rb-05) i [pytania w PROC-02](02_wymagania.md#proc-02) |
 
+### PROC-03. Publikacja oferty
+
+<a name="powiazania-proc-03"></a>[Diagram PROC-03](02_wymagania.md#proc-03) pokazuje podstawową publikację i funkcje opcjonalne w [MOD-06](01_karta_projektu.md#mod-06). Publikacja udostępnia ofertę w [MOD-02](01_karta_projektu.md#mod-02).
+
+| Przebieg | Wymaganie i priorytet | Wynik do sprawdzenia | Podstawa weryfikacji |
+|---|---|---|---|
+| Logowanie redaktora | [FR-02](#wiersz-fr-02) · Must Have | System udostępnia publikację po zalogowaniu na konto z uprawnieniami redaktora. | [GWT-20](02_wymagania.md#gwt-20), [macierz uprawnień](02_wymagania.md#uprawnienia) |
+| Publikacja dla nowego lub istniejącego filmu | [FR-07](#wiersz-fr-07) · Must Have | Po poprawnej próbie katalog pokazuje ofertę wybranego filmu z opisem i ceną. Żadna funkcja Should Have ani Could Have nie jest wymagana. | [GWT-13](02_wymagania.md#gwt-13) obejmuje udaną publikację. Model rozróżnia wybór filmu i wprowadzenie danych nowego filmu. |
+| Odmowa lub konflikt | [FR-07](#wiersz-fr-07) · Must Have | Brak uprawnień, brak lub błąd ceny oraz wykryty konflikt blokują publikację. Dotychczasowa publiczna oferta pozostaje bez zmian. | [GWT-14](02_wymagania.md#gwt-14), [GWT-25](02_wymagania.md#gwt-25). Trzeba uzgodnić reguły walidacji ceny i wykrywania duplikatów. |
+| Podgląd przed publikacją | [FR-15](#wiersz-fr-15) · Could Have | Redaktor może sprawdzić tytuł, opis i cenę przed wysłaniem. Oferta pozostaje poza katalogiem do publikacji. | [GWT-38](02_wymagania.md#gwt-38) |
+| Korekta opisu | [FR-12](#wiersz-fr-12) · Should Have | Zmienia się opis, a cena i stan wcześniejszych zamówień i wypożyczeń pozostają bez zmian. | [GWT-35](02_wymagania.md#gwt-35). Zachowanie kwoty zamówienia po zmianie ceny to odrębna propozycja [RB-01](02_wymagania.md#rb-01). |
+| Wycofanie oferty | [FR-10](#wiersz-fr-10) · Should Have | Wycofana oferta przestaje być dostępna dla nowych zamówień. Skutki dla opłaconych wypożyczeń są otwarte. | [GWT-33](02_wymagania.md#gwt-33), [RB-06](02_wymagania.md#rb-06) |
+| Dziennik udanych publikacji | [FR-14](#wiersz-fr-14) · Could Have | Redaktor może wyświetlić własne wpisy o publikacjach. Dziennik pozostaje funkcją opcjonalną. | [GWT-37](02_wymagania.md#gwt-37) |
+
 ### Funkcje dodatkowe i granice uprawnień
 
 | Historie | Aktor i źródło potrzeby | Warunek w zakresie Must Have | Wpływ na zakres Must Have |
@@ -154,7 +168,7 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 
 ## 6.3. Kontrola pokrycia
 
-| Miara | Stan po opracowaniu PROC-02 |
+| Miara | Stan po opracowaniu PROC-03 |
 |---|---|
 | Aktorzy powiązani z interesariuszami i kolumnami macierzy uprawnień | 3 z 3 |
 | Aktorzy z co najmniej jedną historią w rozdziale 2.3 | 3 z 3, w tym [FR-07](#wiersz-fr-07) dla redaktora katalogu. |
@@ -165,7 +179,7 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 | Moduły z opisanym wynikiem | 6 z 6 |
 | Wyłączenia powiązane z co najmniej jednym modułem | 5 z 5 |
 | Historie Must Have z modułem, scenariuszem powodzenia i przypadkiem negatywnym | 9 z 9. Łącznie 18 scenariuszy podstawowych i 14 dodatkowych. |
-| Historie Must Have ujęte na diagramach procesów | 8 z 9. [PROC-01](#powiazania-proc-01) i [PROC-02](#powiazania-proc-02) mają wspólną historię [FR-09](#wiersz-fr-09). Do zamodelowania pozostaje [FR-07](#wiersz-fr-07). |
+| Historie Must Have ujęte na diagramach procesów | 9 z 9. [PROC-01](#powiazania-proc-01), [PROC-02](#powiazania-proc-02) i [PROC-03](#powiazania-proc-03). Wspólne wymagania liczymy raz. |
 | Reguły biznesowe powiązane z wymaganiami | 6 z 6. Propozycje wymagają potwierdzenia. |
 | Wymagania Must Have z powiązaniem z architekturą, danymi lub sekwencją | 0 z 9. Rozdziały 3 i 4 pozostają do opracowania. |
 | Pokrycie wymagań niefunkcjonalnych | Do oceny po opracowaniu rozdziału 2.4 i rozwiązań projektowych. |
