@@ -1,6 +1,6 @@
 # Projekt systemu informatycznego — internetowa wypożyczalnia filmów z dostępem na 72 godziny
 
-**Dokumentacja projektowa** · v0.1 w przygotowaniu · Data wydania do ustalenia
+**Dokumentacja projektowa** · v0.5 w przygotowaniu · Rozdziały 1 i 2 do przeglądu na Zjeździe 2
 
 **Zespół wykonawczy** — Fanta · **Grupa** — do ustalenia · **Repozytorium** — [Prado8822/ZAP-Fanta](https://github.com/Prado8822/ZAP-Fanta)
 
@@ -25,22 +25,29 @@ PDF NIE jest commitowany (.gitignore) — dołączamy go do GitHub Release v1.0.
 
 ## Historia zmian
 
-| Wersja | Data | Autor(zy) | Zakres zmian | Recenzent |
+| Wersja | Stan wydania | Autorzy | Zakres | Recenzja |
 |---|---|---|---|---|
-| v0.1 | W przygotowaniu | Ivan Karabut i Nazar Honcharuk | [README](../README.md) ze składem zespołu, karta projektu z granicami MVP i wstępną macierzą RACI, pięć historii Must Have (FR-01–FR-05), 10 scenariuszy Given/When/Then i powiązania z modułami w matrycy. | Ivan Karabut i Nazar Honcharuk recenzowali wzajemnie zmiany w README. Nazar Honcharuk zatwierdził kartę projektu. Historie czekają na recenzję. |
+| v0.5 | W przygotowaniu | Ivan Karabut i Nazar Honcharuk | Karta projektu, trzy procesy, 15 historii, 38 scenariuszy, 8 wymagań jakościowych i ich powiązania w rozdziale 6. | Obaj autorzy recenzowali wzajemnie zmiany w rozdziałach 1 i 2. Przegląd całości przed wydaniem pozostaje do wykonania. |
+| [v0.1](https://github.com/Prado8822/ZAP-Fanta/releases/tag/v0.1) | Opublikowano 29.12.2026 | Ivan Karabut i Nazar Honcharuk | Skład zespołu, wstępna karta projektu, granice MVP, pierwsze pięć historii Must Have i 10 scenariuszy powiązanych z modułami. | Nazar Honcharuk zatwierdził [kartę projektu](https://github.com/Prado8822/ZAP-Fanta/pull/8), a Ivan Karabut [pierwsze wymagania](https://github.com/Prado8822/ZAP-Fanta/pull/10). |
 
-Historie obejmują wyszukanie filmu, logowanie, złożenie zamówienia, płatność i pierwsze odtworzenie. W spisie treści znajdują się również rozdziały 3–5, które na tym etapie są szablonami.
+[Szczegółowa historia wersji](../CHANGELOG.md) · [Zakres bieżących prac](../README.md)
+
+Wersja v0.5 obejmuje wymagania i sposoby ich sprawdzenia. Rozdziały 3–5 i rejestr ADR pozostają szablonami. W rozdziale 6 odróżniamy powiązania wymagań od przyszłych decyzji projektowych.
 
 ## Spis treści
 
 1. [Karta Projektu i Uzasadnienie Biznesowe](01_karta_projektu.md)
+   - [Mierniki](01_karta_projektu.md#cel-01) · [Interesariusze](01_karta_projektu.md#int-01) · [Zakres](01_karta_projektu.md#mod-01) · [Słownik](01_karta_projektu.md#slownik) · [RACI](01_karta_projektu.md#raci)
 2. [Specyfikacja Wymagań Systemowych](02_wymagania.md)
+   - [Aktorzy](02_wymagania.md#act-01) · [Zamówienie i płatność](02_wymagania.md#proc-01) · [Uruchomienie i zakończenie seansu](02_wymagania.md#proc-02) · [Publikacja oferty](02_wymagania.md#proc-03)
+   - [Reguły](02_wymagania.md#rb-01) · [Historie i kryteria akceptacji](02_wymagania.md#zestawienie) · [Wymagania jakościowe](02_wymagania.md#jakosc)
 3. [Architektura Systemu i Decyzje Technologiczne](03_architektura.md)
 4. [Szczegółowy Projekt Danych i Logiki](04_dane_i_logika.md)
 5. [Bezpieczeństwo, Infrastruktura i Eksploatacja](05_bezpieczenstwo_eksploatacja.md)
 6. [Matryca Śledzenia Wymagań (Traceability Matrix)](06_macierz_sledzenia.md)
+   - [Cele biznesowe](06_macierz_sledzenia.md#cele-biznesowe) · [Wymagania funkcjonalne](06_macierz_sledzenia.md#wiersz-fr-01) · [Wymagania jakościowe](06_macierz_sledzenia.md#powiazania-nfr) · [Kontrola pokrycia](06_macierz_sledzenia.md#pokrycie)
 
-Załączniki: [Rejestr decyzji architektonicznych (ADR)](adr/README.md) · [Makiety (opcjonalnie)](zalaczniki/README.md)
+[Rejestr decyzji architektonicznych (ADR)](adr/README.md) · [Załączniki i planowane makiety](zalaczniki/README.md)
 
 <div style="page-break-after: always;"></div>
 
