@@ -475,4 +475,41 @@ niezawodność, bezpieczeństwo, utrzymywalność, przenaszalność (flexibility
 Każde NFR: wartość + jednostka + warunki + sposób weryfikacji. ZŁE: "System ma być szybki".
 -->
 
-Wersja v0.1 obejmuje wymagania funkcjonalne. Wymagania niefunkcjonalne i sposób ich pomiaru pozostają do opracowania.
+**Propozycje do uzgodnienia z zamawiającym.** Zespół proponuje poniższe priorytety, progi i warunki pomiaru. Nazwy pięciu charakterystyk pochodzą z ISO/IEC 25010:2023. Wartości w tabeli są kryteriami odbioru na część 2 projektu. Pomiarów jeszcze nie przeprowadzono.
+
+| ID i wymaganie | Charakterystyka | Priorytet | Miara i próg | Weryfikacja | Źródło wartości |
+|---|---|---|---|---|---|
+| <a name="nfr-01"></a>[NFR-01](06_macierz_sledzenia.md#wiersz-nfr-01) Wyszukanie filmu | Wydajność | Should | p95 czasu odpowiedzi ≤ 500 ms | [Test obciążeniowy](#pomiar-01) | Przykład z S03 §6.4, wielkość katalogu proponuje zespół. |
+| <a name="nfr-02"></a>[NFR-02](06_macierz_sledzenia.md#wiersz-nfr-02) Decyzja o odtworzeniu | Wydajność | Must | p95 czasu decyzji ≤ 1 s przy 50 żądaniach/s | [Pomiar API](#pomiar-02) | Zespół proponuje limit oczekiwania na zgodę lub odmowę w PROC-02. |
+| <a name="nfr-03"></a>[NFR-03](06_macierz_sledzenia.md#wiersz-nfr-03) Dostępność API | Niezawodność | Must | ≥ 99,5% udanych prób w miesiącu | [Monitoring](#pomiar-03) | Próg z przykładu S03 §6.4, zespół proponuje pomiar całodobowy. |
+| <a name="nfr-04"></a>[NFR-04](06_macierz_sledzenia.md#wiersz-nfr-04) Odtworzenie po utracie bazy | Niezawodność | Must | Czas przywrócenia usługi (RTO) ≤ 2 h **i** maksymalny okres utraty danych (RPO) ≤ 15 min | [Próba odtworzenia](#pomiar-04) | Zespół proponuje RTO na podstawie budżetu NFR-03 i RPO według przykładu S09, wzór 2. |
+| <a name="nfr-05"></a>[NFR-05](06_macierz_sledzenia.md#wiersz-nfr-05) Poufność zamówień | Bezpieczeństwo | Must | 100/100 odmów i 0 ujawnień danych | [Kontrola dostępu](#pomiar-05) | Zakaz wynika z [FR-09](#fr-09). Wielkość próby proponuje zespół. |
+| <a name="nfr-06"></a>[NFR-06](06_macierz_sledzenia.md#wiersz-nfr-06) Drugi składnik logowania redaktora | Bezpieczeństwo | Must | 100% poprawnie obsłużonych prób (20/20) | [Test logowania](#pomiar-06) | Zespół proponuje dodatkową ochronę kont z prawem publikacji. |
+| <a name="nfr-07"></a>[NFR-07](06_macierz_sledzenia.md#wiersz-nfr-07) Odczyt pozostałego czasu | Zdolność interakcji | Should | Co najmniej 4 z 5 osób odpowiadają poprawnie w ciągu 30 s | [Obserwacja](#pomiar-07) | Zespół proponuje limit dla jednego zadania z FR-09. Liczebność grupy według S03 §6.4. |
+| <a name="nfr-08"></a>[NFR-08](06_macierz_sledzenia.md#wiersz-nfr-08) Obsługa przeglądarek | Elastyczność | Should | 9/9 historii Must Have w każdej z 6 wersji przeglądarek | [Test zgodności](#pomiar-08) | Zespół proponuje trzy przeglądarki dla [OGR-01](01_karta_projektu.md#ogr-01) i po dwie wersje według S03 §6.4. |
+
+### Warunki pomiaru i decyzja o odbiorze
+
+Przed próbą zapisujemy wersję aplikacji, konfigurację środowiska i zestaw danych. Poza monitoringiem produkcyjnym korzystamy ze środowiska testowego i danych fikcyjnych. Porównujemy wartości bez zaokrąglania. Wynik na granicy spełnia próg. Niepełna próba nie wystarcza do potwierdzenia wymagania.
+
+<a name="pomiar-01"></a>**NFR-01 — wyszukiwanie.** W katalogu 10 000 filmów 100 użytkowników równocześnie wyszukuje po 100 tytułów, po jednym żądaniu naraz na osobę. Połowa zapytań ma zwrócić jedną ofertę z właściwą ceną, połowa pustą listę. Porównujemy odpowiedzi z danymi katalogu. Po uporządkowaniu 10 000 czasów odpowiedzi od najkrótszego do najdłuższego odczytujemy wartość na pozycji 9500.
+
+<a name="pomiar-02"></a>**NFR-02 — decyzja.** Przez 10 min wysyłamy co sekundę 25 żądań pierwszego odtworzenia opłaconego filmu z wolnym miejscem i 25 prób wznowienia po wygaśnięciu. Każde żądanie dotyczy innego wypożyczenia. Wśród 30 000 czasów odpowiedzi odczytujemy wartość na pozycji 28 500. Mierzymy do otrzymania decyzji, bez pobierania filmu. Pierwsza zgoda rozpoczyna 72 godziny zgodnie z [RB-03](#rb-03). Odmowa nie zmienia terminu.
+
+Dla obu testów wydajności mierzymy czas od wysłania żądania przez generator w sieci lokalnej API do odebrania całej odpowiedzi. Stosujemy p95 według pozycji ⌈0,95 × liczba żądań⌉, licząc od 1. Błąd, niezgodny wynik lub brak odpowiedzi po 5 s liczymy jako czas nieskończony. Poprawna odmowa jest prawidłową odpowiedzią. Spełnienie progu czasu nie zwalnia z kontroli poprawności funkcji.
+
+<a name="pomiar-03"></a>**NFR-03 — dostępność.** W każdej minucie miesiąca kalendarzowego UTC zewnętrzna sonda odczytuje przez API stan własnego, opłaconego zamówienia kontrolnego, dla którego nie rozpoczęto seansu. Próba udaje się, jeśli w ciągu 5 s sonda otrzyma stan „opłacone” oraz informację o prawie do filmu bez rozpoczętego odliczania. Dzielimy liczbę sukcesów przez liczbę wszystkich minut miesiąca i mnożymy przez 100%. Brak próbki, błąd lub przekroczenie czasu oznaczają nieudaną próbę. Wliczamy prace serwisowe.
+
+<a name="pomiar-04"></a>**NFR-04 — awaria bazy.** W ciągu godziny poprzedzającej symulowaną utratę bazy zapisujemy co minutę serię zamówień, wyników płatności i decyzji o odtworzeniu. Poza bazą przechowujemy wzorzec z czasami zapisów. Od chwili awarii mierzymy czas do odtworzenia bazy, uzgodnienia płatności z symulatorem operatora i pierwszej udanej próby z NFR-03 w środowisku testowym. Wliczamy wykrycie awarii. Jeśli usługa nie wróci w ciągu 2 h, próba kończy się niepowodzeniem. Przed uzupełnieniem danych z zewnątrz wyznaczamy ostatnią minutę, do której zachował się pełny ciąg zapisów. Od czasu awarii odejmujemy czas ostatniego zapisu w tym ciągu. Brak pełnego punktu odtworzenia lub przekroczenie choć jednego limitu oznacza niepowodzenie.
+
+**Wspólny budżet.** W miesiącu liczącym 28 dni przypada 40 320 prób. Próg 99,5% dopuszcza najwyżej 201 nieudanych prób. Jeżeli jedna awaria pochłonie 120 prób, pozostaje 81 na pozostałe przerwy. Dwie takie awarie przekroczą budżet, nawet gdy każda z osobna spełni RTO.
+
+<a name="pomiar-05"></a>**NFR-05 — cudze zamówienie.** Dla 100 par kont sprawdzamy najpierw, czy właściciel odczytuje swoje zamówienie. Następnie drugi klient z każdej pary żąda tego samego zamówienia. Wymagamy 100 jawnych odmów bez żadnego z pól wymienionych w [GWT-18](#gwt-18). Błąd usługi nie jest odmową.
+
+<a name="pomiar-06"></a>**NFR-06 — konto redaktora.** Każdą próbę zaczynamy bez sesji, z poprawnym pierwszym składnikiem. We wszystkich 20 próbach system ma zażądać drugiego składnika. W 10 próbach dostęp do publikacji ma być możliwy dopiero po poprawnym potwierdzeniu. W 5 próbach z błędnym potwierdzeniem i 5 bez niego dostęp ma pozostać zablokowany. Sprawdzamy to próbą wejścia do formularza publikacji po każdej z 20 prób logowania. Po przyjęciu propozycji poprawne dane w [GWT-20](#gwt-20) obejmą oba składniki. Test nie dotyczy kont klientów.
+
+<a name="pomiar-07"></a>**NFR-07 — czas do końca.** Pięć osób korzystających z wypożyczalni po raz pierwszy zaczyna po zalogowaniu na stronie katalogu. Każda ma dane z [GWT-17](#gwt-17) i zegar zatrzymany w piątek o 18.00 UTC. Od polecenia „Sprawdź, ile czasu pozostało na obejrzenie filmu z zamówienia A” do pierwszej odpowiedzi mierzymy czas stoperem. Liczymy tylko odpowiedzi „2 godziny” lub równoważne, bez podpowiedzi.
+
+<a name="pomiar-08"></a>**NFR-08 — przeglądarki.** Na tym samym komputerze z Windows 11 w dniu rozpoczęcia testu zapisujemy numery bieżącego i poprzedniego stabilnego wydania głównego Chrome, Firefox i Edge. W każdej wersji na czystym profilu wykonujemy GWT-01–GWT-18, przywracając dane przed każdym scenariuszem. Historia zalicza próbę, gdy oba scenariusze podstawowe kończą się zgodnie z opisem. Łącznie trzeba zaliczyć 54 kombinacje historii i wersji przeglądarki, czyli 108 scenariuszy z oczekiwanym wynikiem. Brak wyniku w jednej wersji wyklucza potwierdzenie zgodności.
+
+[Matryca śledzenia](06_macierz_sledzenia.md#wiersz-nfr-01) łączy pomiary z celami biznesowymi i modułami. Do uzgodnienia pozostają także profil obciążenia, sposób monitorowania, zakres drugiego składnika i lista wspieranych przeglądarek.
