@@ -159,16 +159,30 @@ Każdy identyfikator FR prowadzi do kryteriów akceptacji w rozdziale 2.3. Każd
 
 ## 6.2. Wymagania niefunkcjonalne
 
-Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projektowe i sposób weryfikacji.
+<a name="powiazania-nfr"></a>Każdy wiersz prowadzi do progu w rozdziale 2.4 i do procedury pomiaru. Mechanizmy są propozycjami do sprawdzenia przy projektowaniu. Numery rozdziałów wskazują, gdzie trzeba opisać rozwiązanie. Powiązanie z modułem nie wystarcza do potwierdzenia pokrycia przez architekturę.
 
-<!-- Układ tabeli dla wymagań niefunkcjonalnych z rozdziału 2.4.
-| ID Wymagania | Opis skrócony | Element architektury / rozwiązanie | Rozdział / ADR | Sposób weryfikacji |
-| :--- | :--- | :--- | :--- | :--- |
--->
+| Wymaganie | Cel i moduły | Proponowany mechanizm i miejsce opisu | Scenariusz weryfikacji |
+|---|---|---|---|
+| <a name="wiersz-nfr-01"></a>[NFR-01](02_wymagania.md#nfr-01) Wyszukiwanie | [CEL-03](01_karta_projektu.md#cel-03) · [MOD-02](01_karta_projektu.md#mod-02) | Indeks tytułów i odczyt ceny opublikowanej oferty (§4.1). | [Pomiar p95](02_wymagania.md#pomiar-01) dla [FR-01](#wiersz-fr-01) na podstawie [GWT-01](02_wymagania.md#gwt-01) i [GWT-02](02_wymagania.md#gwt-02). |
+| <a name="wiersz-nfr-02"></a>[NFR-02](02_wymagania.md#nfr-02) Decyzja | [CEL-02](01_karta_projektu.md#cel-02) · [MOD-05](01_karta_projektu.md#mod-05) | Sprawdzenie prawa i zapis pierwszej zgody w krótkiej transakcji (§4.2). | [Pomiar p95](02_wymagania.md#pomiar-02) dla [FR-05](#wiersz-fr-05) i [FR-08](#wiersz-fr-08). Zgoda w [GWT-09](02_wymagania.md#gwt-09), odmowa w [GWT-16](02_wymagania.md#gwt-16). |
+| <a name="wiersz-nfr-03"></a>[NFR-03](02_wymagania.md#nfr-03) Dostępność | [CEL-01](01_karta_projektu.md#cel-01) · [MOD-03](01_karta_projektu.md#mod-03), [MOD-04](01_karta_projektu.md#mod-04) | Sonda i rejestr minut niedostępności (§5.3). | [Raport miesięczny](02_wymagania.md#pomiar-03) z odczytu [FR-09](#wiersz-fr-09) po [FR-04](#wiersz-fr-04). Stan D z [GWT-17](02_wymagania.md#gwt-17), bez uruchamiania filmu. |
+| <a name="wiersz-nfr-04"></a>[NFR-04](02_wymagania.md#nfr-04) Odtworzenie | [CEL-01](01_karta_projektu.md#cel-01), [CEL-02](01_karta_projektu.md#cel-02) · [MOD-03](01_karta_projektu.md#mod-03), [MOD-04](01_karta_projektu.md#mod-04), [MOD-05](01_karta_projektu.md#mod-05) | Kopie bazy, archiwizacja dziennika transakcji częściej niż co 15 min i uzgodnienie płatności (§5.4). | [Próba RTO i RPO](02_wymagania.md#pomiar-04). Porównać prawo po [GWT-07](02_wymagania.md#gwt-07), brak prawa po [GWT-08](02_wymagania.md#gwt-08) i pierwotny termin z [GWT-09](02_wymagania.md#gwt-09) z zapisami sprzed awarii. |
+| <a name="wiersz-nfr-05"></a>[NFR-05](02_wymagania.md#nfr-05) Poufność | [CEL-02](01_karta_projektu.md#cel-02) · [MOD-01](01_karta_projektu.md#mod-01), [MOD-03](01_karta_projektu.md#mod-03) | Ograniczenie odczytu do zamówień właściciela sesji (§5.1). | [Test odczytu z dwóch kont](02_wymagania.md#pomiar-05) dla [FR-09](#wiersz-fr-09). Porównać odczyt własnych danych w [GWT-17](02_wymagania.md#gwt-17) z odmową w [GWT-18](02_wymagania.md#gwt-18). |
+| <a name="wiersz-nfr-06"></a>[NFR-06](02_wymagania.md#nfr-06) Logowanie | [CEL-03](01_karta_projektu.md#cel-03) · [MOD-01](01_karta_projektu.md#mod-01), [MOD-06](01_karta_projektu.md#mod-06) | Drugi składnik przed udostępnieniem narzędzi redakcji (§5.1). | [Próby z drugim składnikiem i bez niego](02_wymagania.md#pomiar-06) dla [FR-02](#wiersz-fr-02) i [FR-07](#wiersz-fr-07). Punktem wyjścia jest [GWT-20](02_wymagania.md#gwt-20). |
+| <a name="wiersz-nfr-07"></a>[NFR-07](02_wymagania.md#nfr-07) Pozostały czas | [CEL-02](01_karta_projektu.md#cel-02) · [MOD-03](01_karta_projektu.md#mod-03), [MOD-05](01_karta_projektu.md#mod-05) | W historii obok terminu wygaśnięcia wyświetlać czas pozostały do końca (§3.2). | [Obserwacja pięciu osób](02_wymagania.md#pomiar-07) dla [FR-09](#wiersz-fr-09). Odczyt czasu z zamówienia A w [GWT-17](02_wymagania.md#gwt-17). |
+| <a name="wiersz-nfr-08"></a>[NFR-08](02_wymagania.md#nfr-08) Przeglądarki | [CEL-01](01_karta_projektu.md#cel-01), [CEL-02](01_karta_projektu.md#cel-02), [CEL-03](01_karta_projektu.md#cel-03) · [MOD-01](01_karta_projektu.md#mod-01), [MOD-02](01_karta_projektu.md#mod-02), [MOD-03](01_karta_projektu.md#mod-03), [MOD-04](01_karta_projektu.md#mod-04), [MOD-05](01_karta_projektu.md#mod-05), [MOD-06](01_karta_projektu.md#mod-06) | Wspólny interfejs WWW dla obsługiwanych przeglądarek (§3.2). | [Zestawienie wyników według wersji](02_wymagania.md#pomiar-08) dla [FR-01](#wiersz-fr-01)–[FR-09](#wiersz-fr-09). W każdej wersji wykonać [GWT-01](02_wymagania.md#gwt-01)–[GWT-18](02_wymagania.md#gwt-18). |
+
+### Jak interpretować wyniki
+
+Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynność wspiera wymaganie. Mierniki z karty projektu pozostają hipotezami i wymagają osobnych danych.
+
+- **CEL-01.** Cel ≥ 99% dotyczy przyznania prawa w ciągu 60 s od potwierdzenia zapłaty. Sonda sprawdza istniejące prawo. NFR-02 mierzy późniejsze żądanie odtworzenia. Żaden z tych pomiarów nie wyznacza czasu przyznania prawa.
+- **CEL-02.** NFR-05 chroni historię zamówień, a NFR-07 sprawdza, czy klient odczyta pozostały czas. Próg ≤ 4 zgłoszeń na 100 wypożyczeń sprawdzamy w rejestrze zgłoszeń.
+- **CEL-03.** NFR-06 ogranicza dostęp do publikacji, a NFR-01 dotyczy wyszukania opublikowanej ceny. Odsetek ofert bez korekty błędnej ceny (≥ 98%) ustalamy po 7 dniach obserwacji każdej oferty.
 
 ## 6.3. Kontrola pokrycia
 
-| Miara | Stan po opracowaniu PROC-03 |
+| Miara | Stan po opracowaniu NFR-01–NFR-08 |
 |---|---|
 | Aktorzy powiązani z interesariuszami i kolumnami macierzy uprawnień | 3 z 3 |
 | Aktorzy z co najmniej jedną historią w rozdziale 2.3 | 3 z 3, w tym [FR-07](#wiersz-fr-07) dla redaktora katalogu. |
@@ -182,7 +196,8 @@ Każdemu mierzalnemu wymaganiu z rozdziału 2.4 przypiszemy rozwiązanie projekt
 | Historie Must Have ujęte na diagramach procesów | 9 z 9. [PROC-01](#powiazania-proc-01), [PROC-02](#powiazania-proc-02) i [PROC-03](#powiazania-proc-03). Wspólne wymagania liczymy raz. |
 | Reguły biznesowe powiązane z wymaganiami | 6 z 6. Propozycje wymagają potwierdzenia. |
 | Wymagania Must Have z powiązaniem z architekturą, danymi lub sekwencją | 0 z 9. Rozdziały 3 i 4 pozostają do opracowania. |
-| Pokrycie wymagań niefunkcjonalnych | Do oceny po opracowaniu rozdziału 2.4 i rozwiązań projektowych. |
+| NFR z progiem, modułem, celem i procedurą weryfikacji | [8 z 8](#powiazania-nfr) w pięciu charakterystykach. Pomiary zaplanowano na część 2. |
+| NFR z potwierdzonym powiązaniem z architekturą, danymi lub sekwencją | 0 z 8. Propozycje z rozdziału 6.2 wymagają opracowania w rozdziałach 3–5. |
 | Elementy architektury i tabele ERD bez powiązania z wymaganiem | Do sprawdzenia po opracowaniu rozdziałów 3 i 4. |
 
 Powiązania modułów z wyłączeniami opisują zakres MVP. Przy obliczaniu pokrycia wymagań uwzględnimy wyłącznie powiązania z konkretnymi elementami projektu.
