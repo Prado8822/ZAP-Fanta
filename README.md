@@ -3,15 +3,15 @@
 > Projekt systemu informatycznego realizowany w ramach przedmiotu **Zaawansowany projekt zespołowy cz. 1**.
 > Produktem semestru jest **Zwarty Dokument Projektowy** (bez implementacji).
 
-| | |
+| Metryka projektu | Ustalenia |
 |---|---|
 | **Zespół** | Fanta |
 | **Temat** | System internetowej wypożyczalni filmów z dostępem na 72 godziny |
 | **Zgoda prowadzącego** | Prowadzący zaakceptował temat własny zespołu. |
-| **Klient (Zamawiający)** | Niewielki, fikcyjny operator VOD. W rolę zamawiającego wciela się prowadzący zajęcia. |
+| **Zamawiający** | Niewielki, fikcyjny operator VOD. W rolę zamawiającego wciela się prowadzący zajęcia. |
 | **Grupa zajęciowa** | Do ustalenia |
-| **Bieżąca wersja** | v0.1 w przygotowaniu — [wydania projektu](https://github.com/Prado8822/ZAP-Fanta/releases) |
-| **Status** | W opracowaniu |
+| **Ostatnie wydanie** | [v0.1](https://github.com/Prado8822/ZAP-Fanta/releases/tag/v0.1) · opublikowano 29.12.2026 |
+| **W przygotowaniu** | v0.5 · rozdziały 1 i 2 do przeglądu na Zjeździe 2 |
 
 ## Zespół
 
@@ -24,17 +24,20 @@ Obaj członkowie zespołu przygotowują dokumentację i wzajemnie recenzują swo
 
 ## Cel systemu
 
-Klient wypożyczalni może samodzielnie wybrać film, opłacić jego wypożyczenie i sprawdzić, ile czasu pozostało na oglądanie.
-Okres 72 godzin rozpoczyna się, gdy system po raz pierwszy zezwoli klientowi na odtworzenie filmu.
-Dzięki temu klient zachowuje pełne 72 godziny na oglądanie, a operator może ograniczyć liczbę zgłoszeń dotyczących terminu wygaśnięcia dostępu.
+Wypożyczalnia chce skrócić oczekiwanie na dostęp po zapłacie, ograniczyć liczbę pytań o termin wypożyczenia i rzadziej poprawiać ceny opublikowanych ofert. [Karta projektu](docs/01_karta_projektu.md#cel-01) podaje trzy mierniki i proponowane wartości do uzgodnienia z zamawiającym.
 
-## Zakres v0.1 w przygotowaniu
+Klient wybiera jeden film. Po potwierdzeniu zapłaty otrzymuje prawo do jego uruchomienia. **72 godziny biegną od pierwszej zgody na odtworzenie.** Po wznowieniu seansu obowiązuje pierwotny termin wygaśnięcia. Klient może go sprawdzić w historii wypożyczeń.
 
-- README przedstawia zespół, a [karta projektu](docs/01_karta_projektu.md) opisuje cel, sześć modułów, pięć wyłączeń z MVP i wstępny podział odpowiedzialności.
-- [Pięć historii Must Have](docs/02_wymagania.md#zestawienie) (FR-01–FR-05) obejmuje wyszukanie filmu, logowanie, zamówienie, płatność i pierwsze odtworzenie.
-- [Matryca](docs/06_macierz_sledzenia.md#wiersz-fr-01) łączy każdą historię z modułem i dwoma scenariuszami Given/When/Then. Łącznie opisano 10 scenariuszy.
+## Zakres v0.5 w przygotowaniu
 
-[Historia wersji](CHANGELOG.md)
+| Pytanie | Gdzie znaleźć odpowiedź |
+|---|---|
+| Kto korzysta z wypożyczalni i co obejmuje MVP? | [Sześć modułów i pięć wyłączeń](docs/01_karta_projektu.md#mod-01), [trzy role i ich uprawnienia](docs/02_wymagania.md#act-01) |
+| Jak oferta trafia do klienta? | [Publikacja oferty](docs/02_wymagania.md#proc-03), [zamówienie i płatność](docs/02_wymagania.md#proc-01), [uruchomienie i zakończenie seansu](docs/02_wymagania.md#proc-02) |
+| Jak sprawdzimy wymagania? | [15 historii](docs/02_wymagania.md#zestawienie) (9 Must Have, 3 Should Have i 3 Could Have), 38 scenariuszy Given/When/Then i [8 wymagań jakościowych](docs/02_wymagania.md#jakosc) |
+| Jak prześledzić decyzję o dostępie? | [Przykład od zapłaty do wygaśnięcia](docs/06_macierz_sledzenia.md#granica-czasu) i [powiązania z celami](docs/06_macierz_sledzenia.md#cele-biznesowe) |
+
+[Historia wersji](CHANGELOG.md) · [Wydania projektu](https://github.com/Prado8822/ZAP-Fanta/releases)
 
 ## Zwarty Dokument Projektowy
 
@@ -49,7 +52,9 @@ Dzięki temu klient zachowuje pełne 72 godziny na oglądanie, a operator może 
 | 6 | [Matryca Śledzenia Wymagań](docs/06_macierz_sledzenia.md) | Nazar Honcharuk | ◐ |
 | — | [Rejestr decyzji architektonicznych (ADR)](docs/adr/README.md) | Nazar Honcharuk | ☐ |
 
-Statusy: ☐ nie rozpoczęto · ◐ w opracowaniu · ☑ zrecenzowane i scalone.
+◐ w opracowaniu · ☐ do opracowania
+
+Rozdziały 1 i 2 czekają na wspólny przegląd. Rozdziały 3–5 i rejestr ADR mają na razie postać szablonów. [Kontrola pokrycia](docs/06_macierz_sledzenia.md#pokrycie) pokazuje, które powiązania trzeba uzupełnić po opracowaniu projektu technicznego.
 
 ## Struktura repozytorium
 
@@ -62,24 +67,14 @@ Statusy: ☐ nie rozpoczęto · ◐ w opracowaniu · ☑ zrecenzowane i scalone.
 └── docs/
     ├── 00_zwarty_dokument.md ← scalenie rozdziałów do PDF
     ├── 01_karta_projektu.md … 06_macierz_sledzenia.md
-    ├── adr/                  ← ADR-001, ADR-002 …
+    ├── adr/                  ← rejestr i szablon decyzji
     ├── diagramy/             ← źródła diagramów spoza Mermaid (.drawio, .puml, .bpmn)
     ├── img/                  ← eksporty diagramów (SVG/PNG)
-    └── zalaczniki/           ← prezentacja i protokół odbioru; makiety (opcjonalnie)
+    └── zalaczniki/           ← prezentacja, protokół odbioru i opcjonalne makiety
 ```
 
-## Pierwsze 15 minut (Zjazd 1) — instrukcja dla zespołu
+## Praca zespołu
 
-1. **PM:** *Use this template → Create a new repository*, nazwa `ZAP-[NazwaZespolu]`, widoczność **Public** (zalecane).
-2. **PM:** *Settings → Collaborators*: dodaj wszystkich członków zespołu oraz prowadzącego `@wmwspa`. Każdy przyjmuje zaproszenie.
-3. **PM:** *Settings → Branches*: ochrona `main` (wymagany PR + 1 zatwierdzenie). Szczegóły: G03, rozdz. 1.3.
-4. **PM:** utwórz etykiety (`rozdz-1` … `rozdz-6`, `adr`, `recenzja`, `uwaga-prowadzacego`, `uwaga-odbioru`, `blokada`, `pytanie-do-klienta`) i kamienie milowe (`v0.5 – Zjazd 2`, `v0.9 – Zjazd 3`, `v1.0 – Odbiór` — termin 48 h przed sesją odbiorczą).
-5. **Każdy:** otwórz repozytorium w przeglądarce, naciśnij **`.`** (github.dev) lub sklonuj je lokalnie, utwórz gałąź `feature/rozgrzewka-<login>`, uzupełnij swój wiersz w tabeli **Zespół** powyżej i zgłoś PR.
-6. **Każdy:** zrecenzuj PR kolejnej osoby z listy i zatwierdź go (*Approve*).
-7. **Zespół:** uzupełnij w `docs/01_karta_projektu.md` cel, zakres (In/Out-of-Scope) i w `docs/02_wymagania.md` ≥ 5 User Stories (Must) → PR → merge → **tag `v0.1`**.
+[Zasady współpracy](CONTRIBUTING.md) · [Podział odpowiedzialności](docs/01_karta_projektu.md#raci) · [Zadania](https://github.com/Prado8822/ZAP-Fanta/issues) · [Recenzje zmian](https://github.com/Prado8822/ZAP-Fanta/pulls)
 
-Pełny opis zasad: [CONTRIBUTING.md](CONTRIBUTING.md).
-
----
-
-<sub>Wszystkie dane w projekcie (osoby, organizacje, liczby) są fikcyjne i służą wyłącznie celom dydaktycznym.</sub>
+Dane wypożyczalni, filmów i zamówień w scenariuszach są przykładowe.

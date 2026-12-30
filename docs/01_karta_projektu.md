@@ -22,6 +22,8 @@ Po dokonaniu płatności widz nie wie, czy może już uruchomić film i od kiedy
 
 Operator chce skrócić oczekiwanie na dostęp po zapłacie i ograniczyć liczbę pytań o termin wygaśnięcia wypożyczenia. Widz ma samodzielnie sprawdzić, kiedy może uruchomić film i ile czasu pozostało na oglądanie. Redakcja chce rzadziej poprawiać błędne ceny już opublikowanych ofert.
 
+Wypożyczalnia przyznaje prawo do uruchomienia filmu po potwierdzeniu zapłaty. Klient może zacząć oglądać później. O tym, kiedy upłyną 72 godziny, decyduje pierwsza zgoda na odtworzenie danego wypożyczenia. [Przykład w matrycy](06_macierz_sledzenia.md#granica-czasu) pokazuje te zdarzenia na jednej osi czasu.
+
 ### Jak ocenić korzyści
 
 **Hipotezy do potwierdzenia z zamawiającym.** Zespół proponuje poniższe wartości bazowe, cele i zasady pomiaru. Zamawiający nie przekazał jeszcze wyników pomiarów. Porównamy ostatni pełny miesiąc przed wdrożeniem z pierwszym pełnym miesiącem po wdrożeniu, stosując w obu okresach te same definicje.
@@ -30,11 +32,19 @@ Operator chce skrócić oczekiwanie na dostęp po zapłacie i ograniczyć liczb�
 |---|---|---:|---:|---|
 | CEL-01 | <a name="cel-01"></a>Odsetek zamówień, dla których klient uzyskał prawo do uruchomienia filmu w ciągu 60 s od potwierdzenia zapłaty | 80% | ≥ 99% | Z rejestru płatności i rejestru wypożyczeń pobieramy czas pierwszego potwierdzenia zapłaty i czas przyznania prawa dla tego samego zamówienia. Liczbę zamówień z czasem oczekiwania od 0 do 60 s dzielimy przez liczbę zamówień z potwierdzoną zapłatą i mnożymy przez 100%. |
 | CEL-02 | <a name="cel-02"></a>Liczba zgłoszeń dotyczących początku lub końca dostępu na 100 wypożyczeń | 12 | ≤ 4 | Właściciel wypożyczalni klasyfikuje zgłoszenia w rejestrze prowadzonym poza systemem. Liczbę takich zgłoszeń przyjętych w miesiącu dzielimy przez liczbę praw do uruchomienia filmu przyznanych w tym miesiącu i mnożymy przez 100. Kolejne wiadomości w jednej sprawie liczymy raz. |
-| CEL-03 | <a name="cel-03"></a>Odsetek ofert, których ceny nie trzeba było poprawiać po publikacji | 85% | ≥ 98% | W dzienniku redakcji liczymy oferty opublikowane po raz pierwszy w danym miesiącu. Liczbę ofert bez korekty błędnej ceny w ciągu 7 dni od publikacji dzielimy przez liczbę wszystkich tych ofert i mnożymy przez 100%. Planowe zmiany ceny pomijamy przy liczeniu korekt. |
+| CEL-03 | <a name="cel-03"></a>Odsetek ofert, których ceny nie trzeba było poprawiać po publikacji | 85% | ≥ 98% | Na podstawie zapisów redakcji liczymy oferty opublikowane po raz pierwszy w danym miesiącu. Liczbę ofert bez korekty błędnej ceny w ciągu 7 dni od publikacji dzielimy przez liczbę wszystkich tych ofert i mnożymy przez 100%. Planowe zmiany ceny pomijamy przy liczeniu korekt. |
 
 W CEL-01 o przypisaniu do miesiąca decyduje pierwsze potwierdzenie zapłaty. Powtórne powiadomienie o tej samej transakcji nie zwiększa liczby zamówień. Jeżeli po upływie 60 s klient nadal czeka na przyznanie prawa, zamówienie pozostaje tylko w mianowniku. Pomiar kończy się przy przyznaniu prawa, nawet jeśli klient uruchomi film dopiero następnego dnia.
 
-W CEL-03 zamykamy pomiar 7 dni po ostatniej publikacji w miesiącu. Taki okres obserwacji proponuje zespół. Przy zerowym mianowniku lub braku porównywalnych zapisów oznaczamy wynik jako „brak danych”. [Matryca śledzenia](06_macierz_sledzenia.md#cele-biznesowe) wskazuje, kto dostarcza dane i jak zweryfikować każdy miernik.
+W CEL-03 zamykamy pomiar 7 dni po ostatniej publikacji w miesiącu. Do uzgodnienia z redakcją pozostaje źródło danych o przyczynach korekt. Opcjonalny [dziennik redaktora](02_wymagania.md#fr-14) obejmuje tylko własne publikacje i sam nie wystarczy do obliczenia wskaźnika.
+
+Przy zerowym mianowniku lub braku porównywalnych zapisów oznaczamy wynik danego miernika jako „brak danych”. [Matryca śledzenia](06_macierz_sledzenia.md#cele-biznesowe) wskazuje, kto dostarcza dane i jak zweryfikować każdy miernik.
+
+| Cel | Który moment procesu sprawdzamy? | Przykład weryfikacji |
+|---|---|---|
+| [CEL-01](#cel-01) | W [PROC-01](02_wymagania.md#proc-01) mierzymy czas od potwierdzenia zapłaty do przyznania prawa. | [FR-04](06_macierz_sledzenia.md#wiersz-fr-04) określa wynik płatności. [NFR-03](06_macierz_sledzenia.md#wiersz-nfr-03) pozwala osobno ocenić dostępność informacji o tym wyniku. |
+| [CEL-02](#cel-02) | W [PROC-02](02_wymagania.md#proc-02) pierwsza zgoda wyznacza termin, który klient sprawdza w historii wypożyczeń. | [FR-09](06_macierz_sledzenia.md#wiersz-fr-09) określa widoczne dane. [NFR-07](06_macierz_sledzenia.md#wiersz-nfr-07) sprawdza, czy klient odczyta pozostały czas bez pomocy. |
+| [CEL-03](#cel-03) | W [PROC-03](02_wymagania.md#proc-03) redaktor katalogu podaje cenę, którą po publikacji zobaczy widz. | [FR-07](06_macierz_sledzenia.md#wiersz-fr-07) obejmuje kontrolę danych oferty. [NFR-06](06_macierz_sledzenia.md#wiersz-nfr-06) proponuje dodatkowe zabezpieczenie dostępu do publikacji. |
 
 ## 1.2. Identyfikacja interesariuszy
 
@@ -88,12 +98,13 @@ Okres 72 godzin rozpoczyna się w chwili, gdy system po raz pierwszy zezwoli kli
 | OGR-01 | <a name="ogr-01"></a>Ograniczenie | W MVP widz i redaktor korzystają z wypożyczalni online w przeglądarce. | Przyjęte w zakresie MVP. Aplikacje natywne i oglądanie offline są poza zakresem zgodnie z OUT-05. |
 | OGR-02 | <a name="ogr-02"></a>Ograniczenie | Ceny ofert i płatności są wyrażone wyłącznie w PLN. | Propozycja do uzgodnienia z zamawiającym i operatorem płatności. |
 
-**Pytania otwarte do zamawiającego**
+<a name="pytania"></a>**Pytania otwarte do zamawiającego**
 
 - **Płatność (MOD-03, MOD-04).** Jakie potwierdzenie i jaka kwota wystarczają do uznania zamówienia za opłacone? Czy przed kolejną próbą obciążenia klienta trzeba sprawdzić wynik poprzedniej transakcji? Jak rozliczyć opóźnione lub powtórzone potwierdzenie, wpłatę po anulowaniu i ewentualny zwrot?
 - **Pierwszy seans (MOD-05).** Jak długo po zapłacie można czekać z pierwszym uruchomieniem? Jak postąpić w razie awarii dostawcy, jeśli system udzielił już zgody, a film się nie uruchomił?
 - **Równoczesne oglądanie (MOD-05).** Czy limit dotyczy urządzeń, czy aktywnych seansów na koncie? Kiedy zwolnić miejsce po przerwaniu połączenia?
-- **Oferta (MOD-02, MOD-03, MOD-06).** Kto zatwierdza cenę? Czy wiążąca jest cena z chwili złożenia zamówienia? Co dzieje się z opłaconym dostępem po wycofaniu oferty?
+- **Oferta (MOD-02, MOD-03, MOD-06).** Jak rozpoznać tę samą ofertę i odróżnić filmy o identycznym tytule? Kto zatwierdza cenę? Czy wiążąca jest cena z chwili złożenia zamówienia? Co dzieje się z opłaconym dostępem po wycofaniu oferty?
+- **Konta i jakość usługi.** Jak identyfikować konto i kto nadaje uprawnienia redaktora? Czy przyjąć [drugi składnik logowania](02_wymagania.md#nfr-06)? Jakie obciążenie, czasy odpowiedzi i warunki odtworzenia danych przyjąć do [testów jakości](06_macierz_sledzenia.md#powiazania-nfr)?
 
 ### Ryzyka projektowe
 
@@ -108,13 +119,19 @@ Poniższe oceny prawdopodobieństwa i wpływu to wstępne szacunki zespołu w sk
 
 ### Słownik pojęć
 
+<a name="slownik"></a>W rozdziałach 1 i 2 zamawiającym jest operator VOD. Słowo „klient” oznacza rolę [ACT-02](02_wymagania.md#act-02). Określenie „widz” obejmuje gościa i klienta, a „redaktor” oznacza redaktora katalogu [ACT-03](02_wymagania.md#act-03).
+
 | Pojęcie | Znaczenie w wypożyczalni |
 |---|---|
 | Oferta | Opis filmu i cena jednego wypożyczenia publikowane przez redaktora katalogu. |
 | Zamówienie | Wybór jednej oferty przez zalogowanego klienta. Zamówienie wskazuje film i kwotę do zapłaty. |
+| Stan zamówienia | Po złożeniu zamówienie jest nieopłacone. Po potwierdzeniu zapłaty jest opłacone. Gdy brakuje odpowiedzi operatora, w historii widnieje „bez potwierdzenia zapłaty” z informacją o nieznanym wyniku. |
+| Wynik płatności | Operator potwierdził zapłatę, odrzucił płatność lub jeszcze nie odpowiedział. Odrzucenie i brak odpowiedzi mają różne znaczenie, ale w obu przypadkach klient nie uzyskuje prawa do filmu. |
 | Potwierdzenie zapłaty | Informacja od operatora płatności, na podstawie której wypożyczalnia uznaje zamówienie za opłacone. |
 | Wypożyczenie | Prawo konkretnego klienta do uruchomienia filmu przyznane po potwierdzeniu zapłaty. Odrzucona płatność nie daje tego prawa. |
 | Zgoda na odtworzenie | Pozytywny wynik sprawdzenia prawa przy próbie uruchomienia filmu. Pierwsza zgoda aktywuje wypożyczenie i wyznacza termin wygaśnięcia za 72 godziny. |
+| Termin dostępności oferty | Określa, do kiedy można złożyć nowe zamówienie. Wpływ wycofania oferty na wcześniejsze wypożyczenia wymaga uzgodnienia według [RB-06](02_wymagania.md#rb-06). |
+| Termin wygaśnięcia dostępu | Dostęp wygasa dokładnie 72 godziny po pierwszej zgodzie na odtworzenie, również w trakcie seansu. |
 | Seans | Oglądanie filmu po uzyskaniu zgody. Kilka seansów w ramach jednego wypożyczenia ma wspólny termin wygaśnięcia. |
 
 ## 1.4. Skład zespołu projektowego i macierz odpowiedzialności (RACI)
@@ -124,7 +141,7 @@ Poniższe oceny prawdopodobieństwa i wpływu to wstępne szacunki zespołu w sk
 | Ivan Karabut | Project Manager (PM), analityk biznesowy | [@Prado8822](https://github.com/Prado8822) | Dokument zbiorczy oraz rozdziały 1 i 2 |
 | Nazar Honcharuk | Architekt systemu, projektant danych i bezpieczeństwa | [@OwenSide](https://github.com/OwenSide) | Rozdziały 3–6 i rejestr decyzji architektonicznych (ADR) |
 
-**Macierz RACI**
+<a name="raci"></a>**Macierz RACI**
 
 R oznacza wykonawcę, A osobę odpowiedzialną za wynik zadania, C osobę konsultowaną, a I osobę informowaną. Zapis A/R oznacza, że ta sama osoba wykonuje zadanie i odpowiada za wynik. Właściciel rozdziału dba o spójność całości, nawet gdy za część prac odpowiada drugi członek zespołu.
 

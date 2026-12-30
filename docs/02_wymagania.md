@@ -16,6 +16,8 @@ NFR bez liczby i warunków pomiaru; diagram bez ścieżki błędu; inne nazwy ak
 | <a name="act-02"></a>ACT-02 | Klient | Chce obejrzeć wybrany film i wiedzieć, kiedy wygasa dostęp. Składa i opłaca zamówienie, a w historii sprawdza termin wygaśnięcia wypożyczenia. | Logowanie na konto klienta | [INT-02](01_karta_projektu.md#int-02) Widzowie |
 | <a name="act-03"></a>ACT-03 | Redaktor katalogu | Chce udostępnić widzom ofertę z poprawną ceną. Sprawdza opis filmu i cenę wypożyczenia przed publikacją. | Logowanie na konto z uprawnieniami redaktora | [INT-03](01_karta_projektu.md#int-03) Redakcja katalogu |
 
+Nazwy ról i stanów stosujemy zgodnie ze [słownikiem](01_karta_projektu.md#slownik). Gość po założeniu konta może zalogować się jako klient. Konto z uprawnieniami redaktora katalogu umożliwia publikację. [NFR-06](#nfr-06) opisuje proponowany drugi składnik logowania dla tej roli.
+
 Administrator infrastruktury ([INT-04](01_karta_projektu.md#int-04)) diagnozuje awarie na podstawie zapisów zdarzeń. W MVP nie ma odrębnej roli w aplikacji ani dostępu do zamówień przez interfejs użytkownika.
 
 ### Macierz uprawnień
@@ -26,10 +28,10 @@ Administrator infrastruktury ([INT-04](01_karta_projektu.md#int-04)) diagnozuje 
 |---|:---:|:---:|:---:|
 | Wyszukanie filmu i odczyt ceny opublikowanej oferty ([FR-01](#fr-01)) | ✔ | ✔ | ✔ |
 | Rejestracja konta klienta ([FR-06](#fr-06)) | ✔ | ✖ | ✖ |
-| Dostęp do konta po zalogowaniu ([FR-02](#fr-02) dla klienta) | ✖ | własne | własne |
+| Dostęp do konta po zalogowaniu ([FR-02](#fr-02), [GWT-20](#gwt-20)) | ✖ | własne | własne |
 | Wylogowanie z bieżącej sesji | ✖ | własne | własne |
 | Złożenie zamówienia ([FR-03](#fr-03)) | ✖ | ✔ | ✖ |
-| Odczyt listy zamówień, szczegółów i statusu zamówienia ([FR-09](#fr-09)) | ✖ | własne | ✖ |
+| Odczyt listy zamówień, szczegółów i stanu zamówienia ([FR-09](#fr-09)) | ✖ | własne | ✖ |
 | Zlecenie płatności za zamówienie ([FR-04](#fr-04)) | ✖ | własne | ✖ |
 | Przekazanie wyniku płatności w imieniu operatora | ✖ | ✖ | ✖ |
 | Odczyt historii wypożyczeń i terminu wygaśnięcia ([FR-09](#fr-09)) | ✖ | własne | ✖ |
@@ -78,6 +80,8 @@ flowchart TD
 
 Gość wybiera ofertę ([FR-01](#fr-01)), w razie potrzeby zakłada konto ([FR-06](#fr-06)) i loguje się ([FR-02](#fr-02)). Zalogowany klient składa zamówienie ([FR-03](#fr-03)), zleca płatność ([FR-04](#fr-04)) i może sprawdzić wynik w swojej historii ([FR-09](#fr-09)). Tylko potwierdzenie zapłaty przez operatora daje prawo do filmu ([RB-02](#rb-02)), a 72 godziny biegną dopiero od pierwszej zgody na odtworzenie danego wypożyczenia ([RB-03](#rb-03)).
 
+**Wybór oferty.** Filtrowanie według gatunku ([FR-11](#fr-11)) i sortowanie według tytułu ([FR-13](#fr-13)) są opcjonalne. Gość może znaleźć ofertę po tytule bez obu tych funkcji. Aby złożyć zamówienie, musi się zalogować jako klient.
+
 **Brak odpowiedzi.** Powrót z bramki płatniczej nie potwierdza zapłaty. Po odrzuceniu płatności zamówienie pozostaje nieopłacone, a gdy operator nie odpowiada, wynik płatności jest nieznany. W obu przypadkach klient nie uzyskuje prawa do filmu z tego zamówienia.
 
 **Do uzgodnienia z operatorem i zamawiającym** ([ZAL-02](01_karta_projektu.md#zal-02)) — jak długo czekać na odpowiedź, jak sprawdzić wynik, kiedy dopuścić ponowienie płatności i jak obsłużyć spóźnione potwierdzenie po anulowaniu zamówienia?
@@ -89,6 +93,8 @@ Gość wybiera ofertę ([FR-01](#fr-01)), w razie potrzeby zakłada konto ([FR-0
 ### PROC-02. Uruchomienie i zakończenie seansu
 
 <a name="proc-02"></a>**Wyzwalacz** — zalogowany [klient](#act-02) wybiera „Odtwórz” w historii wypożyczeń. System sprawdza, czy wypożyczenie należy do klienta i czy operator potwierdził zapłatę w [PROC-01](#proc-01).
+
+W historii wypożyczeń ([FR-09](#fr-09)) klient widzi stan zamówienia z [PROC-01](#proc-01). Dla opłaconego zamówienia przed pierwszą zgodą system informuje, że 72 godziny jeszcze nie biegną. Po pierwszej zgodzie pokazuje termin wygaśnięcia i pozostały czas ([GWT-17](#gwt-17)).
 
 **Miejsce na seans** oznacza możliwość rozpoczęcia jednego seansu w ramach proponowanego limitu dla konta ([RB-05](#rb-05)). Liczba miejsc i wybór między liczeniem seansów a liczeniem urządzeń wymagają uzgodnienia.
 
@@ -169,7 +175,7 @@ Zakres MVP i sposób liczenia 72 godzin wynikają z [karty projektu, rozdz. 1.3]
 | <a name="rb-05"></a>RB-05 Równoczesne seanse | Zamawiający ma rozstrzygnąć, czy liczyć urządzenia, czy seanse. | **Propozycja zespołu.** Najwyżej dwa aktywne seanse na konto. Przy jednym wolnym miejscu tylko jedno z dwóch równoczesnych żądań może je zająć. Ponowienie tego samego żądania nie zajmuje kolejnego miejsca. Zakończenie lub wygaśnięcie seansu zwalnia miejsce. | [MOD-05](01_karta_projektu.md#mod-05) |
 | <a name="rb-06"></a>RB-06 Koniec oferty | Zamawiający ma określić skutki wycofania oferty dla już opłaconych zamówień. | **Propozycja zespołu.** Po wycofaniu oferty nie można jej zamówić. Zachowujemy historię i opłacone prawa do filmu na dotychczasowych warunkach. | [MOD-02](01_karta_projektu.md#mod-02), [MOD-03](01_karta_projektu.md#mod-03), [MOD-05](01_karta_projektu.md#mod-05), [MOD-06](01_karta_projektu.md#mod-06) |
 
-**Otwarte pytania.** Kto zatwierdza cenę i co zrobić, gdy zmieni się przed złożeniem zamówienia? Jak rozliczyć opóźnioną wpłatę po anulowaniu lub zwrot? Ile czasu może upłynąć od zapłaty do pierwszej zgody i jak potraktować awarię po jej wydaniu? Jak rozpoznać ponowienie żądania i kiedy zwolnić miejsce po zerwaniu połączenia?
+**Otwarte pytania.** [Karta projektu](01_karta_projektu.md#pytania) zbiera pytania do zamawiającego. Przy [PROC-01](#proc-01) opisano brak odpowiedzi operatora i zmianę ceny, przy [PROC-02](#proc-02) zerwanie połączenia, a przy [PROC-03](#proc-03) rozpoznawanie duplikatów i wycofanie oferty.
 
 ### Kryteria akceptacji
 
@@ -247,7 +253,7 @@ Kwoty, tytuły filmów i oznaczenia zamówień to dane przykładowe. Każdy scen
 
 - **Given** Zalogowany klient ma prawo do uruchomienia filmu z opłaconego zamówienia A. Nie otrzymał jeszcze zgody na odtworzenie. Termin wygaśnięcia nie jest ustalony. Wszystkie warunki dostępu są spełnione.
 - **When** Klient wybiera „Odtwórz”.
-- **Then** System zezwala na odtworzenie i zapisuje chwilę wydania tej pierwszej zgody jako początek okresu 72 godzin. Jeśli wydaje zgodę we wtorek o 20.00 UTC, pokazuje klientowi termin wygaśnięcia w piątek o 20.00 UTC.
+- **Then** System zezwala na odtworzenie i zapisuje chwilę wydania tej pierwszej zgody jako początek okresu 72 godzin. Jeśli wydaje zgodę we wtorek o 20:00 UTC, pokazuje klientowi termin wygaśnięcia w piątek o 20:00 UTC.
 
 <a name="gwt-10"></a>**GWT-10 — Próba odtworzenia po odrzuceniu płatności**
 
@@ -420,6 +426,22 @@ Podgląd dotyczy danych oferty widocznych w katalogu. Nie udziela zgody na odtwo
 
 ### Ocena INVEST
 
+**Must Have.** Dane testowe i symulator operatora płatności pozwalają pracować nad każdą historią osobno (I). Tabela wskazuje, co trzeba przygotować, co pozostaje do uzgodnienia (N) i jaką pojedynczą zmianę należy oszacować (E/S). Wartość dla aktora (V) określa część „aby” w [zestawieniu](#zestawienie). Odnośniki do historii prowadzą do scenariuszy akceptacji (T).
+
+| Historia | Co wystarczy przygotować? | Co wymaga uzgodnienia? | Zakres do oszacowania |
+|---|---|---|---|
+| [FR-01](#fr-01) | Katalog z ofertami | Sposób dopasowania tytułu | Jedno wyszukanie z ceną lub pustą listą |
+| [FR-02](#fr-02) | Konto z ustaloną rolą | Identyfikator logowania i drugi składnik dla redaktora | Jedna próba logowania i dostęp zgodny z rolą |
+| [FR-03](#fr-03) | Sesja klienta i dostępna oferta | Akceptacja zmienionej ceny | Zamówienie jednego filmu |
+| [FR-04](#fr-04) | Zamówienie i symulator operatora | Obsługa spóźnionego potwierdzenia | Wynik jednej próby płatności i decyzja o przyznaniu prawa |
+| [FR-05](#fr-05) | Konto z prawem do filmu lub bez niego | Skutki awarii po pierwszej zgodzie | Decyzja o pierwszym odtworzeniu i ustalenie terminu |
+| [FR-06](#fr-06) | Wolny lub zajęty identyfikator | Wymagane dane rejestracyjne | Utworzenie konta klienta lub odmowa |
+| [FR-07](#fr-07) | Konto redaktora i dane filmu | Rozpoznawanie duplikatów i zasady kontroli ceny | Publikacja jednej oferty lub odrzucenie zapisu |
+| [FR-08](#fr-08) | Aktywne wypożyczenie i kontrolowany zegar | Sposób przerwania transmisji u dostawcy | Egzekwowanie terminu przy wznowieniu i w trakcie seansu |
+| [FR-09](#fr-09) | Zamówienia dwóch klientów w różnych stanach | Sposób prezentacji czasu do końca | Odczyt własnej historii i odmowa dostępu do cudzego zamówienia |
+
+**Should Have i Could Have.**
+
 <a name="invest-fr-10-15"></a>Dla każdej z sześciu historii sprawdzono niezależność od pozostałych funkcji dodatkowych, możliwość uzgodnienia szczegółów, wartość dla aktora, zakres do oszacowania, wielkość i testowalność. Kolumna E/S wskazuje zadanie, które można oszacować osobno. Szczegóły wymienione w kolumnie N pozostają otwarte.
 
 | Historia | I · Niezależność | N · Do uzgodnienia | V · Wartość | E/S · Zakres i wielkość | T · Test |
@@ -442,30 +464,32 @@ Podgląd dotyczy danych oferty widocznych w katalogu. Nie udziela zgody na odtwo
 - [OUT-01](01_karta_projektu.md#out-01) — Zakup filmu na stałe.
 - [OUT-02](01_karta_projektu.md#out-02) — Abonamenty i seriale.
 - [OUT-03](01_karta_projektu.md#out-03) — Własna transmisja wideo, DRM i transkodowanie.
-- [OUT-04](01_karta_projektu.md#out-04) — Własne rozliczanie transakcji, automatyczne zwroty i moduł obsługi zgłoszeń.
+- [OUT-04](01_karta_projektu.md#out-04) — Samodzielne rozliczanie transakcji przez wypożyczalnię, automatyczne zwroty i moduł obsługi zgłoszeń.
 - [OUT-05](01_karta_projektu.md#out-05) — Natywne aplikacje mobilne i oglądanie offline.
 
 ### Zestawienie
 
-Podział MoSCoW obejmuje 9 Must Have (60%), 3 Should Have (20%) i 3 Could Have (20%).
+Podział MoSCoW obejmuje 9 Must Have (60%), 3 Should Have (20%) i 3 Could Have (20%). Identyfikator historii prowadzi do kryteriów akceptacji. Źródłem potrzeby jest opis interesariusza w karcie projektu. [Matryca](06_macierz_sledzenia.md#wiersz-fr-01) wskazuje cel biznesowy i wynik do sprawdzenia.
 
-| ID | Tytuł | User Story | Aktor | Priorytet | Proces | Moduł |
+W FR-02 klient loguje się, by uzyskać dostęp do zamówień. Ten sam proces uwierzytelnienia umożliwia redaktorowi katalogu dostęp do publikacji ([GWT-20](#gwt-20)). FR-09 łączy wynik płatności z informacją o czasie wypożyczenia.
+
+| ID | Tytuł | User Story | Aktor i źródło potrzeby | Priorytet | Proces | Moduł |
 |---|---|---|---|---|---|---|
-| [FR-01](#fr-01) | Wyszukanie filmu | Jako gość chcę wyszukać film po tytule, aby poznać cenę wypożyczenia przed założeniem konta. | Gość (ACT-01) | Must Have | Zamówienie i płatność | [MOD-02](01_karta_projektu.md#mod-02) |
-| [FR-02](#fr-02) | Logowanie | Jako klient chcę zalogować się na swoje konto, aby uzyskać dostęp do własnych zamówień. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-01](01_karta_projektu.md#mod-01) |
-| [FR-03](#fr-03) | Złożenie zamówienia | Jako klient chcę zamówić wypożyczenie wybranego filmu, aby przed zapłatą sprawdzić tytuł i kwotę należności. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-03](01_karta_projektu.md#mod-03) |
-| [FR-04](#fr-04) | Płatność za zamówienie | Jako klient chcę opłacić swoje zamówienie, aby uzyskać prawo do uruchomienia filmu. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-04](01_karta_projektu.md#mod-04) |
-| [FR-05](#fr-05) | Pierwsze odtworzenie filmu | Jako klient chcę uruchomić opłacony film, aby wykorzystać pełne 72 godziny na oglądanie od pierwszej zgody na odtworzenie. | Klient (ACT-02) | Must Have | Uruchomienie i zakończenie seansu | [MOD-05](01_karta_projektu.md#mod-05) |
-| [FR-06](#fr-06) | Rejestracja konta klienta | Jako gość chcę założyć konto klienta, aby móc zamówić wybrany film we własnym imieniu. | Gość (ACT-01) | Must Have | Zamówienie i płatność | [MOD-01](01_karta_projektu.md#mod-01) |
-| [FR-07](#fr-07) | Publikacja oferty filmu | Jako redaktor katalogu chcę opublikować ofertę filmu z opisem i ceną, aby widz mógł znaleźć film i zamówić go za podaną kwotę. | Redaktor katalogu (ACT-03) | Must Have | Publikacja oferty | [MOD-06](01_karta_projektu.md#mod-06) |
-| [FR-08](#fr-08) | Wygaśnięcie dostępu do filmu | Jako klient chcę móc wznowić seans do chwili wygaśnięcia wypożyczenia, aby wykorzystać opłacony czas i wiedzieć, kiedy dostęp się kończy. | Klient (ACT-02) | Must Have | Uruchomienie i zakończenie seansu | [MOD-05](01_karta_projektu.md#mod-05) |
-| [FR-09](#fr-09) | Historia wypożyczeń i stan zamówienia | Jako klient chcę sprawdzić w historii stan własnego zamówienia, aby ustalić, czy mogę już obejrzeć film i ile czasu mi pozostało. | Klient (ACT-02) | Must Have | Zamówienie i płatność | [MOD-03](01_karta_projektu.md#mod-03) |
-| [FR-10](#fr-10) | Przedterminowe wycofanie oferty | Jako redaktor katalogu chcę wycofać opublikowaną ofertę przed planowanym końcem jej dostępności, aby wstrzymać przyjmowanie nowych zamówień. | Redaktor katalogu (ACT-03) | Should Have | Publikacja oferty | [MOD-06](01_karta_projektu.md#mod-06) |
-| [FR-11](#fr-11) | Filtrowanie katalogu według gatunku | Jako gość chcę zawęzić katalog do wybranego gatunku, aby szybciej znaleźć film, który mnie interesuje. | Gość (ACT-01) | Should Have | Zamówienie i płatność | [MOD-02](01_karta_projektu.md#mod-02) |
-| [FR-12](#fr-12) | Korekta opisu opublikowanej oferty | Jako redaktor katalogu chcę poprawić opis opublikowanej oferty, aby widz otrzymał poprawne informacje o filmie. | Redaktor katalogu (ACT-03) | Should Have | Publikacja oferty | [MOD-06](01_karta_projektu.md#mod-06) |
-| [FR-13](#fr-13) | Sortowanie wyników według tytułu | Jako gość chcę uporządkować wyniki według tytułu, aby szybciej odnaleźć konkretną ofertę na liście. | Gość (ACT-01) | Could Have | Zamówienie i płatność | [MOD-02](01_karta_projektu.md#mod-02) |
-| [FR-14](#fr-14) | Dziennik działań redaktora | Jako redaktor katalogu chcę zobaczyć zapis własnych publikacji, aby móc sprawdzić, kiedy dana oferta trafiła do katalogu. | Redaktor katalogu (ACT-03) | Could Have | Publikacja oferty | [MOD-06](01_karta_projektu.md#mod-06) |
-| [FR-15](#fr-15) | Podgląd oferty przed publikacją | Jako redaktor katalogu chcę zobaczyć podgląd tytułu, opisu i ceny przed publikacją, aby wykryć pomyłkę przed udostępnieniem oferty widzom. | Redaktor katalogu (ACT-03) | Could Have | Publikacja oferty | [MOD-06](01_karta_projektu.md#mod-06) |
+| [FR-01](#fr-01) | Wyszukanie filmu | Jako gość chcę wyszukać film po tytule, aby poznać cenę wypożyczenia przed założeniem konta. | [Gość](#act-01) · [INT-02](01_karta_projektu.md#int-02) | Must Have | [PROC-01](#proc-01) | [MOD-02](01_karta_projektu.md#mod-02) |
+| [FR-02](#fr-02) | Logowanie | Jako klient chcę zalogować się na swoje konto, aby uzyskać dostęp do własnych zamówień. | [Klient](#act-02), [Redaktor katalogu](#act-03) · [INT-02](01_karta_projektu.md#int-02), [INT-03](01_karta_projektu.md#int-03) | Must Have | [PROC-01](#proc-01), [PROC-03](#proc-03) | [MOD-01](01_karta_projektu.md#mod-01) |
+| [FR-03](#fr-03) | Złożenie zamówienia | Jako klient chcę zamówić wypożyczenie wybranego filmu, aby przed zapłatą sprawdzić tytuł i kwotę należności. | [Klient](#act-02) · [INT-02](01_karta_projektu.md#int-02) | Must Have | [PROC-01](#proc-01) | [MOD-03](01_karta_projektu.md#mod-03) |
+| [FR-04](#fr-04) | Płatność za zamówienie | Jako klient chcę opłacić swoje zamówienie, aby uzyskać prawo do uruchomienia filmu. | [Klient](#act-02) · [INT-02](01_karta_projektu.md#int-02), [INT-05](01_karta_projektu.md#int-05) | Must Have | [PROC-01](#proc-01) | [MOD-04](01_karta_projektu.md#mod-04) |
+| [FR-05](#fr-05) | Pierwsze odtworzenie filmu | Jako klient chcę uruchomić opłacony film, aby wykorzystać pełne 72 godziny na oglądanie od pierwszej zgody na odtworzenie. | [Klient](#act-02) · [INT-02](01_karta_projektu.md#int-02) | Must Have | [PROC-02](#proc-02) | [MOD-05](01_karta_projektu.md#mod-05) |
+| [FR-06](#fr-06) | Rejestracja konta klienta | Jako gość chcę założyć konto klienta, aby móc zamówić wybrany film we własnym imieniu. | [Gość](#act-01) · [INT-02](01_karta_projektu.md#int-02) | Must Have | [PROC-01](#proc-01) | [MOD-01](01_karta_projektu.md#mod-01) |
+| [FR-07](#fr-07) | Publikacja oferty filmu | Jako redaktor katalogu chcę opublikować ofertę filmu z opisem i ceną, aby widz mógł znaleźć film i zamówić go za podaną kwotę. | [Redaktor katalogu](#act-03) · [INT-03](01_karta_projektu.md#int-03) | Must Have | [PROC-03](#proc-03) | [MOD-06](01_karta_projektu.md#mod-06) |
+| [FR-08](#fr-08) | Wygaśnięcie dostępu do filmu | Jako klient chcę móc wznowić seans do chwili wygaśnięcia wypożyczenia, aby wykorzystać opłacony czas i wiedzieć, kiedy dostęp się kończy. | [Klient](#act-02) · [INT-02](01_karta_projektu.md#int-02), [INT-06](01_karta_projektu.md#int-06) | Must Have | [PROC-02](#proc-02) | [MOD-05](01_karta_projektu.md#mod-05) |
+| [FR-09](#fr-09) | Historia wypożyczeń i stan zamówienia | Jako klient chcę sprawdzić w historii stan własnego zamówienia, aby ustalić, czy mogę już obejrzeć film i ile czasu mi pozostało. | [Klient](#act-02) · [INT-02](01_karta_projektu.md#int-02) | Must Have | [PROC-01](#proc-01), [PROC-02](#proc-02) | [MOD-03](01_karta_projektu.md#mod-03) |
+| [FR-10](#fr-10) | Przedterminowe wycofanie oferty | Jako redaktor katalogu chcę wycofać opublikowaną ofertę przed planowanym końcem jej dostępności, aby wstrzymać przyjmowanie nowych zamówień. | [Redaktor katalogu](#act-03) · [INT-03](01_karta_projektu.md#int-03) | Should Have | [PROC-03](#proc-03) | [MOD-06](01_karta_projektu.md#mod-06) |
+| [FR-11](#fr-11) | Filtrowanie katalogu według gatunku | Jako gość chcę zawęzić katalog do wybranego gatunku, aby szybciej znaleźć film, który mnie interesuje. | [Gość](#act-01) · [INT-02](01_karta_projektu.md#int-02) | Should Have | [PROC-01](#proc-01) | [MOD-02](01_karta_projektu.md#mod-02) |
+| [FR-12](#fr-12) | Korekta opisu opublikowanej oferty | Jako redaktor katalogu chcę poprawić opis opublikowanej oferty, aby widz otrzymał poprawne informacje o filmie. | [Redaktor katalogu](#act-03) · [INT-03](01_karta_projektu.md#int-03) | Should Have | [PROC-03](#proc-03) | [MOD-06](01_karta_projektu.md#mod-06) |
+| [FR-13](#fr-13) | Sortowanie wyników według tytułu | Jako gość chcę uporządkować wyniki według tytułu, aby szybciej odnaleźć konkretną ofertę na liście. | [Gość](#act-01) · [INT-02](01_karta_projektu.md#int-02) | Could Have | [PROC-01](#proc-01) | [MOD-02](01_karta_projektu.md#mod-02) |
+| [FR-14](#fr-14) | Dziennik działań redaktora | Jako redaktor katalogu chcę zobaczyć zapis własnych publikacji, aby móc sprawdzić, kiedy dana oferta trafiła do katalogu. | [Redaktor katalogu](#act-03) · [INT-03](01_karta_projektu.md#int-03) | Could Have | [PROC-03](#proc-03) | [MOD-06](01_karta_projektu.md#mod-06) |
+| [FR-15](#fr-15) | Podgląd oferty przed publikacją | Jako redaktor katalogu chcę zobaczyć podgląd tytułu, opisu i ceny przed publikacją, aby wykryć pomyłkę przed udostępnieniem oferty widzom. | [Redaktor katalogu](#act-03) · [INT-03](01_karta_projektu.md#int-03) | Could Have | [PROC-03](#proc-03) | [MOD-06](01_karta_projektu.md#mod-06) |
 
 ## 2.4. Wymagania niefunkcjonalne (ISO/IEC 25010)
 
@@ -475,7 +499,7 @@ niezawodność, bezpieczeństwo, utrzymywalność, przenaszalność (flexibility
 Każde NFR: wartość + jednostka + warunki + sposób weryfikacji. ZŁE: "System ma być szybki".
 -->
 
-**Propozycje do uzgodnienia z zamawiającym.** Zespół proponuje poniższe priorytety, progi i warunki pomiaru. Nazwy pięciu charakterystyk pochodzą z ISO/IEC 25010:2023. Wartości w tabeli są kryteriami odbioru na część 2 projektu. Pomiarów jeszcze nie przeprowadzono.
+<a name="jakosc"></a>**Propozycje do uzgodnienia z zamawiającym.** Zespół proponuje poniższe priorytety, progi i warunki pomiaru. Nazwy pięciu charakterystyk pochodzą z ISO/IEC 25010:2023. Wartości w tabeli są kryteriami odbioru na część 2 projektu. Pomiarów jeszcze nie przeprowadzono.
 
 | ID i wymaganie | Charakterystyka | Priorytet | Miara i próg | Weryfikacja | Źródło wartości |
 |---|---|---|---|---|---|
@@ -488,13 +512,15 @@ Każde NFR: wartość + jednostka + warunki + sposób weryfikacji. ZŁE: "System
 | <a name="nfr-07"></a>[NFR-07](06_macierz_sledzenia.md#wiersz-nfr-07) Odczyt pozostałego czasu | Zdolność interakcji | Should | Co najmniej 4 z 5 osób odpowiadają poprawnie w ciągu 30 s | [Obserwacja](#pomiar-07) | Zespół proponuje limit dla jednego zadania z FR-09. Liczebność grupy według S03 §6.4. |
 | <a name="nfr-08"></a>[NFR-08](06_macierz_sledzenia.md#wiersz-nfr-08) Obsługa przeglądarek | Elastyczność | Should | 9/9 historii Must Have w każdej z 6 wersji przeglądarek | [Test zgodności](#pomiar-08) | Zespół proponuje trzy przeglądarki dla [OGR-01](01_karta_projektu.md#ogr-01) i po dwie wersje według S03 §6.4. |
 
+Wartości z przykładów pochodzą z materiałów kursu S03 §6.4 (wymagania niefunkcjonalne) i S09, wzór 2 (miary i warunki pomiaru). Proponowane obciążenie i liczebność prób wymagają potwierdzenia. [CEL-01](01_karta_projektu.md#cel-01) mierzy czas od potwierdzenia zapłaty do przyznania prawa. Pomiar [NFR-02](#pomiar-02) zaczyna się później, gdy klient żąda odtworzenia.
+
 ### Warunki pomiaru i decyzja o odbiorze
 
 Przed próbą zapisujemy wersję aplikacji, konfigurację środowiska i zestaw danych. Poza monitoringiem produkcyjnym korzystamy ze środowiska testowego i danych fikcyjnych. Porównujemy wartości bez zaokrąglania. Wynik na granicy spełnia próg. Niepełna próba nie wystarcza do potwierdzenia wymagania.
 
 <a name="pomiar-01"></a>**NFR-01 — wyszukiwanie.** W katalogu 10 000 filmów 100 użytkowników równocześnie wyszukuje po 100 tytułów, po jednym żądaniu naraz na osobę. Połowa zapytań ma zwrócić jedną ofertę z właściwą ceną, połowa pustą listę. Porównujemy odpowiedzi z danymi katalogu. Po uporządkowaniu 10 000 czasów odpowiedzi od najkrótszego do najdłuższego odczytujemy wartość na pozycji 9500.
 
-<a name="pomiar-02"></a>**NFR-02 — decyzja.** Przez 10 min wysyłamy co sekundę 25 żądań pierwszego odtworzenia opłaconego filmu z wolnym miejscem i 25 prób wznowienia po wygaśnięciu. Każde żądanie dotyczy innego wypożyczenia. Wśród 30 000 czasów odpowiedzi odczytujemy wartość na pozycji 28 500. Mierzymy do otrzymania decyzji, bez pobierania filmu. Pierwsza zgoda rozpoczyna 72 godziny zgodnie z [RB-03](#rb-03). Odmowa nie zmienia terminu.
+<a name="pomiar-02"></a>**NFR-02 — decyzja.** Przez 10 min wysyłamy co sekundę 25 żądań pierwszego odtworzenia opłaconego filmu z wolnym miejscem i 25 prób wznowienia po wygaśnięciu. Każde żądanie dotyczy innego wypożyczenia. Wśród 30 000 czasów odpowiedzi odczytujemy wartość na pozycji 28 500. Mierzymy do otrzymania decyzji, bez pobierania filmu. Zgodnie z [RB-03](#rb-03) od pierwszej zgody na odtworzenie biegną 72 godziny. Odmowa nie zmienia terminu.
 
 Dla obu testów wydajności mierzymy czas od wysłania żądania przez generator w sieci lokalnej API do odebrania całej odpowiedzi. Stosujemy p95 według pozycji ⌈0,95 × liczba żądań⌉, licząc od 1. Błąd, niezgodny wynik lub brak odpowiedzi po 5 s liczymy jako czas nieskończony. Poprawna odmowa jest prawidłową odpowiedzią. Spełnienie progu czasu nie zwalnia z kontroli poprawności funkcji.
 
@@ -508,7 +534,7 @@ Dla obu testów wydajności mierzymy czas od wysłania żądania przez generator
 
 <a name="pomiar-06"></a>**NFR-06 — konto redaktora.** Każdą próbę zaczynamy bez sesji, z poprawnym pierwszym składnikiem. We wszystkich 20 próbach system ma zażądać drugiego składnika. W 10 próbach dostęp do publikacji ma być możliwy dopiero po poprawnym potwierdzeniu. W 5 próbach z błędnym potwierdzeniem i 5 bez niego dostęp ma pozostać zablokowany. Sprawdzamy to próbą wejścia do formularza publikacji po każdej z 20 prób logowania. Po przyjęciu propozycji poprawne dane w [GWT-20](#gwt-20) obejmą oba składniki. Test nie dotyczy kont klientów.
 
-<a name="pomiar-07"></a>**NFR-07 — czas do końca.** Pięć osób korzystających z wypożyczalni po raz pierwszy zaczyna po zalogowaniu na stronie katalogu. Każda ma dane z [GWT-17](#gwt-17) i zegar zatrzymany w piątek o 18.00 UTC. Od polecenia „Sprawdź, ile czasu pozostało na obejrzenie filmu z zamówienia A” do pierwszej odpowiedzi mierzymy czas stoperem. Liczymy tylko odpowiedzi „2 godziny” lub równoważne, bez podpowiedzi.
+<a name="pomiar-07"></a>**NFR-07 — czas do końca.** Pięć osób korzystających z wypożyczalni po raz pierwszy zaczyna po zalogowaniu na stronie katalogu. Każda ma dane z [GWT-17](#gwt-17) i zegar zatrzymany w piątek o 18:00 UTC. Od polecenia „Sprawdź, ile czasu pozostało na obejrzenie filmu z zamówienia A” do pierwszej odpowiedzi mierzymy czas stoperem. Liczymy tylko odpowiedzi „2 godziny” lub równoważne, bez podpowiedzi.
 
 <a name="pomiar-08"></a>**NFR-08 — przeglądarki.** Na tym samym komputerze z Windows 11 w dniu rozpoczęcia testu zapisujemy numery bieżącego i poprzedniego stabilnego wydania głównego Chrome, Firefox i Edge. W każdej wersji na czystym profilu wykonujemy GWT-01–GWT-18, przywracając dane przed każdym scenariuszem. Historia zalicza próbę, gdy oba scenariusze podstawowe kończą się zgodnie z opisem. Łącznie trzeba zaliczyć 54 kombinacje historii i wersji przeglądarki, czyli 108 scenariuszy z oczekiwanym wynikiem. Brak wyniku w jednej wersji wyklucza potwierdzenie zgodności.
 
