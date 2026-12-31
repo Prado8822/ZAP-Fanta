@@ -1,6 +1,6 @@
 # 4. Szczegółowy Projekt Danych i Logiki
 
-**Status — szkic E15 do recenzji.** Model logiczny i kontrakty rozwijają [PROC-01](02_wymagania.md#proc-01) oraz [C4-02](03_architektura.md#c4-02). Typy i ograniczenia bazodanowe są propozycją dla relacyjnej bazy danych. W [ADR-001](adr/ADR-001-styl-architektury.md) styl architektury pozostaje propozycją.
+**Status — propozycja do recenzji.** Model logiczny i kontrakty rozwijają [PROC-01](02_wymagania.md#proc-01) oraz [C4-02](03_architektura.md#c4-02). Typy i ograniczenia bazodanowe są propozycją dla relacyjnej bazy danych. Uzasadnienie wyboru modelu i granic transakcji zawiera [ADR-002](adr/ADR-002-model-danych.md).
 
 ## 4.1. Logiczny i fizyczny model bazy danych
 
@@ -20,42 +20,42 @@ erDiagram
 
     Account {
         uuid account_id PK
-        string login UK
-        string role
-        string status
+        varchar login UK
+        enum role
+        enum status
     }
     Film {
         uuid film_id PK
-        string title
-        int release_year
-        string genre
+        varchar title
+        integer release_year
+        varchar genre
     }
     Offer {
         uuid offer_id PK
         uuid film_id FK
-        string description
+        text description
         decimal price
-        string currency
-        string status
+        char currency
+        enum status
     }
     RentalOrder {
         uuid order_id PK
         uuid account_id FK
         uuid offer_id FK
         decimal amount
-        string currency
-        string order_status
-        string request_key
+        char currency
+        enum order_status
+        varchar request_key
         timestamptz created_at
     }
     Payment {
         uuid payment_id PK
         uuid order_id FK
-        string request_key
-        string provider_transaction_id UK
+        varchar request_key
+        varchar provider_transaction_id UK
         decimal amount
-        string currency
-        string payment_status
+        char currency
+        enum payment_status
         timestamptz created_at
         timestamptz confirmed_at
     }
@@ -69,51 +69,140 @@ erDiagram
     PlaybackSession {
         uuid playback_session_id PK
         uuid rental_id FK
+        varchar request_key
         timestamptz started_at
         timestamptz ended_at
-        string status
+        enum status
     }
     AuditEvent {
         uuid event_id PK
         uuid account_id FK
-        string event_type
-        string resource_id
+        enum event_type
+        varchar resource_id
         timestamptz occurred_at
     }
 ```
 
-Jedno zamówienie wskazuje jedną ofertę pojedynczego filmu. Zamówienie może istnieć bez próby płatności albo mieć kilka prób. Po potwierdzeniu zapłaty może uzyskać najwyżej jedno wypożyczenie. Zdarzenie audytowe związane z działaniem systemu lub operatora może nie mieć powiązanego konta. Sesja odtwarzania dotyczy seansu. Sesje logowania i fizyczny schemat bazy wymagają odrębnego dopracowania.
+Każde zamówienie łączy jedno konto z jedną ofertą filmu. Konto i oferta mogą istnieć bez zamówień. Jeden film może mieć wiele ofert lub nie mieć żadnej. Oddzielne próby płatności pozwalają zachować historię odmowy i późniejszego sukcesu dla tego samego zamówienia.
+
+Zamówienie ma od zera do wielu prób i najwyżej jedno wypożyczenie. Każdy seans należy do jednego wypożyczenia, które może jeszcze nie mieć seansów. Konto może mieć wiele wpisów w dzienniku lub nie mieć żadnego. Zdarzenie ma najwyżej jednego autora z kontem.
+
+<a name="slownik-danych"></a>
 
 ### Słownik danych
+
+**Klucze.** PK oznacza klucz główny, FK odwołanie do wskazanego pola, UK unikalność. Zapis „UK z” oznacza unikalność pary. Diagram pokazuje UK pojedynczych pól, słownik uzupełnia klucze złożone i warunki. Brak klucza oznaczamy kreską. Każdy PK jest obowiązkowy i unikalny.
+
+**Dane osobowe (DO).** B oznacza identyfikator logowania, P dane powiązane z osobą przez konto lub historię, a kreska dane katalogowe. Dla dziennika przyjmujemy ostrożnie P również wtedy, gdy powiązanie wynika z zasobu. Oznaczenia służą do dalszej analizy w rozdziale 5. Dane karty pozostają u operatora.
+
+**Konwencje.** Proponujemy czasy w UTC, kwoty z dwoma miejscami po przecinku i kody walut z jednej listy. Ograniczenie do PLN jest [propozycją OGR-02](01_karta_projektu.md#ogr-02). Typy, długości, nazwy stanów i sposób logowania wymagają uzgodnienia. Sesja logowania i seans odtwarzania mają różne cele. Słownik opisuje dane biznesowe, bez przesądzania o przechowywaniu poświadczeń.
+
+<a name="account"></a>
+
+#### Account — konto
+
+| Atrybut | Typ | Wymagany | Klucze | DO | Znaczenie i ograniczenia |
+|---|---|---|---|---|---|
+| `account_id` | UUID | Tak | PK | P | Identyfikuje właściciela zamówień lub autora publikacji. |
+| `login` | VARCHAR(128) | Tak | UK | B | Niepusty identyfikator logowania po normalizacji. Format i zasady porównywania do uzgodnienia. |
+| `role` | ENUM | Tak | — | P | Uprawnienia konta. Rejestracja nadaje `CUSTOMER`, rola `EDITOR` wymaga odrębnego nadania. |
+| `status` | ENUM | Tak | — | P | `ACTIVE` pozwala na logowanie, `BLOCKED` je wyklucza. |
+
+<a name="film"></a>
+
+#### Film — film w katalogu
+
+| Atrybut | Typ | Wymagany | Klucze | DO | Znaczenie i ograniczenia |
+|---|---|---|---|---|---|
+| `film_id` | UUID | Tak | PK | — | Identyfikuje pojedynczy film niezależnie od liczby ofert. |
+| `title` | VARCHAR(255) | Tak | — | — | Niepusty tytuł do wyszukiwania. Sam tytuł nie przesądza o duplikacie. |
+| `release_year` | INTEGER | Nie | — | — | Rok premiery, jeśli znany. Zakres 1–9999, pomocny przy rozróżnianiu tytułów. |
+| `genre` | VARCHAR(64) | Nie | — | — | Gatunek dla opcjonalnego filtra. Proponujemy jeden niepusty kod z listy do uzgodnienia. |
+
+<a name="offer"></a>
+
+#### Offer — oferta wypożyczenia
+
+| Atrybut | Typ | Wymagany | Klucze | DO | Znaczenie i ograniczenia |
+|---|---|---|---|---|---|
+| `offer_id` | UUID | Tak | PK | — | Identyfikuje ofertę wybraną do zamówienia. |
+| `film_id` | UUID | Tak | FK → Film.film_id | — | Wskazuje film. Po publikacji powiązanie jest stałe. |
+| `description` | TEXT | Tak | — | — | Niepusty opis widoczny przy ofercie. Korekta opisu nie zmienia ceny. |
+| `price` | DECIMAL(12,2) | Tak | — | — | Cena wypożyczenia większa od zera. Brak lub błąd ceny blokuje publikację. |
+| `currency` | CHAR(3) | Tak | — | — | Waluta ceny. Trzy wielkie litery, kod z listy do uzgodnienia. |
+| `status` | ENUM | Tak | — | — | `PUBLISHED` pozwala złożyć zamówienie, `WITHDRAWN` wyklucza nowe zamówienia. |
 
 <a name="rental-order"></a>
 
 #### RentalOrder — zamówienie wypożyczenia
 
-| Atrybut | Typ | Wymagany | Ograniczenia i znaczenie |
-|---|---|---|---|
-| `order_id` | UUID | Tak | PK, identyfikator nadawany przez API. |
-| `account_id` | UUID | Tak | FK → `Account.account_id`. Konto właściciela wynika z sesji klienta. |
-| `offer_id` | UUID | Tak | FK → `Offer.offer_id`. Oferta musi być zdatna do zamówienia w chwili zapisu. |
-| `amount`, `currency` | DECIMAL(12,2), CHAR(3) | Tak | Dodatnia kwota i waluta należności. Zapis warunków z chwili zamówienia to propozycja [RB-01](02_wymagania.md#rb-01). Dopuszczalne waluty do uzgodnienia. |
-| `order_status` | ENUM | Tak | `UNPAID`, `PAYMENT_UNCONFIRMED`, `PAID`. Polskie odpowiedniki podano poniżej. |
-| `request_key` | VARCHAR(128) | Tak | Proponowany klucz ponowienia API-03. Para `(account_id, request_key)` jest unikalna. |
-| `created_at` | TIMESTAMPTZ | Tak | Czas zapisania zamówienia, podawany w UTC. |
+| Atrybut | Typ | Wymagany | Klucze | DO | Znaczenie i ograniczenia |
+|---|---|---|---|---|---|
+| `order_id` | UUID | Tak | PK | P | Identyfikator zamówienia nadawany przez API. |
+| `account_id` | UUID | Tak | FK → Account.account_id | P | Właściciel ustalony z sesji klienta. Po zapisie nie można zmienić właściciela. |
+| `offer_id` | UUID | Tak | FK → Offer.offer_id | P | Wskazuje ofertę opublikowaną w chwili zapisu. Wybór pozostaje stały. |
+| `amount` | DECIMAL(12,2) | Tak | — | P | Dodatnia należność równa zaakceptowanej cenie w chwili zapisu. Obowiązuje RI-01. |
+| `currency` | CHAR(3) | Tak | — | P | Kod waluty z tej samej oferty i chwili co kwota. Obowiązuje RI-01. |
+| `order_status` | ENUM | Tak | — | P | Stan rozliczenia. `UNPAID`, `PAYMENT_UNCONFIRMED` lub `PAID` zgodnie z tabelą wyników poniżej. |
+| `request_key` | VARCHAR(128) | Tak | UK z account_id | P | Niepusty klucz ponowienia API-03. Zmiana oferty, kwoty lub waluty przy tym samym kluczu oznacza konflikt. |
+| `created_at` | TIMESTAMPTZ | Tak | — | P | Czas utworzenia zamówienia. Ponowienie żądania nie zmienia tej wartości. |
 
 <a name="payment"></a>
 
 #### Payment — próba płatności
 
-| Atrybut | Typ | Wymagany | Ograniczenia i znaczenie |
-|---|---|---|---|
-| `payment_id` | UUID | Tak | PK. Identyfikator próby przekazywany operatorowi jako referencja wypożyczalni. |
-| `order_id` | UUID | Tak | FK → `RentalOrder.order_id`. Ponowienie płatności dotyczy tego samego zamówienia. |
-| `request_key` | VARCHAR(128) | Tak | Proponowany klucz ponowienia API-04. Para `(order_id, request_key)` jest unikalna. |
-| `provider_transaction_id` | VARCHAR(128) | Po ustaleniu | Referencja operatora. W wariancie z jednym operatorem wartość jest unikalna, gdy istnieje. |
-| `amount`, `currency` | DECIMAL(12,2), CHAR(3) | Tak | Kwota i waluta zlecenia. Potwierdzenie musi odpowiadać próbie i należności zamówienia. |
-| `payment_status` | ENUM | Tak | `PENDING`, `REJECTED`, `UNKNOWN`, `CONFIRMED`. Szczegóły instrumentu płatniczego pozostają u operatora. |
-| `created_at` | TIMESTAMPTZ | Tak | Czas zarejestrowania próby przez API. |
-| `confirmed_at` | TIMESTAMPTZ | Dla `CONFIRMED` | Czas przyjęcia wiarygodnego potwierdzenia przez API. Służy do pomiaru [CEL-01](01_karta_projektu.md#cel-01). |
+| Atrybut | Typ | Wymagany | Klucze | DO | Znaczenie i ograniczenia |
+|---|---|---|---|---|---|
+| `payment_id` | UUID | Tak | PK | P | Identyfikator próby przekazywany operatorowi jako referencja wypożyczalni. |
+| `order_id` | UUID | Tak | FK → RentalOrder.order_id, UK warunkowy (RI-02) | P | Zamówienie rozliczane przez tę próbę. Kolejna dozwolona próba zachowuje to powiązanie. |
+| `request_key` | VARCHAR(128) | Tak | UK z order_id | P | Niepusty klucz ponowienia API-04. Nowa próba wymaga nowego klucza. |
+| `provider_transaction_id` | VARCHAR(128) | Po ustaleniu | UK dla wartości niepustych | P | Referencja jednego operatora. Do czasu jej poznania `NULL`, przy wyniku z API-11 obowiązkowa. Przypisujemy ją tylko raz. |
+| `amount` | DECIMAL(12,2) | Tak | — | P | Dodatnia kwota zlecona operatorowi. Musi odpowiadać należności zamówienia. |
+| `currency` | CHAR(3) | Tak | — | P | Waluta zlecenia. Musi być zgodna z walutą zamówienia. |
+| `payment_status` | ENUM | Tak | — | P | Wynik próby. `PENDING`, `UNKNOWN`, `REJECTED` lub `CONFIRMED`. Ograniczenia dla zamówienia określa RI-02. |
+| `created_at` | TIMESTAMPTZ | Tak | — | P | Czas rejestracji próby, nie wcześniejszy niż czas utworzenia zamówienia. |
+| `confirmed_at` | TIMESTAMPTZ | Tylko dla CONFIRMED | — | P | Czas przyjęcia wiarygodnego potwierdzenia przez API, co najmniej `created_at`. W innych stanach `NULL`. |
+
+<a name="rental"></a>
+
+#### Rental — wypożyczenie
+
+| Atrybut | Typ | Wymagany | Klucze | DO | Znaczenie i ograniczenia |
+|---|---|---|---|---|---|
+| `rental_id` | UUID | Tak | PK | P | Identyfikuje prawo klienta do filmu, również przed pierwszym odtworzeniem. |
+| `order_id` | UUID | Tak | FK → RentalOrder.order_id, UK | P | Wskazuje jedno opłacone zamówienie. Najwyżej jedno prawo na zamówienie. |
+| `granted_at` | TIMESTAMPTZ | Tak | — | P | Czas przyznania prawa, co najmniej `Payment.confirmed_at`. Różnica tych czasów służy do pomiaru [CEL-01](01_karta_projektu.md#cel-01). |
+| `activated_at` | TIMESTAMPTZ | Od pierwszej zgody | — | P | Czas pierwszej udanej zgody na odtworzenie, co najmniej `granted_at`. Wcześniej `NULL`. |
+| `expires_at` | TIMESTAMPTZ | Od pierwszej zgody | — | P | Wyłączna granica dostępu. Dokładnie 72 godziny po `activated_at`, wcześniej `NULL`. |
+
+<a name="playback-session"></a>
+
+#### PlaybackSession — sesja odtwarzania
+
+| Atrybut | Typ | Wymagany | Klucze | DO | Znaczenie i ograniczenia |
+|---|---|---|---|---|---|
+| `playback_session_id` | UUID | Tak | PK | P | Identyfikuje jeden dopuszczony seans. Odmowa nie tworzy sesji. |
+| `rental_id` | UUID | Tak | FK → Rental.rental_id | P | Prawo, z którego korzysta klient. Właściciela ustalamy przez zamówienie. |
+| `request_key` | VARCHAR(128) | Tak | UK z rental_id | P | Niepusty klucz żądania rozpoczęcia seansu. Powtórzenie nie zajmuje kolejnego miejsca. |
+| `started_at` | TIMESTAMPTZ | Tak | — | P | Chwila zgody na ten seans w przedziale `[activated_at, expires_at)`. |
+| `ended_at` | TIMESTAMPTZ | Dla ENDED i EXPIRED | — | P | Czas zakończenia dostępu w seansie od `started_at` do `expires_at` włącznie. W pozostałych stanach `NULL`. |
+| `status` | ENUM | Tak | — | P | `ACTIVE` oznacza trwający seans, `INTERRUPTED` przerwę do wyjaśnienia, `ENDED` zamknięcie, `EXPIRED` wygaśnięcie z końcem prawa. |
+
+<a name="audit-event"></a>
+
+#### AuditEvent — zdarzenie audytowe
+
+| Atrybut | Typ | Wymagany | Klucze | DO | Znaczenie i ograniczenia |
+|---|---|---|---|---|---|
+| `event_id` | UUID | Tak | PK | P | Identyfikuje wpis w dzienniku. Zapisane zdarzenia nie są nadpisywane. |
+| `account_id` | UUID | Dla działań użytkownika | FK → Account.account_id | P | Autor działania. Wymagany dla publikacji redaktora. Zdarzenie systemowe lub wynik od operatora może mieć `NULL`. |
+| `event_type` | ENUM | Tak | — | P | Rodzaj zdarzenia i dziedzina zasobu. Proponowane wartości to `OFFER_PUBLISHED`, `PAYMENT_RESULT` i `SESSION_EXPIRED`. |
+| `resource_id` | VARCHAR(36) | Tak | — | P | Tekst UUID odpowiednio oferty, próby płatności albo seansu. API sprawdza istnienie zasobu wskazanego przez typ. To odwołanie nie ma jednego FK. |
+| `occurred_at` | TIMESTAMPTZ | Tak | — | P | Czas działania, np. publikacji widocznej we własnym dzienniku redaktora. |
+
+W [PROC-03](02_wymagania.md#proc-03) nieopublikowane dane można przygotować poza tabelą ofert. W proponowanym wariancie dopiero poprawna publikacja tworzy ofertę. Kryterium duplikatu i planowany koniec dostępności pozostają otwarte. Dla [FR-14](02_wymagania.md#fr-14) API wybiera tylko własne wpisy redaktora typu `OFFER_PUBLISHED` i pobiera tytuł przez ofertę. Dane klientów i zdarzenia płatnicze są wyłączone z tego widoku.
+
+### Wynik próby i stan zamówienia
 
 | Wynik próby | Stan zamówienia bez wcześniej potwierdzonej zapłaty | Wypożyczenie |
 |---|---|---|
@@ -122,9 +211,22 @@ Jedno zamówienie wskazuje jedną ofertę pojedynczego filmu. Zamówienie może 
 | `REJECTED` · odrzucona | `UNPAID` · nieopłacone | Brak |
 | `CONFIRMED` · potwierdzona | `PAID` · opłacone | Powstaje najwyżej jedno prawo. `activated_at` i `expires_at` mają początkowo wartość `null`. |
 
-**Proponowana integralność zapisu.** Po sprawdzeniu zdarzenia operatora moduł Płatność zapisuje wynik, stan zamówienia i ewentualne przyznanie prawa w jednej lokalnej transakcji. Unikalny `Rental.order_id` chroni przed drugim prawem. Powtórzenie przyjętego potwierdzenia nie zmienia zapisanych czasów. Sprzeczne zdarzenia, w tym potwierdzenie drugiej transakcji dla opłaconego zamówienia, wymagają uzgodnienia z operatorem i nie zmieniają istniejącego prawa. Zewnętrzne wywołania odbywają się poza transakcją bazy. [RB-02](02_wymagania.md#rb-02) · [ADR-001](adr/ADR-001-styl-architektury.md).
+<a name="reguly-integralnosci"></a>
 
-**Granica czasu.** `granted_at` wskazuje chwilę przyznania prawa po zapłacie. Dopiero pierwsza udana zgoda na odtworzenie ustala `activated_at` i `expires_at = activated_at + 72 h`. Wznowienie zachowuje termin. [RB-03](02_wymagania.md#rb-03) · [RB-04](02_wymagania.md#rb-04).
+### Reguły integralności i granice transakcji
+
+Poniższe mechanizmy to propozycja realizacji reguł biznesowych. Ograniczenia pojedynczego wiersza sprawdza baza. Warunki dotyczące kilku rekordów sprawdza API w transakcji zgodnie z [ADR-002](adr/ADR-002-model-danych.md). Przykłady w [matrycy](06_macierz_sledzenia.md#powiazania-ri) opisują oczekiwane wyniki przyszłych testów.
+
+| Reguła | Warunek zapisu i skutek |
+|---|---|
+| <a name="ri-01"></a>RI-01 · [RB-01](02_wymagania.md#rb-01) | Przy tworzeniu zamówienia API blokuje ofertę i porównuje stan, cenę i walutę z zaakceptowanymi przez klienta. Przy zmianie warunków odrzuca zapis. Wyzwalacz w bazie odrzuca każdą późniejszą zmianę `RentalOrder.amount` lub `RentalOrder.currency`. |
+| <a name="ri-02"></a>RI-02 · [RB-02](02_wymagania.md#rb-02) | Dla jednego zamówienia proponujemy unikalny indeks na `Payment.order_id` dla stanów `PENDING`, `UNKNOWN` i `CONFIRMED` łącznie. Tylko zweryfikowane potwierdzenie zgodne z próbą i należnością pozwala razem zapisać `CONFIRMED`, `PAID` i jedno `Rental`. Ani odmowa, ani brak wyniku nie dają prawa. Wynik nieznany wymaga wyjaśnienia przed kolejnym obciążeniem. |
+| <a name="ri-03"></a>RI-03 · [RB-03](02_wymagania.md#rb-03) | Oba pola czasu muszą być puste (`NULL`) albo spełniać warunek `expires_at = activated_at + 72 h` przy obu wartościach podanych. Pierwsza udana zgoda na odtworzenie ustala obie wartości raz, w transakcji otwierającej seans. Warunek aktualizacji wymaga pustej pary. Zapłata i odmowa nie uruchamiają odliczania. |
+| <a name="ri-04"></a>RI-04 · [RB-04](02_wymagania.md#rb-04) | Po aktywacji API sprawdza `teraz < expires_at` przy rozpoczęciu i kontynuacji. Zakończenie, przerwa i wznowienie nie zmieniają terminu. Dokładnie na granicy wygasa także dostęp w trwającym seansie, niezależnie od chwili aktualizacji jego statusu. |
+| <a name="ri-05"></a>RI-05 · [RB-05](02_wymagania.md#rb-05) | W wariancie z limitem na konto API sprawdza miejsca i zapisuje seans pod wspólną blokadą konta dla wszystkich jego wypożyczeń. Ponowienie z tym samym kluczem nie tworzy seansu. Zamknięcie lub wygaśnięcie zwalnia miejsce. Dwa miejsca to propozycja. Liczenie urządzeń lub seansów i zwalnianie miejsca po zerwaniu połączenia wymagają decyzji. |
+| <a name="ri-06"></a>RI-06 · [RB-06](02_wymagania.md#rb-06) | Proponujemy zmianę statusu oferty na `WITHDRAWN` i blokadę nowych zamówień. FK z `ON DELETE RESTRICT` chronią powiązaną historię przed usunięciem kaskadowym. Zachowanie opłaconych praw po wycofaniu oferty wymaga potwierdzenia przez zamawiającego. |
+
+[API-09](#api-09) wylicza pozostały czas na podstawie terminu i zegara systemu. Stan rozliczenia zamówienia jest zapisywany wraz z wynikiem próby, aby odczyt historii nie wymagał odtwarzania kolejności wszystkich zdarzeń. Spójność obu zapisów wymaga kontroli przy każdej zmianie i po odtworzeniu bazy.
 
 ## 4.2. Projekt przepływów danych — diagramy sekwencji
 
