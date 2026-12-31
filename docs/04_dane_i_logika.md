@@ -228,6 +228,29 @@ Poniższe mechanizmy to propozycja realizacji reguł biznesowych. Ograniczenia p
 
 [API-09](#api-09) wylicza pozostały czas na podstawie terminu i zegara systemu. Stan rozliczenia zamówienia jest zapisywany wraz z wynikiem próby, aby odczyt historii nie wymagał odtwarzania kolejności wszystkich zdarzeń. Spójność obu zapisów wymaga kontroli przy każdej zmianie i po odtworzeniu bazy.
 
+<a name="st-01"></a>
+
+### ST-01 — Cykl życia wypożyczenia
+
+W [PROC-01](02_wymagania.md#proc-01) pierwsze wiarygodne potwierdzenie zapłaty tworzy [Rental](#rental). Odrzucona lub niepotwierdzona płatność nie tworzy prawa, więc pozostaje poza diagramem. W [PROC-02](02_wymagania.md#proc-02) to samo prawo może obejmować kilka seansów.
+
+```mermaid
+stateDiagram-v2
+    [*] --> OCZEKUJE_NA_AKTYWACJE : Przyznanie prawa po potwierdzeniu zapłaty
+    OCZEKUJE_NA_AKTYWACJE --> AKTYWNE : Pierwsza udana zgoda na odtworzenie
+    AKTYWNE --> WYGASLE : Osiągnięcie terminu wygaśnięcia
+```
+
+Stan wyliczamy z dat wypożyczenia. Dzięki temu [historia klienta](#api-09) i [kontrola dostępu](#seq-02) korzystają z tej samej granicy czasu.
+
+| Stan prawa | Warunek | Skutek dla klienta |
+|---|---|---|
+| `OCZEKUJE_NA_AKTYWACJE` | Zapisano `granted_at`. Oba pola `activated_at` i `expires_at` mają wartość `NULL`. | Odmowa pozostawia oba pola puste. Klient może ponowić próbę. |
+| `AKTYWNE` | Od `activated_at` włącznie do `expires_at = activated_at + 72 h` wyłącznie. | Można wznowić film po ponownej kontroli dostępu. Zatrzymanie lub przerwanie seansu nie wstrzymuje zegara. |
+| `WYGASLE` | Bieżący czas UTC jest równy `expires_at` lub późniejszy. | Kończy się także dostęp w trwającym seansie. W historii pozostaje pierwotny termin i zero sekund do końca. |
+
+Powtórne potwierdzenie tej samej płatności nie tworzy drugiego prawa ani nie zmienia dat. Przebieg od zapłaty do ostatniej sekundy pokazuje [przykład w matrycy](06_macierz_sledzenia.md#granica-czasu). Powiązania obejmują [FR-04](02_wymagania.md#fr-04), [FR-05](02_wymagania.md#fr-05), [FR-08](02_wymagania.md#fr-08), [FR-09](02_wymagania.md#fr-09) i [RI-02–04](#ri-02).
+
 ## 4.2. Projekt przepływów danych — diagramy sekwencji
 
 <a name="seq-01"></a>
@@ -292,6 +315,153 @@ sequenceDiagram
 ```
 
 Sekwencja pokazuje pierwsze zlecenie i możliwy wynik asynchroniczny. Jeżeli po przyjęciu zlecenia nie nadejdzie wiarygodny wynik, stan pozostaje bez potwierdzenia. Po uzgodnionym czasie próbę można oznaczyć jako `UNKNOWN`. Gdy powiadomienie rozstrzygnie wynik wcześniej, odpowiedź API-04 uwzględnia już zapisany stan próby. Szczegóły przekierowania klienta do operatora zależą od jego kontraktu. Sam powrót z bramki nie zastępuje potwierdzenia. Moduł Odtwarzanie i dostawca transmisji pozostają poza samym przepływem płatności. [PROC-01](02_wymagania.md#proc-01) · [C4-02](03_architektura.md#c4-02).
+
+<a name="seq-02"></a>
+
+### SEQ-02 — Kontrola dostępu do filmu
+
+W [PROC-02](02_wymagania.md#proc-02) API podejmuje decyzję o dostępie, a dostawca przekazuje film bezpośrednio do Web zgodnie z [C4-02](03_architektura.md#c4-02). Proponujemy zapytać dostawcę o gotowość przed wydaniem zgody. To wywołanie odbywa się poza transakcją bazy i samo nie daje dostępu.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor K as Klient
+    participant W as Web
+    participant A as API
+    participant D as Baza danych
+    participant P as Dostawca odtwarzania
+
+    K->>W: Wybiera film z własnej historii
+    W->>A: Żąda odtworzenia dla rental_id i request_key
+    A->>A: Sprawdza sesję i rolę klienta
+    break Brak sesji lub roli klienta
+        A-->>W: Odmowa przed odczytem historii
+    end
+    A->>D: Sprawdza prawo klienta i klucz żądania
+    D-->>A: Prawo, daty i wynik wcześniejszej próby albo brak prawa
+    alt Brak własnego prawa do filmu
+        A-->>W: Odmowa bez otwarcia seansu
+    else Termin już upłynął
+        A-->>W: Odmowa wznowienia
+    else Powtórzenie zapisanego żądania
+        A-->>W: Stan pierwotnego seansu bez nowej zgody
+    else Nowe żądanie dla ważnego prawa
+        A->>P: Czy można przygotować odtwarzanie filmu?
+        alt Odmowa dostawcy lub brak odpowiedzi
+            A->>A: Rozpoznaje odmowę lub upływ czasu oczekiwania
+            A-->>W: Brak zgody, bez zapisu dat i zajęcia miejsca
+        else Dostawca gotowy
+            P-->>A: Potwierdzenie gotowości
+            A->>D: Rozpoczyna transakcję, blokuje konto i wypożyczenie
+            D-->>A: Aktualne prawo, daty i seanse konta
+            A->>A: Sprawdza właściciela, czas UTC i klucz żądania
+            alt Utrata prawa lub upływ terminu w trakcie kontroli
+                A->>D: Wycofuje transakcję
+                A-->>W: Odmowa dostępu
+            else Inne żądanie zdążyło zapisać ten sam klucz
+                A->>D: Kończy transakcję bez zmian
+                A-->>W: Zwraca stan istniejącego seansu
+            else Osiągnięty limit seansów konta
+                A->>D: Wycofuje transakcję
+                A-->>W: Brak miejsca, daty pozostają bez zmian
+            else Nowe żądanie i wolne miejsce
+                opt Pierwsza zgoda w tym wypożyczeniu
+                    A->>D: Ustawia początek i koniec za 72 godziny
+                end
+                A->>D: Zapisuje seans i zatwierdza całość
+                break Błąd zapisu
+                    D-->>A: Wycofano całą transakcję
+                    A-->>W: Brak zgody i nowego seansu
+                end
+                D-->>A: Identyfikator seansu i wiążący expires_at
+                A->>P: Przekazuje zgodę ważną do expires_at
+                A-->>W: Zwraca seans i termin
+                P-->>W: Przesyła film w granicach zgody
+                W-->>K: Odtwarza film i pokazuje termin
+                opt Żądanie kontynuacji
+                    W->>A: Prosi o odnowienie zgody dla seansu
+                    A->>D: Sprawdza właściciela, seans i termin
+                    alt Własny aktywny seans przed terminem
+                        A->>P: Potwierdza dostęp najwyżej do expires_at
+                        A-->>W: Zwraca pierwotny termin
+                    else Warunki niespełnione
+                        A-->>W: Odmawia kontynuacji
+                    end
+                end
+                alt Klient kończy seans
+                    W->>A: Zgłasza zakończenie
+                    A->>P: Kończy dostęp dla seansu
+                    A->>D: Zapisuje ENDED i zwalnia miejsce
+                else Upływa termin wypożyczenia
+                    P-->>W: Kończy transmisję w chwili expires_at
+                    A->>D: Zapisuje EXPIRED i zwalnia miejsce
+                else Połączenie zostaje zerwane
+                    Note over A,P: Sygnał przerwania i zwolnienie miejsca do uzgodnienia
+                end
+            end
+        end
+    end
+```
+
+**Pierwsza zgoda.** W wariancie z [ADR-002](adr/ADR-002-model-danych.md) zatwierdzenie transakcji utrwala zgodę, zajęcie miejsca i obie daty razem. Błąd zapisu wycofuje całość. API przekazuje zgodę dopiero po zatwierdzeniu. Jeżeli w tym czasie inna próba już aktywowała prawo, kolejny seans korzysta z jej terminu. Przy jednym wolnym miejscu tylko jedno nowe żądanie może je zająć.
+
+**Wznowienie i koniec.** [RI-05](#ri-05) przewiduje wspólny limit dla wszystkich wypożyczeń na koncie. Znany klucz nie otwiera ponownie zamkniętego seansu. Nowy seans wymaga wolnego miejsca. Odnowienie zgody dla trwającego seansu wymaga pozytywnej kontroli właściciela, stanu i czasu. Od chwili wygaśnięcia API odmawia kontynuacji nawet wtedy, gdy zapis stanu `EXPIRED` jest opóźniony.
+
+**Do uzgodnienia.** Trzeba potwierdzić możliwość wstępnej kontroli gotowości i przerwania transmisji dokładnie na granicy czasu. Awaria po wydaniu zgody wymaga uzgodnienia sposobu odzyskania seansu z dostawcą. W proponowanym modelu zachowujemy zapisany termin. Liczenie seansów lub urządzeń, wielkość limitu, wykrycie przerwy i chwila zwolnienia miejsca po zerwaniu połączenia pozostają otwarte.
+
+Powiązania obejmują [FR-05](02_wymagania.md#fr-05), [FR-08](02_wymagania.md#fr-08), [ST-01](#st-01), [RI-03–05](#ri-03) i [przypadki kontrolne](06_macierz_sledzenia.md#powiazania-sekwencji).
+
+<a name="seq-03"></a>
+
+### SEQ-03 — Zapis i publikacja oferty
+
+W [PROC-03](02_wymagania.md#proc-03) redaktor loguje się zgodnie z [FR-02](02_wymagania.md#fr-02). Przy publikacji API ponownie sprawdza jego uprawnienia. Uczestnicy odpowiadają [C4-02](03_architektura.md#c4-02). Kody odpowiedzi i sposób wykrywania konfliktów są propozycją.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor R as Redaktor katalogu
+    participant W as Web
+    participant A as API
+    participant D as Baza danych
+
+    R->>W: Wybiera film lub podaje dane nowego filmu
+    R->>W: Zatwierdza opis, cenę i walutę
+    W->>A: Przesyła film_id lub dane filmu wraz z ofertą
+    A->>A: Sprawdza sesję, rolę i poprawność danych
+    alt Brak sesji lub uprawnienia do publikacji
+        A-->>W: 401 lub 403 — odmowa przed zapisem
+    else Brak ceny, błędna cena lub opis
+        A-->>W: 422 — wskazanie pól do poprawy
+    else Redaktor uprawniony i dane poprawne
+        A->>D: Rozpoczyna transakcję, sprawdza film i wersję ceny
+        alt Duplikat lub konflikt z aktualnymi warunkami
+            A->>D: Wycofuje transakcję
+            A-->>W: 409 — trzeba odświeżyć dane
+        else Można opublikować ofertę
+            opt Nowy film
+                A->>D: Dodaje Film i pobiera film_id
+            end
+            A->>D: Zapisuje Offer z opisem, ceną, walutą i stanem PUBLISHED
+            A->>D: Rejestruje OFFER_PUBLISHED dla redaktora i oferty
+            alt Konflikt zapisu lub błąd dowolnej operacji
+                A->>D: Wycofuje całą transakcję
+                A-->>W: 409 przy konflikcie lub błąd zapisu
+            else Wszystkie operacje udane
+                A->>D: Zatwierdza całą transakcję
+                D-->>A: Potwierdza publikację
+                A-->>W: 201 — identyfikator opublikowanej oferty
+            end
+        end
+    end
+    W-->>R: Pokazuje wynik publikacji lub przyczynę odmowy
+```
+
+**Spójność zapisu.** Dla istniejącego filmu API sprawdza wskazany `film_id`. Dla nowego filmu włącza jego utworzenie do tej samej transakcji co [Offer](#offer) i [AuditEvent](#audit-event). Pierwszy błąd przerywa dalsze operacje. Nawet przy awarii zapisu zdarzenia w katalogu nie pozostaje nowy film ani częściowa oferta. Widok własnego dziennika pozostaje opcjonalny ([FR-14](02_wymagania.md#fr-14)).
+
+**Konflikt ceny.** Jeśli formularz opiera się na wcześniejszej cenie, proponujemy porównać jej wersję z bieżącą przy zapisie. Równoległe publikacje wymagają ponownej kontroli konfliktu w bazie. Kryterium duplikatu, sposób wersjonowania ceny i osoba zatwierdzająca cenę pozostają do uzgodnienia. Cena wcześniejszego zamówienia podlega [RI-01](#ri-01).
+
+Powiązania obejmują [FR-02](02_wymagania.md#fr-02), [FR-07](02_wymagania.md#fr-07) i [przypadki kontrolne](06_macierz_sledzenia.md#powiazania-sekwencji).
 
 ## 4.3. Specyfikacja interfejsów komunikacyjnych (API)
 
