@@ -32,7 +32,7 @@ PDF NIE jest commitowany (.gitignore) — dołączamy go do GitHub Release v1.0.
 
 [Szczegółowa historia wersji](../CHANGELOG.md) · [Zakres bieżących prac](../README.md)
 
-Wersja v0.5 obejmuje wymagania i sposoby ich sprawdzenia. Rozdziały 3–5 i rejestr ADR pozostają szablonami. W rozdziale 6 odróżniamy powiązania wymagań od przyszłych decyzji projektowych.
+Zakres v0.5 obejmuje wymagania i sposoby ich sprawdzenia. [Szkic rozdziału 3](03_architektura.md) i [ADR-001](adr/ADR-001-styl-architektury.md) są materiałem do dyskusji na Zjeździe 2 w ramach prac nad v0.9. Rozdziały 4–5 pozostają do opracowania.
 
 ## Spis treści
 
@@ -42,6 +42,7 @@ Wersja v0.5 obejmuje wymagania i sposoby ich sprawdzenia. Rozdziały 3–5 i rej
    - [Aktorzy](02_wymagania.md#act-01) · [Zamówienie i płatność](02_wymagania.md#proc-01) · [Uruchomienie i zakończenie seansu](02_wymagania.md#proc-02) · [Publikacja oferty](02_wymagania.md#proc-03)
    - [Reguły](02_wymagania.md#rb-01) · [Historie i kryteria akceptacji](02_wymagania.md#zestawienie) · [Wymagania jakościowe](02_wymagania.md#jakosc)
 3. [Architektura Systemu i Decyzje Technologiczne](03_architektura.md)
+   - [Kontekst C4-01](03_architektura.md#c4-01) · [Kontenery C4-02](03_architektura.md#c4-02) · [Propozycja ADR-001](adr/ADR-001-styl-architektury.md)
 4. [Szczegółowy Projekt Danych i Logiki](04_dane_i_logika.md)
 5. [Bezpieczeństwo, Infrastruktura i Eksploatacja](05_bezpieczenstwo_eksploatacja.md)
 6. [Matryca Śledzenia Wymagań (Traceability Matrix)](06_macierz_sledzenia.md)
@@ -81,7 +82,7 @@ Wersja v0.5 obejmuje wymagania i sposoby ich sprawdzenia. Rozdziały 3–5 i rej
 
 @import "adr/README.md"
 
-<!-- Dopisz poniżej (poza komentarzem, od początku linii) dyrektywę dla każdego utworzonego ADR, np. @import "adr/ADR-001-styl-architektury.md" -->
+@import "adr/ADR-001-styl-architektury.md"
 
 <!-- Opcjonalnie — makiety: dopisz poniżej (poza komentarzem, od początku linii) @import "zalaczniki/README.md" -->
 

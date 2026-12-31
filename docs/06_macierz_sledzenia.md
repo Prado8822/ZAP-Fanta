@@ -88,7 +88,7 @@ W kolumnie „Cel” wskazujemy także powiązania pośrednie. Rejestracja i log
 | <a name="wiersz-fr-14"></a>[FR-14](02_wymagania.md#fr-14) Dziennik działań redaktora | [MOD-06](01_karta_projektu.md#mod-06) | [CEL-03](01_karta_projektu.md#cel-03) | [PROC-03](#powiazania-proc-03) | Could Have | Redaktor widzi w dzienniku własne wpisy publikacji z ofertą, rodzajem działania i czasem. | [GWT-37](02_wymagania.md#gwt-37) |
 | <a name="wiersz-fr-15"></a>[FR-15](02_wymagania.md#fr-15) Podgląd oferty przed publikacją | [MOD-06](01_karta_projektu.md#mod-06) | [CEL-03](01_karta_projektu.md#cel-03) | [PROC-03](#powiazania-proc-03) | Could Have | Podgląd pokazuje dane z formularza i nie powoduje publikacji. | [GWT-38](02_wymagania.md#gwt-38) |
 
-[Zestawienie historii](02_wymagania.md#zestawienie) wskazuje aktorów i interesariuszy. Powiązania z architekturą, API, danymi i sekwencjami uzupełnimy po opracowaniu rozdziałów 3 i 4.
+[Zestawienie historii](02_wymagania.md#zestawienie) wskazuje aktorów i interesariuszy. [Powiązania ze szkicem architektury](#powiazania-architektury) wskazują odpowiedzialne kontenery i integracje. Kontrakty API, dane i sekwencje pozostają do opracowania.
 
 ### PROC-01. Zamówienie i płatność
 
@@ -179,6 +179,17 @@ Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynnoś�
 - **CEL-02.** NFR-05 chroni historię zamówień, a NFR-07 sprawdza, czy klient odczyta pozostały czas. Próg ≤ 4 zgłoszeń na 100 wypożyczeń sprawdzamy w rejestrze zgłoszeń.
 - **CEL-03.** NFR-06 ogranicza dostęp do publikacji, a NFR-01 dotyczy wyszukania opublikowanej ceny. Odsetek ofert bez korekty błędnej ceny (≥ 98%) ustalamy po 7 dniach obserwacji każdej oferty.
 
+<a name="powiazania-architektury"></a>
+
+### Powiązania ze szkicem architektury
+
+| Element projektu | Wymagania i procesy | Co sprawdzamy w projekcie |
+|---|---|---|
+| [C4-01](03_architektura.md#c4-01) | [ACT-01–03](02_wymagania.md#act-01), [PROC-01](#powiazania-proc-01), [PROC-02](#powiazania-proc-02), [PROC-03](#powiazania-proc-03) | Gość, klient i redaktor katalogu mają odrębne zadania. Operator rozlicza płatność, Fanta rozstrzyga o dostępie, a dostawca przesyła film. |
+| [C4-02 — Web](03_architektura.md#c4-02) | [FR-01](#wiersz-fr-01), [FR-02](#wiersz-fr-02), [FR-06](#wiersz-fr-06), [FR-07](#wiersz-fr-07), [FR-09](#wiersz-fr-09), [NFR-07](#wiersz-nfr-07), [NFR-08](#wiersz-nfr-08) | Przeglądarka korzysta z API. Historia pokazuje status i pozostały czas, bez bezpośredniego dostępu do bazy. |
+| [C4-02 — API i baza](03_architektura.md#c4-02) | [FR-03](#wiersz-fr-03), [FR-04](#wiersz-fr-04), [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09), [NFR-01–06](#powiazania-nfr) | Ścieżki płatności i odtwarzania mają osobne punkty zapisu. API kontroluje właściciela, a termin nie zmienia się po wznowieniu. |
+| [ADR-001](adr/ADR-001-styl-architektury.md) | [FR-04](#wiersz-fr-04), [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09), [NFR-02](#wiersz-nfr-02), [NFR-03](#wiersz-nfr-03), [NFR-04](#wiersz-nfr-04), [NFR-05](#wiersz-nfr-05) | Oceniamy spójność zapisu, dodatkowe wywołania sieciowe, skalowanie, koszty wdrożenia i odtwarzanie po awarii. |
+
 ## 6.3. Kontrola pokrycia
 
 <a name="pokrycie"></a>Każdy identyfikator liczymy raz. FR-02 i FR-09 występują w dwóch procesach. Scenariusze oznaczone jako propozycje pozostają do uzgodnienia.
@@ -197,9 +208,9 @@ Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynnoś�
 | Historie Must Have z modułem, scenariuszem powodzenia i przypadkiem negatywnym | 9 z 9. Łącznie 18 scenariuszy podstawowych i 14 dodatkowych. |
 | Historie Must Have ujęte na diagramach procesów | 9 z 9. [PROC-01](#powiazania-proc-01), [PROC-02](#powiazania-proc-02) i [PROC-03](#powiazania-proc-03). Wspólne wymagania liczymy raz. |
 | Reguły biznesowe powiązane z wymaganiami | 6 z 6. Propozycje wymagają potwierdzenia. |
-| Historie Must Have z powiązaniem z architekturą, danymi lub sekwencją | 0 z 9. Rozdziały 3 i 4 pozostają do opracowania. |
+| Historie Must Have powiązane ze szkicem architektury | 9 z 9. [Powiązania robocze](#powiazania-architektury) obejmują Web, API i bazę. Projekt danych i sekwencje pozostają do opracowania. |
 | NFR z progiem, modułem, celem, procesem i procedurą weryfikacji | [8 z 8](#powiazania-nfr) w pięciu charakterystykach. Pomiary zaplanowano na część 2. |
-| NFR z potwierdzonym powiązaniem z architekturą, danymi lub sekwencją | 0 z 8. Propozycje z rozdziału 6.2 wymagają opracowania w rozdziałach 3–5. |
+| NFR powiązane ze szkicem architektury | 8 z 8. [Powiązania robocze](#powiazania-architektury) służą do dyskusji o projekcie. Potwierdzenie rozwiązań i pomiary pozostają do wykonania. |
 | Elementy architektury i tabele ERD bez powiązania z wymaganiem | Do sprawdzenia po opracowaniu rozdziałów 3 i 4. |
 
 Powiązania modułów z wyłączeniami opisują zakres MVP. Przy obliczaniu pokrycia wymagań uwzględnimy wyłącznie powiązania z konkretnymi elementami projektu.
