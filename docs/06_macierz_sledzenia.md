@@ -88,7 +88,7 @@ W kolumnie „Cel” wskazujemy także powiązania pośrednie. Rejestracja i log
 | <a name="wiersz-fr-14"></a>[FR-14](02_wymagania.md#fr-14) Dziennik działań redaktora | [MOD-06](01_karta_projektu.md#mod-06) | [CEL-03](01_karta_projektu.md#cel-03) | [PROC-03](#powiazania-proc-03) | Could Have | Redaktor widzi w dzienniku własne wpisy publikacji z ofertą, rodzajem działania i czasem. | [GWT-37](02_wymagania.md#gwt-37) |
 | <a name="wiersz-fr-15"></a>[FR-15](02_wymagania.md#fr-15) Podgląd oferty przed publikacją | [MOD-06](01_karta_projektu.md#mod-06) | [CEL-03](01_karta_projektu.md#cel-03) | [PROC-03](#powiazania-proc-03) | Could Have | Podgląd pokazuje dane z formularza i nie powoduje publikacji. | [GWT-38](02_wymagania.md#gwt-38) |
 
-[Zestawienie historii](02_wymagania.md#zestawienie) wskazuje aktorów i interesariuszy. [Powiązania ze szkicem architektury](#powiazania-architektury) wskazują odpowiedzialne kontenery i integracje. Kontrakty API, dane i sekwencje pozostają do opracowania.
+[Zestawienie historii](02_wymagania.md#zestawienie) wskazuje aktorów i interesariuszy. [Powiązania ze szkicem architektury](#powiazania-architektury) wskazują odpowiedzialne kontenery i integracje. [Powiązania danych i API](#powiazania-dane-api) rozwijają zamówienie, płatność i historię klienta.
 
 ### PROC-01. Zamówienie i płatność
 
@@ -190,6 +190,18 @@ Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynnoś�
 | [C4-02 — API i baza](03_architektura.md#c4-02) | [FR-03](#wiersz-fr-03), [FR-04](#wiersz-fr-04), [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09), [NFR-01–06](#powiazania-nfr) | Ścieżki płatności i odtwarzania mają osobne punkty zapisu. API kontroluje właściciela, a termin nie zmienia się po wznowieniu. |
 | [ADR-001](adr/ADR-001-styl-architektury.md) | [FR-04](#wiersz-fr-04), [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09), [NFR-02](#wiersz-nfr-02), [NFR-03](#wiersz-nfr-03), [NFR-04](#wiersz-nfr-04), [NFR-05](#wiersz-nfr-05) | Oceniamy spójność zapisu, dodatkowe wywołania sieciowe, skalowanie, koszty wdrożenia i odtwarzanie po awarii. |
 
+<a name="powiazania-dane-api"></a>
+
+### Powiązania danych, sekwencji i API
+
+[ERD-01](04_dane_i_logika.md#erd-01) opisuje osiem encji. [SEQ-01](04_dane_i_logika.md#seq-01) rozwija [PROC-01](#powiazania-proc-01) z udziałem aktora i kontenerów z [C4-02](03_architektura.md#c4-02).
+
+| Wymaganie | Kontrakty i dane | Co sprawdzamy |
+|---|---|---|
+| [FR-03](#wiersz-fr-03) | [API-03](04_dane_i_logika.md#api-03) · [RentalOrder](04_dane_i_logika.md#rental-order), Account, Offer | Dostępna oferta daje zamówienie jednego filmu. Gość nie utworzy zamówienia. W razie zmiany warunków API zwraca konflikt przed zapisem. [GWT-05](02_wymagania.md#gwt-05), [GWT-06](02_wymagania.md#gwt-06), [GWT-21](02_wymagania.md#gwt-21). |
+| [FR-04](#wiersz-fr-04) | [API-04](04_dane_i_logika.md#api-04), [API-11](04_dane_i_logika.md#api-11) · [Payment](04_dane_i_logika.md#payment), RentalOrder, Rental | Dwie dozwolone próby należą do jednego zamówienia. Odmowa i brak potwierdzenia nie przyznają prawa. Potwierdzenie i jego powtórzenie nie tworzą drugiego prawa ani nie uruchamiają 72 godzin. Płatność za cudze zamówienie jest odrzucana. [GWT-07](02_wymagania.md#gwt-07), [GWT-08](02_wymagania.md#gwt-08), [GWT-22](02_wymagania.md#gwt-22), [GWT-31](02_wymagania.md#gwt-31). |
+| [FR-09](#wiersz-fr-09) | [API-09](04_dane_i_logika.md#api-09) · RentalOrder, Payment, Rental | Klient widzi wyłącznie własne zamówienia. Historia rozróżnia odmowę, brak potwierdzenia, zapłatę przed aktywacją i dostęp z wyznaczonym terminem. Odczyt nie zmienia terminu. [GWT-17](02_wymagania.md#gwt-17), [GWT-18](02_wymagania.md#gwt-18), [GWT-27](02_wymagania.md#gwt-27). |
+
 ## 6.3. Kontrola pokrycia
 
 <a name="pokrycie"></a>Każdy identyfikator liczymy raz. FR-02 i FR-09 występują w dwóch procesach. Scenariusze oznaczone jako propozycje pozostają do uzgodnienia.
@@ -208,7 +220,8 @@ Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynnoś�
 | Historie Must Have z modułem, scenariuszem powodzenia i przypadkiem negatywnym | 9 z 9. Łącznie 18 scenariuszy podstawowych i 14 dodatkowych. |
 | Historie Must Have ujęte na diagramach procesów | 9 z 9. [PROC-01](#powiazania-proc-01), [PROC-02](#powiazania-proc-02) i [PROC-03](#powiazania-proc-03). Wspólne wymagania liczymy raz. |
 | Reguły biznesowe powiązane z wymaganiami | 6 z 6. Propozycje wymagają potwierdzenia. |
-| Historie Must Have powiązane ze szkicem architektury | 9 z 9. [Powiązania robocze](#powiazania-architektury) obejmują Web, API i bazę. Projekt danych i sekwencje pozostają do opracowania. |
+| Historie Must Have powiązane ze szkicem architektury | 9 z 9. [Powiązania robocze](#powiazania-architektury) obejmują Web, API i bazę. |
+| Historie Must Have z kontraktem API, modelem danych i sekwencją E15 | 3 z 9. [FR-03, FR-04 i FR-09](#powiazania-dane-api) mają cztery proponowane kontrakty i powiązania z ERD-01 oraz SEQ-01. |
 | NFR z progiem, modułem, celem, procesem i procedurą weryfikacji | [8 z 8](#powiazania-nfr) w pięciu charakterystykach. Pomiary zaplanowano na część 2. |
 | NFR powiązane ze szkicem architektury | 8 z 8. [Powiązania robocze](#powiazania-architektury) służą do dyskusji o projekcie. Potwierdzenie rozwiązań i pomiary pozostają do wykonania. |
 | Elementy architektury i tabele ERD bez powiązania z wymaganiem | Do sprawdzenia po opracowaniu rozdziałów 3 i 4. |
