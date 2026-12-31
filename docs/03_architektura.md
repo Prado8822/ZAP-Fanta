@@ -77,7 +77,7 @@ Powiązania z wymaganiami i weryfikacją są opisane w [matrycy](06_macierz_sled
 |---|---|---|
 | Web | React i TypeScript | Wspólny interfejs przeglądarkowy (OGR-01, NFR-07–08). Na warsztacie porównać z generowaniem stron po stronie serwera. |
 | Backend | Java i Spring Boot | Wydzielone moduły, wspólna kontrola dostępu i lokalne transakcje (FR-04–05, FR-09, NFR-02 i NFR-05). Wersje i kompetencje zespołu wykonawczego do sprawdzenia. |
-| Baza | PostgreSQL | Relacje i ograniczenia integralności dla płatności i wypożyczeń. Odtworzenie danych wymaga osobnego projektu i próby (NFR-04). |
+| Baza | PostgreSQL | Wspólna transakcja dla zapłaty i prawa oraz osobna dla pierwszej zgody i seansu. [ADR-002](adr/ADR-002-model-danych.md) opisuje wpływ blokad na czas decyzji (NFR-02). Odtworzenie danych wymaga osobnego projektu i próby (NFR-04). |
 | Protokoły | HTTPS oraz REST/JSON dla Web–API | Wspólny kontrakt aplikacji. Protokoły i formaty kontraktów dostawców do zweryfikowania. |
 | Tożsamość i uruchomienie | Do uzgodnienia | Porównać konta własne z zewnętrznym dostawcą tożsamości, w tym obsługę drugiego składnika dla redaktora (NFR-06). Ustalić hosting, monitoring i warunki odtworzenia (NFR-03–04). |
 
@@ -88,5 +88,8 @@ Wartości progowe i warunki pomiarów NFR pozostają [propozycjami do uzgodnieni
 | ID | Decyzja | Status | Powiązania |
 |---|---|---|---|
 | [ADR-001](adr/ADR-001-styl-architektury.md) | Styl architektury API dla MVP | Proponowana | FR-03–05, FR-07–09, NFR-01–06, OGR-01 |
+| [ADR-002](adr/ADR-002-model-danych.md) | Model danych i współbieżność operacji | Proponowana | FR-03–05, FR-08–09, NFR-02, NFR-04–05 |
+
+[ERD-01](04_dane_i_logika.md#erd-01) rozwija kontener bazy danych z C4-02. [RI-01–06](04_dane_i_logika.md#reguly-integralnosci) rozdzielają ograniczenia bazy i obowiązki API. [Matryca](06_macierz_sledzenia.md#powiazania-ri) wskazuje przypadki do sprawdzenia.
 
 [Rejestr ADR](adr/README.md) obejmuje decyzje udokumentowane na tym etapie.

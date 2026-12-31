@@ -189,6 +189,7 @@ Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynnoś�
 | [C4-02 — Web](03_architektura.md#c4-02) | [FR-01](#wiersz-fr-01), [FR-02](#wiersz-fr-02), [FR-06](#wiersz-fr-06), [FR-07](#wiersz-fr-07), [FR-09](#wiersz-fr-09), [NFR-07](#wiersz-nfr-07), [NFR-08](#wiersz-nfr-08) | Przeglądarka korzysta z API. Historia pokazuje status i pozostały czas, bez bezpośredniego dostępu do bazy. |
 | [C4-02 — API i baza](03_architektura.md#c4-02) | [FR-03](#wiersz-fr-03), [FR-04](#wiersz-fr-04), [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09), [NFR-01–06](#powiazania-nfr) | Ścieżki płatności i odtwarzania mają osobne punkty zapisu. API kontroluje właściciela, a termin nie zmienia się po wznowieniu. |
 | [ADR-001](adr/ADR-001-styl-architektury.md) | [FR-04](#wiersz-fr-04), [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09), [NFR-02](#wiersz-nfr-02), [NFR-03](#wiersz-nfr-03), [NFR-04](#wiersz-nfr-04), [NFR-05](#wiersz-nfr-05) | Oceniamy spójność zapisu, dodatkowe wywołania sieciowe, skalowanie, koszty wdrożenia i odtwarzanie po awarii. |
+| [ADR-002](adr/ADR-002-model-danych.md) | [FR-03](#wiersz-fr-03), [FR-04](#wiersz-fr-04), [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09), [NFR-02](#wiersz-nfr-02), [NFR-04](#wiersz-nfr-04), [NFR-05](#wiersz-nfr-05) | Sprawdzamy [reguły integralności](#powiazania-ri), czas decyzji przy blokadach, izolację kont i spójność po odtworzeniu. |
 
 <a name="powiazania-dane-api"></a>
 
@@ -202,11 +203,32 @@ Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynnoś�
 | [FR-04](#wiersz-fr-04) | [API-04](04_dane_i_logika.md#api-04), [API-11](04_dane_i_logika.md#api-11) · [Payment](04_dane_i_logika.md#payment), RentalOrder, Rental | Dwie dozwolone próby należą do jednego zamówienia. Odmowa i brak potwierdzenia nie przyznają prawa. Potwierdzenie i jego powtórzenie nie tworzą drugiego prawa ani nie uruchamiają 72 godzin. Płatność za cudze zamówienie jest odrzucana. [GWT-07](02_wymagania.md#gwt-07), [GWT-08](02_wymagania.md#gwt-08), [GWT-22](02_wymagania.md#gwt-22), [GWT-31](02_wymagania.md#gwt-31). |
 | [FR-09](#wiersz-fr-09) | [API-09](04_dane_i_logika.md#api-09) · RentalOrder, Payment, Rental | Klient widzi wyłącznie własne zamówienia. Historia rozróżnia odmowę, brak potwierdzenia, zapłatę przed aktywacją i dostęp z wyznaczonym terminem. Odczyt nie zmienia terminu. [GWT-17](02_wymagania.md#gwt-17), [GWT-18](02_wymagania.md#gwt-18), [GWT-27](02_wymagania.md#gwt-27). |
 
+<a name="powiazania-ri"></a>
+
+### Integralność danych i pokrycie ERD-01
+
+[ADR-002](adr/ADR-002-model-danych.md) opisuje proponowane transakcje w API i bazie z [C4-02](03_architektura.md#c4-02). [Słownik danych](04_dane_i_logika.md#slownik-danych) podaje ograniczenia pól. Przykłady poniżej służą do przeglądu projektu. Warunki oznaczone jako propozycje w [RB-01–06](02_wymagania.md#rb-01) nadal wymagają uzgodnienia.
+
+| Reguły | Wymagania i encje | Przypadek do sprawdzenia |
+|---|---|---|
+| [RB-01](02_wymagania.md#rb-01) → [RI-01](04_dane_i_logika.md#ri-01) | [FR-03](#wiersz-fr-03) · [Offer](04_dane_i_logika.md#offer), [RentalOrder](04_dane_i_logika.md#rental-order) | [GWT-21](02_wymagania.md#gwt-21). Po zmianie ceny z 12 na 15 zł zamówienie zachowuje 12 zł i PLN. Bezpośrednia próba zmiany należności powinna się nie powieść. |
+| [RB-02](02_wymagania.md#rb-02) → [RI-02](04_dane_i_logika.md#ri-02) | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09) · RentalOrder, [Payment](04_dane_i_logika.md#payment), [Rental](04_dane_i_logika.md#rental) | [GWT-08](02_wymagania.md#gwt-08), [GWT-22](02_wymagania.md#gwt-22), [GWT-31](02_wymagania.md#gwt-31). Zlecenie za cudze zamówienie nie trafia do operatora. Odrzucona próba dla własnego zamówienia pozostaje w historii prób. Dwa identyczne potwierdzenia kolejnej dozwolonej próby dają jedno prawo bez dat aktywacji i wygaśnięcia. |
+| [RB-03](02_wymagania.md#rb-03) → [RI-03](04_dane_i_logika.md#ri-03) | [FR-05](#wiersz-fr-05), [FR-09](#wiersz-fr-09), [NFR-02](#wiersz-nfr-02) · Rental, [PlaybackSession](04_dane_i_logika.md#playback-session) | [GWT-09](02_wymagania.md#gwt-09), [GWT-23](02_wymagania.md#gwt-23), [GWT-32](02_wymagania.md#gwt-32). Przy dwóch równoczesnych żądaniach pierwsza zgoda wyznacza jedną parę dat. Odmowa obcemu klientowi nie uruchamia zegara. |
+| [RB-04](02_wymagania.md#rb-04) → [RI-04](04_dane_i_logika.md#ri-04) | [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09) · Rental, PlaybackSession | [GWT-26](02_wymagania.md#gwt-26). Porównać termin w historii przed wznowieniem i po nim. Termin jest ten sam. W chwili wygaśnięcia ustaje też dostęp w trwającym seansie. |
+| [RB-05](02_wymagania.md#rb-05) → [RI-05](04_dane_i_logika.md#ri-05) | [FR-05](#wiersz-fr-05), [NFR-02](#wiersz-nfr-02) · [Account](04_dane_i_logika.md#account), RentalOrder, Rental, PlaybackSession | [GWT-23](02_wymagania.md#gwt-23), [GWT-30](02_wymagania.md#gwt-30). Przy jednym wolnym miejscu tylko jedno z dwóch poprawnych żądań uzyska zgodę. Sprawdzić także wariant z różnymi wypożyczeniami tego samego konta. Ponowienie tej samej próby nie zajmuje kolejnego miejsca. |
+| [RB-06](02_wymagania.md#rb-06) → [RI-06](04_dane_i_logika.md#ri-06) | [FR-03](#wiersz-fr-03), [FR-09](#wiersz-fr-09), [FR-10](#wiersz-fr-10) · Offer, RentalOrder, Payment, Rental | [GWT-29](02_wymagania.md#gwt-29), [GWT-33](02_wymagania.md#gwt-33). Po wycofaniu oferty nowe zamówienie jest niemożliwe. W proponowanym wariancie wcześniejsze prawo zachowuje termin i pozostaje w historii. |
+
+| Pozostałe powiązania modelu | Dane i oczekiwany wynik |
+|---|---|
+| [FR-01](#wiersz-fr-01), [FR-07](#wiersz-fr-07) · [PROC-03](#powiazania-proc-03) | [Film](04_dane_i_logika.md#film) i Offer. Wyszukiwanie zwraca opublikowaną ofertę. Bez ceny publikacja nie powiedzie się ([GWT-19](02_wymagania.md#gwt-19), [GWT-25](02_wymagania.md#gwt-25)). |
+| [FR-02](#wiersz-fr-02), [FR-06](#wiersz-fr-06), [FR-09](#wiersz-fr-09), [NFR-05](#wiersz-nfr-05) | Account i RentalOrder. Zajęty login nie pozwala przejąć konta. Redaktor nie odczyta cudzych zamówień ([GWT-12](02_wymagania.md#gwt-12), [GWT-28](02_wymagania.md#gwt-28)). |
+| [FR-07](#wiersz-fr-07), [FR-14](#wiersz-fr-14) · [PROC-03](#powiazania-proc-03) | [AuditEvent](04_dane_i_logika.md#audit-event), Account, Offer i Film. Opcjonalny dziennik pokazuje własne publikacje z tytułem i czasem, bez danych klientów ([GWT-37](02_wymagania.md#gwt-37)). |
+
 ## 6.3. Kontrola pokrycia
 
 <a name="pokrycie"></a>Każdy identyfikator liczymy raz. FR-02 i FR-09 występują w dwóch procesach. Scenariusze oznaczone jako propozycje pozostają do uzgodnienia.
 
-| Miara | Stan w przygotowywanej wersji v0.5 |
+| Miara | Stan prac nad v0.9 |
 |---|---|
 | Aktorzy powiązani z interesariuszami i kolumnami macierzy uprawnień | 3 z 3 |
 | Aktorzy z co najmniej jedną historią w rozdziale 2.3 | 3 z 3, w tym [FR-07](#wiersz-fr-07) dla redaktora katalogu. |
@@ -224,6 +246,8 @@ Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynnoś�
 | Historie Must Have z kontraktem API, modelem danych i sekwencją E15 | 3 z 9. [FR-03, FR-04 i FR-09](#powiazania-dane-api) mają cztery proponowane kontrakty i powiązania z ERD-01 oraz SEQ-01. |
 | NFR z progiem, modułem, celem, procesem i procedurą weryfikacji | [8 z 8](#powiazania-nfr) w pięciu charakterystykach. Pomiary zaplanowano na część 2. |
 | NFR powiązane ze szkicem architektury | 8 z 8. [Powiązania robocze](#powiazania-architektury) służą do dyskusji o projekcie. Potwierdzenie rozwiązań i pomiary pozostają do wykonania. |
-| Elementy architektury i tabele ERD bez powiązania z wymaganiem | Do sprawdzenia po opracowaniu rozdziałów 3 i 4. |
+| Encje ERD-01 ze słownikiem i powiązaniem z wymaganiem | 8 z 8. [Powiązania danych](#powiazania-ri) obejmują 9 z 9 historii Must Have. |
+| Reguły integralności z powiązaniem do RB i scenariusza | 6 z 6. [RI-01–06](04_dane_i_logika.md#reguly-integralnosci) opisują proponowane mechanizmy. |
+| Elementy architektury bez powiązania z wymaganiem | Pełna kontrola po opracowaniu rozdziałów 3 i 4. |
 
 Powiązania modułów z wyłączeniami opisują zakres MVP. Przy obliczaniu pokrycia wymagań uwzględnimy wyłącznie powiązania z konkretnymi elementami projektu.
