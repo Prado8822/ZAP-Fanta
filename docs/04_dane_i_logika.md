@@ -277,34 +277,56 @@ sequenceDiagram
         A-->>W: 201 — order_id i kwota
         K->>W: Zleca płatność za własne zamówienie
         W->>A: API-04 POST /api/v1/orders/{id}/payments
-        A->>A: Sprawdza właściciela i możliwość rozpoczęcia próby
-        alt Odmowa lub nierozstrzygnięta wcześniejsza próba
+        A->>D: Sprawdza właściciela, klucz ponowienia i stan zamówienia
+        alt Właściciel ponawia żądanie z tym samym kluczem
+            A-->>W: 200 — bieżący stan tej samej próby
+        else Brak dostępu lub nowa próba niedozwolona
             A-->>W: 403, 404 lub 409 — bez nowego zlecenia
         else Dozwolona nowa próba
-            A->>D: Zapisuje próbę i stan bez potwierdzenia
-            A->>P: Inicjuje transakcję dla payment_id
+            A->>D: Zapisuje PENDING i PAYMENT_UNCONFIRMED
+            A->>P: Zleca płatność z payment_id, kwotą i walutą
             alt Operator przyjął zlecenie
-                P-->>A: Referencja operatora i dane do kontynuacji
-                A->>D: Uzupełnia referencję bez zmiany rozstrzygniętego wyniku
-                A-->>W: 202 — oczekiwanie na potwierdzenie
+                P-->>A: Referencja i dane do kontynuacji
+                A->>D: Uzupełnia zgodną referencję, zachowuje wynik
             else Brak odpowiedzi na zlecenie
-                A->>D: Oznacza jako UNKNOWN tylko próbę nadal oczekującą
-                A-->>W: 202 — brak potwierdzenia i brak prawa
+                A->>D: Zmienia PENDING na UNKNOWN, o ile próba nadal czeka
             end
+            A-->>W: 202 — payment_id i bieżący stan próby
         end
-        opt Operator wysyła wynik dla zarejestrowanej próby
-            P->>A: API-11 POST /api/v1/payment-events
-            A->>A: Weryfikuje źródło, referencje oraz warunki
-            alt Wiarygodne pierwsze potwierdzenie umożliwia rozliczenie
-                A->>D: Utrwala zapłatę i przyznaje jedno prawo
-                A-->>P: 204 — zdarzenie przetworzone
-            else Wiarygodna odmowa w nierozliczonej próbie
-                A->>D: Zapisuje odrzucenie bez przyznania prawa
-                A-->>P: 204 — zdarzenie przetworzone
-            else Powtórzenie przyjętego wyniku
-                A-->>P: 204 — bez ponownego zapisu skutków
-            else Błędne lub sprzeczne zdarzenie
-                A-->>P: 400, 401, 403, 404 lub 409 — bez zmiany prawa
+        loop Każde powiadomienie lub kontrola zaległej próby
+            alt Powiadomienie operatora
+                P->>A: API-11 POST /api/v1/payment-events
+                A->>A: Sprawdza źródło, uprawnienie i pola
+            else Kontrola po restarcie lub w kolejnym cyklu
+                A->>D: Wybiera UNKNOWN i zaległe PENDING
+                A->>P: Pyta o stan tej samej próby po jej referencji
+                opt Operator odpowiada na zapytanie
+                    P-->>A: Wynik końcowy lub informacja o braku rozstrzygnięcia
+                end
+            end
+            alt Nieprawidłowe wywołanie API-11
+                A-->>P: 400, 401, 403 lub 404 — brak zapisu
+            else Kontrola bez wiarygodnego rozstrzygnięcia
+                A->>D: Po upływie czasu zmienia tylko PENDING na UNKNOWN
+                A->>A: Planuje odczyt lub zgłasza sprawę do wyjaśnienia
+            else Wiarygodny wynik końcowy z dowolnego źródła
+                A->>D: Blokuje zamówienie, potem próbę i odczytuje stan
+                alt Błędna kwota, waluta, referencja lub sprzeczny wynik
+                    A->>D: Kończy transakcję bez zmian
+                    A->>A: Zgłasza rozbieżność do wyjaśnienia
+                else Identyczny wynik już zapisany
+                    A->>D: Kończy bez zmiany wypożyczenia i dat
+                else Pierwsze zgodne potwierdzenie
+                    A->>D: Zapisuje razem CONFIRMED, PAID i jedno wypożyczenie
+                else Pierwsza zgodna odmowa
+                    A->>D: Zapisuje REJECTED i UNPAID bez prawa
+                end
+                opt Błąd zapisu przed zatwierdzeniem
+                    A->>D: Wycofuje całą transakcję
+                end
+                opt Odpowiedź na powiadomienie API-11
+                    A-->>P: 204 po zapisie lub dla kopii, 409 przy konflikcie, 503 po wycofaniu
+                end
             end
         end
         W->>A: API-09 GET /api/v1/orders
@@ -314,7 +336,11 @@ sequenceDiagram
     end
 ```
 
-Sekwencja pokazuje pierwsze zlecenie i możliwy wynik asynchroniczny. Jeżeli po przyjęciu zlecenia nie nadejdzie wiarygodny wynik, stan pozostaje bez potwierdzenia. Po uzgodnionym czasie próbę można oznaczyć jako `UNKNOWN`. Gdy powiadomienie rozstrzygnie wynik wcześniej, odpowiedź API-04 uwzględnia już zapisany stan próby. Szczegóły przekierowania klienta do operatora zależą od jego kontraktu. Sam powrót z bramki nie zastępuje potwierdzenia. Moduł Odtwarzanie i dostawca transmisji pozostają poza samym przepływem płatności. [PROC-01](02_wymagania.md#proc-01) · [C4-02](03_architektura.md#c4-02).
+**Zakres.** [PROC-01](02_wymagania.md#proc-01) obejmuje złożenie zamówienia ([FR-03](02_wymagania.md#fr-03)), płatność ([FR-04](02_wymagania.md#fr-04)) i odczyt stanu ([FR-09](02_wymagania.md#fr-09)). Pętla pokazuje pracę modułu Płatność w [API](03_architektura.md#c4-02) niezależną od przeglądarki. Klient może odczytać historię w każdej chwili, również przed pierwszym wynikiem. Powrót z bramki nie potwierdza zapłaty.
+
+**Ponowienie.** W [API-04](#api-04) sprawdzenie klucza i rejestracja nowej próby odbywają się pod blokadą zamówienia. Jeśli powiadomienie dotarło przed odpowiedzią na zlecenie, zwracamy zapisany wynik. Nowy klucz przy `PENDING` lub `UNKNOWN` oznacza `409`. Przy tym samym kluczu klient dostaje stan poprzedniej próby bez ponownego zlecenia.
+
+**Przykład po awarii.** Operator potwierdził płatność podczas przerwy w działaniu API. Po restarcie zadanie z [ADR-004](adr/ADR-004-platnosci.md) znajduje zaległą próbę w bazie i odczytuje wynik u operatora. Jeżeli w tym samym czasie dotrze powiadomienie, pierwsza zatwierdzona transakcja przyznaje prawo. Druga po uzyskaniu blokady rozpoznaje kopię. W [API-09](#api-09) widać jedno wypożyczenie. Dopiero pierwsza udana zgoda w [SEQ-02](#seq-02) rozpoczyna 72 godziny.
 
 <a name="seq-02"></a>
 
@@ -505,9 +531,24 @@ Po sprawdzeniu tożsamości i własności API rozpoznaje ponowienie przed ponown
 
 ### API-11 — Przyjmij wynik od operatora
 
-- **Wejście.** Wstępny kontrakt danych po normalizacji obejmuje `payment_id`, `provider_transaction_id`, `amount`, `currency` i `payment_status` (`CONFIRMED` albo `REJECTED`). Format komunikatu i uwierzytelnianie zależą od operatora.
-- **Sukces.** `204 No Content` po trwałym zapisie lub rozpoznaniu dokładnego powtórzenia wyniku dla tej samej próby i transakcji. Pierwsze prawidłowe potwierdzenie rozlicza zamówienie i przyznaje jedno prawo. Ponowienie nie wydaje kolejnego prawa i nie rozpoczyna odliczania.
-- **Błędy.** `400` niepoprawne pola lub wynik. `401` brak lub błąd uwierzytelnienia operatora. `403` zidentyfikowane źródło bez uprawnień. `404` nieznana próba. `409` niezgodność kwoty, waluty, referencji lub stanu. Przy przejściowym błędzie zapisu proponuje się `503`, bez potwierdzania przyjęcia zdarzenia.
+**Propozycja [ADR-004](adr/ADR-004-platnosci.md).** `POST /api/v1/payment-events` przyjmuje wyłącznie powiadomienia uwierzytelnionego operatora. API sprawdza pochodzenie i integralność komunikatu zgodnie z kontraktem do uzgodnienia. Sesja klienta nie uprawnia do przekazania wyniku.
+
+Po normalizacji wymagane są `payment_id`, `provider_transaction_id`, `amount`, `currency` i `payment_status` (`CONFIRMED` albo `REJECTED`). API ustala zamówienie na podstawie zapisanej próby. Kwotę dziesiętną i walutę porównuje z próbą oraz należnością zamówienia. Referencję operatora można przypisać tylko raz, wyłącznie do zgodnej próby.
+
+| Warunek | Odpowiedź API-11 | Skutek |
+|---|---|---|
+| Błąd uwierzytelnienia lub brak uprawnień | `401` lub `403` | Odrzucenie przed odczytem zamówienia. |
+| Brak pola, niepoprawny format lub stan spoza kontraktu | `400` | Bez zapisu. `UNKNOWN` to stan ustalany przez Fanta. |
+| Nieznany `payment_id` | `404` | Bez tworzenia próby lub prawa na podstawie komunikatu. |
+| Inna kwota, waluta, sprzeczna lub zajęta referencja, wynik sprzeczny z zapisanym | `409` | Bez zmiany rozliczenia i prawa. Rozbieżność trafia do wyjaśnienia. |
+| Zgodne identyfikatory, kwota, waluta i ten sam zapisany wynik końcowy | `204` | Także po utracie odpowiedzi lub wcześniejszej kontroli. Zachowujemy wszystkie daty i pierwotny wynik. |
+| Pierwsze zgodne `CONFIRMED` dla otwartej próby | `204` po zatwierdzeniu | `PAID` i jedno `Rental` z `granted_at`. Pola `activated_at` i `expires_at` są puste. |
+| Pierwsze zgodne `REJECTED` dla otwartej próby | `204` po zatwierdzeniu | `UNPAID`, brak prawa. |
+| Przejściowy błąd zapisu | `503` | Wycofanie całej transakcji. Powtórzenie podlega tym samym kontrolom. |
+
+**Wspólna obsługa wyniku.** Zgodnie z [ADR-002](adr/ADR-002-model-danych.md) API blokuje najpierw zamówienie, potem próbę. Ponownie odczytuje stan i sprawdza zgodność danych przed rozpoznaniem duplikatu. Próba otwarta ma stan `PENDING` lub `UNKNOWN` przy zamówieniu `PAYMENT_UNCONFIRMED`. Zmiany próby, zamówienia i ewentualnego wypożyczenia należą do jednej transakcji. [RI-02](#ri-02) i unikalny `Rental.order_id` zabezpieczają zapis. Konflikt unikalności wymaga wycofania zapisu i ponownej oceny danych. Odpowiedź `204` ma puste ciało. Błędy zawierają `code` i `message`, np. `{"code":"PAYMENT_CONFLICT","message":"Kwota różni się od należności."}`.
+
+**Kontrola stanu po przerwie.** API wyszukuje transakcję u operatora według `provider_transaction_id`, a gdy go brakuje, według `payment_id`. Zapytanie odbywa się poza transakcją bazy. Oba sposoby wyszukiwania wymagają potwierdzenia w ramach [ZAL-02](01_karta_projektu.md#zal-02). Wiarygodny wynik końcowy przechodzi tę samą kontrolę i zapis co powiadomienie. Odczyt stanu nie wywołuje API-11. Brak odpowiedzi, brak referencji do wyszukania lub wynik nieostateczny pozostawia próbę bez rozstrzygnięcia. Po przekroczeniu czasu oczekiwania API zmienia tylko nadal oczekującą próbę na `UNKNOWN`. Jeśli w międzyczasie powiadomienie rozstrzygnęło próbę, API zachowuje wynik i kończy kontrolę. Dopóki wynik pozostaje nieznany, [RB-02](02_wymagania.md#rb-02) wyklucza przyznanie prawa i ponowne obciążenie. [Próby kontrolne w matrycy](06_macierz_sledzenia.md#kontrola-platnosci).
 
 ### Do uzgodnienia przed implementacją
 
