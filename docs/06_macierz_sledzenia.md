@@ -101,7 +101,7 @@ W kolumnie „Cel” wskazujemy także powiązania pośrednie. Rejestracja i log
 | Zlecenie płatności | [FR-04](#wiersz-fr-04) | Tylko właściciel może zlecić płatność. Próba zapłaty za cudze zamówienie nie trafia do operatora i nie zmienia stanu zamówienia. | [GWT-31](02_wymagania.md#gwt-31) |
 | Potwierdzenie zapłaty | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09) | Zamówienie opłacone. Klient ma prawo do filmu, ale nie ma jeszcze terminu wygaśnięcia. | [GWT-07](02_wymagania.md#gwt-07), [GWT-17](02_wymagania.md#gwt-17), [RB-03](02_wymagania.md#rb-03) i [przykład 72 godzin](#granica-czasu) |
 | Odrzucenie płatności | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09) | Zamówienie nieopłacone. W historii widać odrzucenie. Brak prawa do filmu. | [GWT-08](02_wymagania.md#gwt-08), [GWT-17](02_wymagania.md#gwt-17) |
-| Brak odpowiedzi operatora | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09) | Zamówienie bez potwierdzenia zapłaty. Wynik nieznany, brak prawa do filmu. Sam powrót z bramki nie rozstrzyga wyniku. | [RB-02](02_wymagania.md#rb-02), [ZAL-02](01_karta_projektu.md#zal-02). Sposób weryfikacji, ponowienie i obsługa opóźnionej odpowiedzi pozostają otwarte. |
+| Brak odpowiedzi operatora | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09) | Zamówienie bez potwierdzenia zapłaty. Wynik nieznany, brak prawa do filmu. Sam powrót z bramki nie rozstrzyga wyniku. | [RB-02](02_wymagania.md#rb-02), [ZAL-02](01_karta_projektu.md#zal-02). Proponowaną [kontrolę po awarii](#kontrola-platnosci) i warunki ponowienia trzeba uzgodnić z operatorem. |
 
 ### PROC-02. Uruchomienie i zakończenie seansu
 
@@ -191,6 +191,7 @@ Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynnoś�
 | [ADR-001](adr/ADR-001-styl-architektury.md) | [FR-04](#wiersz-fr-04), [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09), [NFR-02](#wiersz-nfr-02), [NFR-03](#wiersz-nfr-03), [NFR-04](#wiersz-nfr-04), [NFR-05](#wiersz-nfr-05) | Oceniamy spójność zapisu, dodatkowe wywołania sieciowe, skalowanie, koszty wdrożenia i odtwarzanie po awarii. |
 | [ADR-002](adr/ADR-002-model-danych.md) | [FR-03](#wiersz-fr-03), [FR-04](#wiersz-fr-04), [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09), [NFR-02](#wiersz-nfr-02), [NFR-04](#wiersz-nfr-04), [NFR-05](#wiersz-nfr-05) | Sprawdzamy [reguły integralności](#powiazania-ri), czas decyzji przy blokadach, izolację kont i spójność po odtworzeniu. |
 | <a name="adr-003"></a>[ADR-003](adr/ADR-003-logowanie.md) · [§5.1](05_bezpieczenstwo_eksploatacja.md#sesja-logowania) | [FR-02](#wiersz-fr-02), [FR-06](#wiersz-fr-06), [NFR-06](#wiersz-nfr-06) | Sprawdzić zajęty login i próbę nadania roli redaktora ([GWT-12](02_wymagania.md#gwt-12), [GWT-24](02_wymagania.md#gwt-24)). W [próbach kontrolnych](05_bezpieczenstwo_eksploatacja.md#kontrola-logowania) odróżnić wylogowanie na jednym urządzeniu od blokady konta, porównać daty wypożyczenia i sprawdzić drugi składnik redaktora ([GWT-20](02_wymagania.md#gwt-20)). |
+| <a name="adr-004"></a>[ADR-004](adr/ADR-004-platnosci.md) · [C4-02](03_architektura.md#c4-02) | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09), [RB-02](02_wymagania.md#rb-02) · [PROC-01](#powiazania-proc-01) | W [SEQ-01](04_dane_i_logika.md#seq-01) porównać skutek powiadomienia i odczytu stanu. [Próby kontrolne](#kontrola-platnosci) obejmują opóźnienie, konflikt i powtórzenie. |
 
 <a name="powiazania-dane-api"></a>
 
@@ -201,8 +202,23 @@ Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynnoś�
 | Wymaganie | Kontrakty i dane | Co sprawdzamy |
 |---|---|---|
 | [FR-03](#wiersz-fr-03) | [API-03](04_dane_i_logika.md#api-03) · [RentalOrder](04_dane_i_logika.md#rental-order), Account, Offer | Dostępna oferta daje zamówienie jednego filmu. Gość nie utworzy zamówienia. W razie zmiany warunków API zwraca konflikt przed zapisem. [GWT-05](02_wymagania.md#gwt-05), [GWT-06](02_wymagania.md#gwt-06), [GWT-21](02_wymagania.md#gwt-21). |
-| [FR-04](#wiersz-fr-04) | [API-04](04_dane_i_logika.md#api-04), [API-11](04_dane_i_logika.md#api-11) · [Payment](04_dane_i_logika.md#payment), RentalOrder, Rental | Dwie dozwolone próby należą do jednego zamówienia. Odmowa i brak potwierdzenia nie przyznają prawa. Potwierdzenie i jego powtórzenie nie tworzą drugiego prawa ani nie uruchamiają 72 godzin. Płatność za cudze zamówienie jest odrzucana. [GWT-07](02_wymagania.md#gwt-07), [GWT-08](02_wymagania.md#gwt-08), [GWT-22](02_wymagania.md#gwt-22), [GWT-31](02_wymagania.md#gwt-31). |
+| [FR-04](#wiersz-fr-04) | [API-04](04_dane_i_logika.md#api-04), [API-11](04_dane_i_logika.md#api-11) · [Payment](04_dane_i_logika.md#payment), RentalOrder, Rental | Kolejna dozwolona próba dotyczy tego samego zamówienia. Warunki rozliczenia opisuje [ADR-004](#adr-004). Odmowa i brak potwierdzenia nie przyznają prawa. Potwierdzenie i jego powtórzenie nie tworzą drugiego prawa ani nie uruchamiają 72 godzin. Płatność za cudze zamówienie jest odrzucana. [GWT-07](02_wymagania.md#gwt-07), [GWT-08](02_wymagania.md#gwt-08), [GWT-22](02_wymagania.md#gwt-22), [GWT-31](02_wymagania.md#gwt-31). |
 | [FR-09](#wiersz-fr-09) | [API-09](04_dane_i_logika.md#api-09) · RentalOrder, Payment, Rental | Klient widzi wyłącznie własne zamówienia. Historia rozróżnia odmowę, brak potwierdzenia, zapłatę przed aktywacją i dostęp z wyznaczonym terminem. Odczyt nie zmienia terminu. [GWT-17](02_wymagania.md#gwt-17), [GWT-18](02_wymagania.md#gwt-18), [GWT-27](02_wymagania.md#gwt-27). |
+
+<a name="kontrola-platnosci"></a>
+
+### Kontrola płatności po awarii i przy powtórzeniu wyniku
+
+Plan sprawdzenia [ADR-004](#adr-004) z symulatorem operatora. Dla każdej próby kontrolnej przygotować osobne zamówienie A na 12,00 PLN i próbę P. Przebieg według [SEQ-01](04_dane_i_logika.md#seq-01), zapis zgodny z [RI-02](04_dane_i_logika.md#ri-02). Porównać dane próby, liczbę wypożyczeń dla A i stan w [API-09](04_dane_i_logika.md#api-09).
+
+| Przypadek | Działanie | Oczekiwany wynik |
+|---|---|---|
+| Utrata odpowiedzi na zlecenie | Po wysłaniu zlecenia zatrzymać API przed zapisem referencji operatora. Po restarcie zasymulować brak wyniku. Ponowić [API-04](04_dane_i_logika.md#api-04) najpierw z tym samym, potem z nowym kluczem. | Po upływie czasu oczekiwania P ma stan `UNKNOWN`, A ma stan `PAYMENT_UNCONFIRMED`, brak prawa. Odpowiednio `200` z P i `409`. Operator otrzymał jedno zlecenie. |
+| Zapłata podczas awarii | Pominąć powiadomienie. Po restarcie zwrócić zgodne potwierdzenie przy odczycie po `payment_id`. Następnie dostarczyć ten sam wynik do [API-11](04_dane_i_logika.md#api-11). | Już po odczycie widać `CONFIRMED`, `PAID` i jedno prawo. Powiadomienie otrzymuje `204`. Daty aktywacji i wygaśnięcia są puste ([GWT-07](02_wymagania.md#gwt-07)). |
+| Dwa źródła i utrata odpowiedzi | Dostarczyć potwierdzenie równocześnie obiema drogami. Po pierwszej zgodzie na odtworzenie ponowić powiadomienie, jak po utracie odpowiedzi `204`. | Jeden `rental_id`. Kopia otrzymuje `204`. Czasy potwierdzenia, przyznania prawa i [początku oraz końca 72 godzin](#granica-czasu) zachowują pierwotne wartości ([GWT-22](02_wymagania.md#gwt-22)). |
+| Niezgodna należność | Przesłać do API-11 potwierdzenie 11,00 PLN zamiast 12,00 PLN. Powtórzyć z poprawną kwotą i inną walutą. | Dwa razy `409`, brak rozliczenia i prawa. Rozbieżność wymaga wyjaśnienia. |
+| Odmowa i sprzeczne potwierdzenie | Przesłać odmowę dla P, następnie potwierdzenie tej samej transakcji. | Najpierw `204` i `REJECTED`, potem `409`. A pozostaje `UNPAID` bez prawa ([GWT-08](02_wymagania.md#gwt-08)). |
+| Awaria zapisu | Przy pierwszym potwierdzeniu wymusić błąd przed zapisem wypożyczenia, potem dostarczyć wynik ponownie. | Po `503` brak częściowego rozliczenia. Po udanym powtórzeniu `204` i dokładnie jedno prawo. |
 
 <a name="powiazania-ri"></a>
 

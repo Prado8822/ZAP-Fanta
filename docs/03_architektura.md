@@ -18,7 +18,7 @@ flowchart TB
     Guest -->|"Wyszukuje filmy i rejestruje konto · HTTPS"| Fanta
     Customer -->|"Loguje się, zamawia, płaci, sprawdza historię<br/>i żąda odtworzenia · HTTPS"| Fanta
     Editor -->|"Loguje się dwuskładnikowo i publikuje oferty · HTTPS"| Fanta
-    Fanta -->|"Zleca płatność · HTTPS"| Pay
+    Fanta -->|"Zleca płatność i pyta o jej stan · HTTPS"| Pay
     Pay -->|"Przekazuje wynik · HTTPS"| Fanta
     Fanta -->|"Przekazuje zgodę i termin dostępu · HTTPS"| Playback
     Playback -->|"Dostarcza film do przeglądarki · HTTPS"| Customer
@@ -55,7 +55,7 @@ flowchart TB
     Customer -->|"Logowanie, zamówienia, historia i seanse · HTTPS"| Web
     Editor -->|"Hasło, drugi składnik i publikacja · HTTPS"| Web
     API -->|"Zlecenie i sprawdzanie stanu transakcji · HTTPS"| Pay
-    Pay -->|"Powiadomienie o wyniku · webhook HTTPS"| API
+    Pay -->|"Powiadomienie lub odpowiedź na zapytanie · HTTPS"| API
     API -->|"Uzgodnienie odtworzenia i granicy dostępu · HTTPS"| Playback
     Playback -->|"Strumień do odtwarzacza w przeglądarce · HTTPS"| Web
 ```
@@ -68,7 +68,7 @@ flowchart TB
 
 **Właściciele integracji w API**
 
-- **MOD-04 Płatność** obsługuje zlecenie, potwierdzenie i proponowane sprawdzenie stanu u operatora. Potwierdzenie zapłaty daje prawo do filmu. Brak wyniku ani odmowa płatności nie dają prawa. Format powiadomień, ich weryfikacja oraz sposób uzgadniania powtórzonych i spóźnionych wyników wymagają uzgodnienia.
+- **MOD-04 Płatność** zapisuje próbę przed wysłaniem zlecenia. W wariancie [ADR-004](adr/ADR-004-platnosci.md) odbiera powiadomienia przez [API-11](04_dane_i_logika.md#api-11) i po restarcie oraz okresowo sprawdza u operatora stan nierozstrzygniętych prób. Obie drogi prowadzą do jednego rozliczenia w [SEQ-01](04_dane_i_logika.md#seq-01). Tylko potwierdzona zapłata daje prawo do filmu. Obsługę zapytań i powiadomień trzeba potwierdzić z operatorem.
 - **MOD-05 Odtwarzanie** sprawdza prawo i termin oraz wymienia dane z dostawcą. 72 godziny biegną od pierwszej udanej zgody na odtworzenie. Odmowa przed aktywacją nie rozpoczyna odliczania, a wznowienie nie zmienia pierwotnego terminu. Trzeba potwierdzić, jak dostawca egzekwuje koniec dostępu w trwającym seansie oraz jakie informacje może przekazać po przerwaniu połączenia. Limit równoczesnych seansów i reguły zwalniania miejsca pozostają otwarte.
 
 Powiązania z wymaganiami i weryfikacją są opisane w [matrycy](06_macierz_sledzenia.md#powiazania-architektury).
@@ -93,6 +93,7 @@ Wartości progowe i warunki pomiarów NFR pozostają [propozycjami do uzgodnieni
 | [ADR-001](adr/ADR-001-styl-architektury.md) | Styl architektury API dla MVP | Proponowana | FR-03–05, FR-07–09, NFR-01–06, OGR-01 |
 | [ADR-002](adr/ADR-002-model-danych.md) | Model danych i współbieżność operacji | Proponowana | FR-03–05, FR-08–09, NFR-02, NFR-04–05 |
 | [ADR-003](adr/ADR-003-logowanie.md) | Logowanie i unieważnianie sesji | Proponowana | [FR-02, FR-06, NFR-06](06_macierz_sledzenia.md#adr-003) |
+| [ADR-004](adr/ADR-004-platnosci.md) | Potwierdzenie płatności i uzgadnianie stanu | Proponowana | [FR-04, FR-09, RB-02](06_macierz_sledzenia.md#adr-004) |
 
 [ERD-01](04_dane_i_logika.md#erd-01) rozwija kontener bazy danych z C4-02. [RI-01–06](04_dane_i_logika.md#reguly-integralnosci) rozdzielają ograniczenia bazy i obowiązki API. [Matryca](06_macierz_sledzenia.md#powiazania-ri) wskazuje przypadki do sprawdzenia.
 
