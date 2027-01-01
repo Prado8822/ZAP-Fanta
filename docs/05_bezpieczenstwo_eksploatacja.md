@@ -48,9 +48,52 @@ Potwierdzenie płatności daje prawo do filmu. **72 godziny biegną od pierwszej
 2. **Dwa zegary.** Sprawdzić żądania tuż przed i dokładnie na każdej granicy sesji w oddzielnych próbach. Po ponownym logowaniu porównać w [API-09](04_dane_i_logika.md#api-09) daty aktywacji i wygaśnięcia z poprzednimi. Dla prawa bez pierwszej zgody oba pola pozostają puste.
 3. **Redakcja.** Każdą z [20 prób NFR-06](02_wymagania.md#pomiar-06) zaczynamy bez sesji i z poprawnym hasłem. W każdej oczekujemy wyzwania. Formularz ma być dostępny po 10 poprawnych potwierdzeniach i niedostępny po 5 błędnych oraz 5 pominiętych. Osobno sprawdzić odmowę publikacji przez API bez drugiego składnika i po odebraniu roli ([SEQ-03](04_dane_i_logika.md#seq-03)). To plan weryfikacji.
 
-**Do uzgodnienia** pozostają format loginu, progi ograniczania prób, czasy sesji i wyzwania, nadawanie roli oraz procedura wydawania i wymiany klucza. Szczegółową macierz operacji API opracujemy po uzupełnieniu kontraktów.
+**Do uzgodnienia** pozostają format loginu, progi ograniczania prób, czasy sesji i wyzwania, nadawanie roli oraz procedura wydawania i wymiany klucza.
 
 Zalecenia techniczne OWASP — [logowanie](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [ochrona haseł](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [drugi składnik](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html), [sesje](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) i [ochrona przed CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+
+<a name="rbac"></a>
+
+### Macierz uprawnień do operacji API (RBAC)
+
+Kolumny odpowiadają rolom z [§2.1](02_wymagania.md#uprawnienia). **✔** oznacza dostęp po spełnieniu warunków, **✖** brak uprawnienia, a **własne** dodatkową kontrolę właściciela konkretnego zasobu. Obowiązuje rola w chwili żądania. W API-02 oceniamy rozpoczęcie logowania. Użytkownik przystępuje do niego jako gość. Po uwierzytelnieniu uzyskuje dostęp do własnego konta klienta lub redaktora. Obsługa ponownego logowania przy aktywnej sesji pozostaje do uzgodnienia.
+
+Warunki wynikają z [kontraktów §4.3](04_dane_i_logika.md#kontrakty-api). Kody odpowiedzi i mechanizmy z [ADR-003](adr/ADR-003-logowanie.md) i [ADR-004](adr/ADR-004-platnosci.md) są propozycjami. Przykłady odmów zakładają poprawność pozostałych danych żądania.
+
+| Operacja | [Gość](02_wymagania.md#act-01) ACT-01 | [Klient](02_wymagania.md#act-02) ACT-02 | [Redaktor katalogu](02_wymagania.md#act-03) ACT-03 | Warunek dostępu | Przykład odmowy i skutek |
+|---|:---:|:---:|:---:|---|---|
+| [API-01](04_dane_i_logika.md#api-01) Wyszukanie filmu | ✔ | ✔ | ✔ | Publicznie dostępne są tylko oferty `PUBLISHED`. | Pusty `title` daje `400`. Dla tytułu z samą ofertą wycofaną zwracamy `200` i pustą listę, bez ceny. |
+| [API-02](04_dane_i_logika.md#api-02) Logowanie | ✔ | ✖ | ✖ | Konto `ACTIVE` i poprawne hasło. Redaktor po `202` musi potwierdzić wyzwanie. | Ponowne użycie odpowiedzi na wyzwanie daje `401`. Sesja nie powstaje. |
+| [API-03](04_dane_i_logika.md#api-03) Zamówienie | ✖ | ✔ | ✖ | API przypisuje zamówienie do konta z sesji i sprawdza ofertę oraz cenę. | Gość potwierdza zamówienie. Otrzymuje `401`, zamówienie nie powstaje. |
+| [API-04](04_dane_i_logika.md#api-04) Zlecenie płatności | ✖ | własne | ✖ | Sprawdzić właściciela przed rozpoznaniem ponowienia i oceną stanu zamówienia. | Cudzy `order_id` daje `404`. API nie rejestruje próby ani nie wysyła zlecenia. |
+| [API-05](04_dane_i_logika.md#api-05) Rozpoczęcie seansu | ✖ | własne | ✖ | Własne prawo po potwierdzeniu płatności. Sprawdzić termin także przy ponowieniu. Nowy seans wymaga gotowości dostawcy i wolnego miejsca. | Cudzy `rental_id` daje `404`. API nie otwiera seansu, nie zajmuje miejsca i nie uruchamia zegara. |
+| [API-06](04_dane_i_logika.md#api-06) Rejestracja | ✔ | ✖ | ✖ | Gość może założyć wyłącznie konto `CUSTOMER` z wolnym loginem. | Próba nadania sobie roli `EDITOR` daje `403`. Konto nie powstaje. |
+| [API-07](04_dane_i_logika.md#api-07) Publikacja oferty | ✖ | ✖ | ✔ | Przy każdym zapisie sprawdzić bieżącą rolę `EDITOR` i oba składniki logowania. | Klient przesyła poprawną ofertę. Otrzymuje `403`, bez zapisu filmu, oferty i zdarzenia publikacji. |
+| [API-08](04_dane_i_logika.md#api-08) Zakończenie seansu | ✖ | własne | ✖ | Sprawdzić właściciela przed zatrzymaniem i przy ponowieniu. Dla własnego seansu w stanie `INTERRUPTED` proponujemy `409`. | Próba zatrzymania cudzego aktywnego seansu daje `404`. Transmisja trwa, miejsce pozostaje zajęte. |
+| [API-09](04_dane_i_logika.md#api-09) Historia i szczegóły | ✖ | własne | ✖ | Ograniczyć zbiór do konta z sesji, dopiero potem zastosować filtr `order_id`. | Cudze zamówienie daje `404` bez danych. Redaktor otrzymuje `403` nawet wtedy, gdy zna identyfikator. |
+| [API-10](04_dane_i_logika.md#api-10) Wylogowanie | ✖ | własne | własne | Unieważnić wyłącznie bieżącą sesję rozpoznaną po ciasteczku. | Błędny token CSRF daje `403`. Sesje pozostają ważne na dotychczasowych zasadach. |
+| [API-11](04_dane_i_logika.md#api-11) Wynik płatności | ✖ | ✖ | ✖ | Wymagany [dostęp techniczny operatora](#operator-api-11). | Klient przesyła `CONFIRMED` tylko z własnym ciasteczkiem. Otrzymuje `401`, bez zmiany rozliczenia i prawa. |
+| [API-12](04_dane_i_logika.md#api-12) Kontynuacja seansu | ✖ | własne | ✖ | Własny seans `ACTIVE` i czas UTC wcześniejszy niż `expires_at`. | Cudzy seans daje `404`. API nie wysyła dostawcy zgody na kontynuację. |
+
+<a name="kontrola-wlasciciela"></a>
+
+### Kontrola właściciela przy każdym żądaniu
+
+1. **Ustalenie konta.** W operacjach chronionych API sprawdza [sesję logowania](#sesja-logowania) i aktualną rolę. Brak ważnej sesji daje `401`, a brak uprawnienia danej roli `403`. Dla zmian z Web obowiązuje też kontrola CSRF. Awaria rejestru sesji przerywa operację z `503`.
+2. **Ograniczenie danych.** API porównuje konto z sesji z [RentalOrder.account_id](04_dane_i_logika.md#rental-order). Dla wypożyczenia przechodzi przez `Rental.order_id`, dla seansu najpierw przez `PlaybackSession.rental_id`. Cudzy i nieistniejący zasób klienta dają identyczne `404` z tym samym komunikatem dla danej operacji. Kontrola poprzedza ujawnienie stanu, zwrócenie wyniku ponowienia i kontakt z dostawcą.
+3. **Ocena stanu.** Po sprawdzeniu właściciela można zgłosić konflikt `409`, np. brak miejsca przy nowym seansie. W API-05 i API-12 wygaśnięcie własnego prawa daje `403` (`RENTAL_EXPIRED`) od chwili `expires_at`. Odmowa przed pierwszą zgodą nie uruchamia 72 godzin. Wznowienie i zakończenie seansu zachowują pierwotny termin.
+
+**Przykład API-08.** Klient B podaje identyfikator aktywnego seansu klienta A. API odrzuca żądanie przed kontaktem z dostawcą. Pola `status` i `ended_at` pozostają bez zmian. Gdy A zakończy seans, powtórzenie przez A daje `204`, a przez B nadal `404`. Tak samo chronimy seans `EXPIRED`. Automatyczne wygaśnięcie w [SEQ-02](04_dane_i_logika.md#seq-02) działa niezależnie od żądania klienta.
+
+<a name="operator-api-11"></a>
+
+### Dostęp techniczny operatora płatności
+
+[Operator płatności](01_karta_projektu.md#int-05) może przekazać wynik własnej transakcji przez `POST /api/v1/payment-events`. Uprawnienie dotyczy tylko tej operacji. API sprawdza tożsamość nadawcy, integralność komunikatu i uprawnienie do zgłoszenia wyniku przed odczytem zamówienia. Brak poprawnego uwierzytelnienia daje `401`, a potwierdzona tożsamość bez wymaganego uprawnienia `403`. Sposób weryfikacji wymaga uzgodnienia z operatorem zgodnie z [ADR-004](adr/ADR-004-platnosci.md).
+
+Dla uprawnionego nadawcy [API-11](04_dane_i_logika.md#api-11) wiąże `payment_id` z zapisaną próbą i sprawdza referencję operatora, kwotę, walutę oraz wynik. Nieznana próba daje `404`, rozbieżność `409` bez zmiany rozliczenia. Zgodne `CONFIRMED` przyznaje jedno prawo bez aktywacji. `REJECTED` i brak potwierdzenia nie dają prawa. Po zatwierdzeniu wyniku lub rozpoznaniu dokładnej kopii API zwraca `204`. Powtórzenie zachowuje daty wypożyczenia.
+
+[Plan kontroli odmów](06_macierz_sledzenia.md#kontrola-rbac) obejmuje pomiar NFR-05 oraz dodatkowe próby dla płatności, wypożyczeń i seansów.
 
 ## 5.2. Ochrona danych osobowych i zgodność z regulacjami (RODO)
 
