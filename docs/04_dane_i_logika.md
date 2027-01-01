@@ -491,16 +491,75 @@ Powiązania obejmują [FR-02](02_wymagania.md#fr-02), [FR-07](02_wymagania.md#fr
 
 ## 4.3. Specyfikacja interfejsów komunikacyjnych (API)
 
-**Proponowane konwencje.** HTTPS, JSON UTF-8 i znaczniki czasu ISO 8601 w UTC. Pola kwot w JSON mają postać łańcuchów dziesiętnych, np. `"12.00"`. Operacje klienta wymagają ważnej sesji i roli klienta. Własność API ustala na podstawie sesji. API-11 przyjmuje wyłącznie zweryfikowane wywołania operatora. Format błędu to `{"code":"ORDER_NOT_FOUND","message":"Nie znaleziono zamówienia."}`. Przy `404` ciało nie ujawnia danych zamówienia ani tego, czy należy ono do innego konta.
+<a name="kontrakty-api"></a>
 
-Po sprawdzeniu tożsamości i własności API rozpoznaje ponowienie przed ponowną oceną warunków złożenia zamówienia albo rozpoczęcia płatności. Ten sam klucz nie oznacza zgody klienta na nowe warunki.
+### Zestawienie operacji
 
-| Kontrakt | Metoda i ścieżka | Rola | Wymaganie |
-|---|---|---|---|
-| [API-03](#api-03) | `POST /api/v1/orders` | Klient | [FR-03](02_wymagania.md#fr-03) |
-| [API-04](#api-04) | `POST /api/v1/orders/{id}/payments` | Klient, własne zamówienie | [FR-04](02_wymagania.md#fr-04) |
-| [API-09](#api-09) | `GET /api/v1/orders` | Klient, własna historia | [FR-09](02_wymagania.md#fr-09) |
-| [API-11](#api-11) | `POST /api/v1/payment-events` | Operator płatności | [FR-04](02_wymagania.md#fr-04) |
+**Propozycja do uzgodnienia.** Web korzysta z HTTPS i JSON w UTF-8. Czasy podajemy w UTC (ISO 8601), identyfikatory zasobów jako UUID, kwoty jako ciągi dziesiętne z dwiema cyframi po kropce. Typy i zakresy pól określa [słownik danych](#slownik-danych). Kody HTTP i formaty komunikatów są propozycjami. [Matryca](06_macierz_sledzenia.md#powiazania-dane-api) łączy operacje z kryteriami akceptacji.
+
+| ID | Metoda i ścieżka | Operacja i zakres danych | Rola | FR | Kody HTTP |
+|---|---|---|---|---|---|
+| [API-01](#api-01) | `GET /api/v1/films` | Wyszukanie opublikowanych ofert | Każdy, także gość | [FR-01](02_wymagania.md#fr-01) | 200, 400 |
+| [API-02](#api-02) | `POST /api/v1/sessions` | Logowanie na własne konto | Gość logujący się jako klient lub redaktor | [FR-02](02_wymagania.md#fr-02) | 201, 202, 400, 401, 403, 429, 503 |
+| [API-03](#api-03) | `POST /api/v1/orders` | Zamówienie dla bieżącego konta | Klient | [FR-03](02_wymagania.md#fr-03) | 200, 201, 400, 401, 403, 404, 409, 503 |
+| [API-04](#api-04) | `POST /api/v1/orders/{id}/payments` | Płatność za własne zamówienie | Klient | [FR-04](02_wymagania.md#fr-04) | 200, 202, 400, 401, 403, 404, 409, 503 |
+| [API-05](#api-05) | `POST /api/v1/rentals/{id}/playbacks` | Seans z własnego wypożyczenia | Klient | [FR-05](02_wymagania.md#fr-05), [FR-08](02_wymagania.md#fr-08) | 200, 201, 400, 401, 403, 404, 409, 503 |
+| [API-06](#api-06) | `POST /api/v1/accounts` | Rejestracja konta klienta | Gość | [FR-06](02_wymagania.md#fr-06) | 201, 400, 403, 409, 422, 503 |
+| [API-07](#api-07) | `POST /api/v1/offers` | Publikacja w katalogu | Redaktor katalogu | [FR-07](02_wymagania.md#fr-07) | 201, 400, 401, 403, 404, 409, 422, 503 |
+| [API-08](#api-08) | `DELETE /api/v1/playbacks/{id}` | Zakończenie własnego seansu | Klient | [FR-08](02_wymagania.md#fr-08) | 204, 400, 401, 403, 404, 409, 503 |
+| [API-09](#api-09) | `GET /api/v1/orders` | Własna historia i stan zamówienia | Klient | [FR-09](02_wymagania.md#fr-09) | 200, 400, 401, 403, 404, 503 |
+| [API-10](#api-10) | `DELETE /api/v1/sessions/current` | Wylogowanie z bieżącej sesji | Klient lub redaktor | [FR-02](02_wymagania.md#fr-02) | 204, 401, 403, 503 |
+| [API-11](#api-11) | `POST /api/v1/payment-events` | Wynik własnej transakcji operatora | Operator płatności | [FR-04](02_wymagania.md#fr-04) | 204, 400, 401, 403, 404, 409, 503 |
+| [API-12](#api-12) | `PATCH /api/v1/playbacks/{id}` | Kontynuacja własnego seansu | Klient | [FR-05](02_wymagania.md#fr-05), [FR-08](02_wymagania.md#fr-08) | 200, 400, 401, 403, 404, 409, 503 |
+
+### Wspólne zasady
+
+- **Sesja.** Zgodnie z [§5.1](05_bezpieczenstwo_eksploatacja.md#sesja-logowania) przeglądarka przesyła ciasteczko sesji logowania. Przy zmianach stanu z Web proponujemy przesyłać wymagany token CSRF w nagłówku `X-CSRF-Token`. API-11 ma odrębne uwierzytelnienie operatora. Pozostałe operacje bez wskazanej integracji obsługują moduły Fanta.
+- **Dostęp.** API sprawdza sesję, aktualny stan konta i rolę przed odczytem chronionych danych. Porównuje identyfikator konta z sesji z `RentalOrder.account_id`, także przez powiązania `PlaybackSession → Rental → RentalOrder`. Klient nie podaje właściciela ani terminu. Parametr `{id}` zawsze wskazuje zasób w ścieżce.
+- **Odmowa.** `401` oznacza brak ważnego uwierzytelnienia, `403` brak uprawnień lub błędny token CSRF. Dla cudzego i nieistniejącego zasobu klienta zwracamy identyczne `404`. Dopiero po sprawdzeniu dostępu `409` sygnalizuje konflikt z bieżącym stanem. `400` oznacza błąd formatu, `422` naruszenie wskazanej reguły walidacji, `503` przejściową niedostępność, np. rejestru sesji. Błąd zawiera tekstowe `code` i `message`. Poniższy przykład dotyczy zamówienia spoza konta w API-04 i API-09.
+
+```json
+{"code": "ORDER_NOT_FOUND", "message": "Nie znaleziono zamówienia."}
+```
+
+- **Ponowienia.** W API-03, API-04 i API-05 nagłówek `Idempotency-Key` odpowiada polu `request_key` (1–128 znaków). Klucz identyfikujemy odpowiednio w obrębie konta, zamówienia i wypożyczenia. W API-03 i API-04 po kontroli dostępu sprawdzamy powtórzenie przed oceną warunków nowej operacji. Ten sam klucz nie oznacza zgody klienta na nowe warunki. W API-05 najpierw sprawdzamy także wygaśnięcie prawa.
+- **Pola wyliczane.** `expires_at` wyliczamy raz i zapisujemy przy pierwszej udanej zgodzie. Stan prawa z [ST-01](#st-01) i `remaining_seconds` w API-09 wynikają z dat i bieżącego czasu. `order_status` i `payment_status` są zapisane w bazie. `items` i `rental` grupują dane odpowiedzi. Hasło, dane wyzwania, `price_version`, polecenie `action` i adresy od dostawców należą do komunikatów, poza modelem biznesowym ERD-01.
+
+<a name="api-01"></a>
+
+### API-01 — Wyszukaj film
+
+- **Wejście.** Gość, klient lub redaktor podaje niepusty parametr zapytania `title` (do 255 znaków), bez ciała. API przeszukuje [Film](#film) i zwraca wyłącznie powiązane oferty `PUBLISHED`.
+- **Sukces.** `200` i obiekt z tablicą `items`. Każdy wpis zawiera `film_id`, `title`, `offer_id`, `description`, `price` i `currency` jednej oferty. Brak wyników daje pustą tablicę. Web zastępuje poprzednie wyniki i informuje o braku ofert.
+- **Błędy.** `400` brak lub niepoprawny format tytułu.
+
+```json
+{
+  "items": [
+    {
+      "film_id": "10000000-0000-4000-8000-000000000001",
+      "title": "Północny brzeg",
+      "offer_id": "20000000-0000-4000-8000-000000000002",
+      "description": "Podróż wzdłuż wybrzeża.",
+      "price": "12.00",
+      "currency": "PLN"
+    }
+  ]
+}
+```
+
+<a name="api-02"></a>
+
+### API-02 — Zaloguj się
+
+- **Wejście.** W publicznym formularzu użytkownik podaje `login` i `password`. Moduł Konto weryfikuje poświadczenia i sprawdza, czy konto ma status `ACTIVE`. Rolę odczytuje z [Account](#account).
+- **Redaktor.** Po sprawdzeniu hasła `202` zwraca `challenge_id` i `public_key` (opcje wyzwania WebAuthn), bez sesji. Web wysyła na ten sam adres `challenge_id` i `assertion` (odpowiedź klucza). API sprawdza ważność, jednorazowość i powiązanie wyzwania z próbą logowania. Obowiązuje propozycja [ADR-003](adr/ADR-003-logowanie.md).
+- **Sukces.** Po sprawdzeniu wszystkich składników API ustawia nowe ciasteczko sesji i zwraca `201` z polami `account_id` i `role`. Klient pobiera historię osobno przez [API-09](#api-09).
+- **Błędy.** `400` błędna struktura. `401` wspólna odmowa przy błędnych danych, blokadzie konta lub nieważnym potwierdzeniu. Bez drugiego składnika redaktor nie uzyska sesji. `403` błąd CSRF, `429` zbyt wiele prób, `503` brak dostępu do rejestru.
+
+```json
+{"account_id": "30000000-0000-4000-8000-000000000003", "role": "CUSTOMER"}
+```
 
 <a name="api-03"></a>
 
@@ -509,6 +568,24 @@ Po sprawdzeniu tożsamości i własności API rozpoznaje ponowienie przed ponown
 - **Wejście.** `offer_id`, `amount` i `currency` zaakceptowane przez klienta oraz nagłówek `Idempotency-Key`. API porównuje warunki z opublikowaną ofertą. Dane klienta pochodzą z sesji.
 - **Sukces.** `201 Created` zwraca `order_id`, `offer_id`, `amount`, `currency`, `order_status: UNPAID` i `created_at`. Powtórzenie tego samego żądania z tym samym kluczem zwraca istniejące zamówienie (`200 OK`), bez drugiego zapisu.
 - **Błędy.** `400` brak lub zły format pól lub klucza. `401` brak ważnej sesji. `403` rola inna niż klient. `404` oferta niedostępna. `409` zmiana warunków lub użycie klucza z innymi danymi.
+- **Dostęp i zapis.** Klient zamawia dla siebie. [RI-01](#ri-01) chroni zaakceptowaną cenę. `503` przy niedostępności rejestru sesji lub błędzie zapisu. Web pokazuje tytuł wybranej oferty z API-01 i zapisaną kwotę. Po ponownym otwarciu pobiera podsumowanie przez API-09. Płatność wymaga osobnego żądania [API-04](#api-04).
+
+Żądanie dla wyniku z API-01 i odpowiedź `201`
+
+```json
+{"offer_id": "20000000-0000-4000-8000-000000000002", "amount": "12.00", "currency": "PLN"}
+```
+
+```json
+{
+  "order_id": "40000000-0000-4000-8000-000000000004",
+  "offer_id": "20000000-0000-4000-8000-000000000002",
+  "amount": "12.00",
+  "currency": "PLN",
+  "order_status": "UNPAID",
+  "created_at": "2027-01-04T17:58:00Z"
+}
+```
 
 <a name="api-04"></a>
 
@@ -517,15 +594,131 @@ Po sprawdzeniu tożsamości i własności API rozpoznaje ponowienie przed ponown
 - **Wejście.** `{id}` identyfikuje `order_id`. Nagłówek `Idempotency-Key`. Żądanie nie ma ciała. Należność API pobiera z zamówienia.
 - **Sukces.** `202 Accepted` zwraca `payment_id`, `order_id`, `payment_status` i `checkout_url` lub `null`, gdy nie otrzymano adresu. Odpowiedź oznacza zarejestrowanie próby. Powtórzenie z tym samym kluczem zwraca tę samą próbę z bieżącym stanem (`200 OK`) bez ponownego zlecenia.
 - **Błędy.** `400` błędny identyfikator lub klucz. `401` brak ważnej sesji. `403` niewłaściwa rola. `404` zamówienie nie istnieje w zbiorze klienta. `409` zamówienie opłacone, wcześniejsza próba nadal nierozstrzygnięta lub nowa próba niedozwolona. Nowa dozwolona próba ma nowy klucz i ten sam `order_id`. Sprawdzenie stanu i rejestrację próby trzeba wykonać atomowo przed wywołaniem operatora.
+- **Operator płatności.** Tylko właściciel może zlecić płatność. `503` przy niedostępnym rejestrze sesji lub niemożności zapisania próby przed zleceniem. API przesyła `payment_id`, `amount` i `currency` zgodnie z [SEQ-01](#seq-01). `checkout_url` pochodzi od operatora. Po upływie czasu oczekiwania na odpowiedź API zmienia tylko `PENDING` na `UNKNOWN`. Odczyt lub [API-11](#api-11) może rozstrzygnąć próbę. Powrót z bramki nie daje prawa do filmu.
+
+Przykład odpowiedzi `202` po utracie odpowiedzi operatora
+
+```json
+{
+  "payment_id": "50000000-0000-4000-8000-000000000005",
+  "order_id": "40000000-0000-4000-8000-000000000004",
+  "payment_status": "UNKNOWN",
+  "checkout_url": null
+}
+```
+
+<a name="api-05"></a>
+
+### API-05 — Rozpocznij seans
+
+- **Wejście.** Klient przekazuje `rental_id` w ścieżce i `Idempotency-Key`, bez ciała. Wymagane jest własne wypożyczenie [Rental](#rental) z opłaconego zamówienia. Jeśli `rental` w API-09 jest `null`, Web pokazuje brak potwierdzonej zapłaty i nie wysyła żądania z `order_id` zamiast `rental_id`.
+- **Przebieg.** Po sprawdzeniu prawa, terminu i klucza API pyta [dostawcę](#dostawca-odtwarzania) o gotowość. Następnie blokuje konto i wypożyczenie, ponownie sprawdza właściciela, termin, klucz i dostępność miejsca zgodnie z [SEQ-02](#seq-02).
+- **Sukces.** `201` zwraca `playback_session_id`, `rental_id`, `status`, `started_at`, `activated_at` i `expires_at`. Pierwsza udana zgoda zapisuje `activated_at = started_at`, `expires_at = activated_at + 72 h` i seans w jednej transakcji. Kolejny seans ma własny `started_at` i pierwotny termin. Przy ważnym prawie znany klucz daje `200` z tymi samymi polami i bieżącym stanem pierwotnego seansu, bez nowej zgody ani zajęcia miejsca.
+- **Błędy.** `400` błędny identyfikator lub klucz, `401` brak sesji, `403` niewłaściwa rola lub wygaśnięcie prawa (`RENTAL_EXPIRED`), `404` brak własnego wypożyczenia, `409` brak miejsca. `503` niedostępność rejestru, brak gotowości dostawcy, brak odpowiedzi dostawcy lub wycofanie zapisu. Odmowa przed pierwszą zgodą nie zajmuje miejsca i pozostawia obie daty puste.
+- **Awaria po zatwierdzeniu zgody.** Gdy dostawca nie potwierdzi uruchomienia transmisji po zapisie, proponujemy `503` z kodem `PLAYBACK_DELIVERY_UNKNOWN`. Zapisany seans i obie daty pozostają w mocy. Web ponawia żądanie z tym samym kluczem, aby odczytać stan bez zajmowania drugiego miejsca. Sposób odzyskania transmisji wymaga uzgodnienia.
+
+```json
+{
+  "playback_session_id": "70000000-0000-4000-8000-000000000007",
+  "rental_id": "60000000-0000-4000-8000-000000000006",
+  "status": "ACTIVE",
+  "started_at": "2027-01-05T20:00:00Z",
+  "activated_at": "2027-01-05T20:00:00Z",
+  "expires_at": "2027-01-08T20:00:00Z"
+}
+```
+
+<a name="api-06"></a>
+
+### API-06 — Załóż konto klienta
+
+- **Wejście.** Tylko gość. Wymagane `login` i `password` zgodne z [§5.1](05_bezpieczenstwo_eksploatacja.md#sesja-logowania). Moduł Konto sprawdza unikalność znormalizowanego loginu przy zapisie.
+- **Sukces.** `201` zwraca nowe `account_id`, `role` i `status`. Konto wymaga osobnego logowania. API nie zwraca hasła ani jego skrótu.
+- **Błędy.** `400` błędna struktura, `403` aktywna sesja, próba samodzielnego nadania roli lub błąd CSRF, `409` zajęty login bez dostępu do istniejącego konta, `422` login lub hasło niespełniające wymagań, `503` niedostępność rejestru lub błąd zapisu.
+
+```json
+{"account_id": "30000000-0000-4000-8000-000000000003", "role": "CUSTOMER", "status": "ACTIVE"}
+```
+
+<a name="api-07"></a>
+
+### API-07 — Opublikuj ofertę
+
+- **Dostęp.** API sprawdza bieżącą rolę `EDITOR` i potwierdzenie obu składników w sesji. Redaktor działa w katalogu. Autora wpisu `OFFER_PUBLISHED` API ustala z sesji.
+- **Wejście.** Dokładnie jedno z pól — `film_id` istniejącego filmu albo obiekt `film` z wymaganym `title` i opcjonalnymi `release_year`, `genre`. W obu wariantach wymagamy niepustego `description`, dodatniej `price` i `currency`. Gdy formularz korzysta z wcześniejszej ceny, proponujemy przesyłać `price_version` do porównania z bieżącą wersją.
+- **Sukces.** `201` zwraca `offer_id`, `film_id` i `status: PUBLISHED`. Jak w [SEQ-03](#seq-03), zapis nowego filmu, oferty i zdarzenia jest atomowy. Oferta staje się widoczna w API-01.
+- **Błędy.** `400` błędna struktura lub wybór obu wariantów filmu, `401` brak sesji, `403` brak uprawnień lub potwierdzenia drugiego składnika, `404` nieznany film, `409` duplikat lub konflikt wersji ceny, `422` brak lub błąd ceny, waluty, opisu albo danych filmu, `503` awaria rejestru lub zapisu. Błąd nie pozostawia częściowej publikacji.
+
+Żądanie dla nowego filmu i odpowiedź `201`
+
+```json
+{
+  "film": {
+    "title": "Latarnia"
+  },
+  "description": "Opowieść o samotnym latarniku.",
+  "price": "9.00",
+  "currency": "PLN"
+}
+```
+
+```json
+{
+  "offer_id": "20000000-0000-4000-8000-000000000012",
+  "film_id": "10000000-0000-4000-8000-000000000011",
+  "status": "PUBLISHED"
+}
+```
+
+<a name="api-08"></a>
+
+### API-08 — Zakończ seans przed terminem
+
+- **Wejście.** Klient wskazuje w ścieżce własny `playback_session_id`, bez ciała. API sprawdza właściciela przez wypożyczenie i zamówienie.
+- **Sukces.** Po zakończeniu dostępu u [dostawcy](#dostawca-odtwarzania) API zapisuje `ENDED` oraz `ended_at` i zwalnia miejsce. `204` bez ciała także przy ponowieniu dla `ENDED` lub `EXPIRED`. Historia pozostaje w bazie. Operacja nie wylogowuje klienta i nie zmienia dat wypożyczenia.
+- **Wygaśnięcie.** W chwili `expires_at` dostęp ustaje automatycznie, także bez wywołania API-08. Przy wygaśnięciu trwającego seansu obowiązuje `EXPIRED` i `ended_at = expires_at`. Miejsce zwalnia się raz. Opóźnienie zapisu nie przedłuża dostępu.
+- **Błędy.** `400` błędny identyfikator, `401` brak sesji, `403` niewłaściwa rola, `404` brak własnego seansu. Dla `INTERRUPTED` proponujemy `409` do wyjaśnienia stanu. `503` awaria rejestru, zapisu lub brak potwierdzenia zatrzymania u dostawcy. Nie potwierdzamy wtedy wcześniejszego zwolnienia miejsca.
 
 <a name="api-09"></a>
 
 ### API-09 — Odczytaj własną historię
 
 - **Wejście.** Bez ciała. Opcjonalny filtr `order_id` zawęża wynik w obrębie konta z sesji. Brak filtra oznacza listę własnych zamówień.
-- **Sukces.** `200 OK` zwraca obiekt `items`. Każdy element zawiera `order_id`, `title`, `amount`, `currency`, `order_status`, `payment_status` (`null` przed pierwszą próbą) oraz `rental` (`null`, gdy nie przyznano prawa). Przy rozliczonym zamówieniu widoczny jest wynik potwierdzonej próby. Przy nierozliczonym — wynik ostatniej zarejestrowanej próby.
+- **Sukces.** `200 OK` zwraca obiekt z tablicą `items`. Każdy element zawiera `order_id`, `title`, `amount`, `currency`, `order_status`, `payment_status` (`null` przed pierwszą próbą) oraz `rental` (`null`, gdy nie przyznano prawa). Przy rozliczonym zamówieniu widoczny jest wynik potwierdzonej próby. Przy nierozliczonym — wynik ostatniej zarejestrowanej próby.
 - **Dostęp.** `rental` zawiera `rental_id`, `granted_at`, `activated_at`, `expires_at` i wyliczone po stronie API `remaining_seconds`. Do pierwszej zgody pola `activated_at`, `expires_at` i `remaining_seconds` mają wartość `null`. Od chwili wygaśnięcia pozostały czas wynosi `0`.
 - **Błędy.** `400` zły format filtra. `401` brak ważnej sesji. `403` niewłaściwa rola. `404` wskazanego zamówienia nie znaleziono w zbiorze konta. Lista bez zamówień zwraca `200` i puste `items`.
+- **Odczyt.** API pobiera dane klienta z bazy Fanta zgodnie z [SEQ-01](#seq-01). Przy niedostępnym rejestrze sesji API zwraca `503`. Odczyt nie odpytuje operatora ani dostawcy i nie uruchamia seansu.
+- **Obliczenie.** Po aktywacji proponujemy `remaining_seconds = max(0, ceil((expires_at − teraz) w sekundach))`. Do decyzji o dostępie służy dokładne porównanie czasu UTC z terminem. Odczyt w piątek o 18:00 UTC dla przykładu z API-05 daje 7200 sekund.
+
+```json
+{
+  "items": [
+    {
+      "order_id": "40000000-0000-4000-8000-000000000004",
+      "title": "Północny brzeg",
+      "amount": "12.00",
+      "currency": "PLN",
+      "order_status": "PAID",
+      "payment_status": "CONFIRMED",
+      "rental": {
+        "rental_id": "60000000-0000-4000-8000-000000000006",
+        "granted_at": "2027-01-04T18:00:00Z",
+        "activated_at": "2027-01-05T20:00:00Z",
+        "expires_at": "2027-01-08T20:00:00Z",
+        "remaining_seconds": 7200
+      }
+    }
+  ]
+}
+```
+
+<a name="api-10"></a>
+
+### API-10 — Wyloguj się
+
+- **Wejście.** Klient lub redaktor przesyła bieżące ciasteczko i token CSRF. Bez ciała i bez parametru wyboru konta lub sesji.
+- **Sukces.** Moduł Konto unieważnia wyłącznie bieżącą sesję w rejestrze. `204` bez ciała z poleceniem usunięcia ciasteczka. Ponowne użycie tego identyfikatora w chronionej operacji daje `401`. Daty wypożyczenia i pozostałe sesje logowania nie zmieniają się.
+- **Błędy.** `401` brak ważnej sesji, `403` błąd CSRF, `503` brak możliwości potwierdzenia odwołania w rejestrze. Wpływ wylogowania na trwającą transmisję pozostaje do uzgodnienia zgodnie z [§5.1](05_bezpieczenstwo_eksploatacja.md#sesja-logowania).
 
 <a name="api-11"></a>
 
@@ -550,10 +743,63 @@ Po normalizacji wymagane są `payment_id`, `provider_transaction_id`, `amount`, 
 
 **Kontrola stanu po przerwie.** API wyszukuje transakcję u operatora według `provider_transaction_id`, a gdy go brakuje, według `payment_id`. Zapytanie odbywa się poza transakcją bazy. Oba sposoby wyszukiwania wymagają potwierdzenia w ramach [ZAL-02](01_karta_projektu.md#zal-02). Wiarygodny wynik końcowy przechodzi tę samą kontrolę i zapis co powiadomienie. Odczyt stanu nie wywołuje API-11. Brak odpowiedzi, brak referencji do wyszukania lub wynik nieostateczny pozostawia próbę bez rozstrzygnięcia. Po przekroczeniu czasu oczekiwania API zmienia tylko nadal oczekującą próbę na `UNKNOWN`. Jeśli w międzyczasie powiadomienie rozstrzygnęło próbę, API zachowuje wynik i kończy kontrolę. Dopóki wynik pozostaje nieznany, [RB-02](02_wymagania.md#rb-02) wyklucza przyznanie prawa i ponowne obciążenie. [Próby kontrolne w matrycy](06_macierz_sledzenia.md#kontrola-platnosci).
 
+Przykład znormalizowanego powiadomienia po braku odpowiedzi w API-04. Po pierwszym zgodnym zapisie i po jego dokładnym powtórzeniu operator otrzyma `204`.
+
+```json
+{
+  "payment_id": "50000000-0000-4000-8000-000000000005",
+  "provider_transaction_id": "operator-105",
+  "amount": "12.00",
+  "currency": "PLN",
+  "payment_status": "CONFIRMED"
+}
+```
+
+<a name="api-12"></a>
+
+### API-12 — Odnów zgodę w trwającym seansie
+
+- **Wejście.** Klient podaje w ścieżce własny `playback_session_id` i w ciele polecenie `action` o wartości `RENEW`. API sprawdza właściciela, termin i stan seansu. Odnowienie dotyczy zgody u [dostawcy](#dostawca-odtwarzania), bez zmiany okresu wypożyczenia.
+- **Sukces.** Tylko przy `teraz < expires_at` i `status = ACTIVE`. `200` zwraca identyfikator seansu, stan i pierwotny termin. Powtórzenie wymaga kolejnej kontroli. Nie powstaje nowy seans ani dodatkowe zajęte miejsce.
+- **Błędy.** `400` błędny identyfikator lub polecenie, `401` brak sesji logowania, `403` niewłaściwa rola lub `RENTAL_EXPIRED`, `404` brak własnego seansu. Przy ważnym prawie `409` oznacza zakończony lub przerwany seans. `503` awaria rejestru albo brak potwierdzenia dostawcy. Bez pozytywnej kontroli nie wydajemy nowej zgody.
+
+Żądanie i odpowiedź sekundę przed wygaśnięciem
+
+```json
+{"action": "RENEW"}
+```
+
+```json
+{
+  "playback_session_id": "70000000-0000-4000-8000-000000000007",
+  "status": "ACTIVE",
+  "expires_at": "2027-01-08T20:00:00Z"
+}
+```
+
+Dokładnie o 20:00 UTC w tym dniu API-05 i API-12 zwracają `403`, nawet gdy zapis `EXPIRED` jest opóźniony.
+
+```json
+{"code": "RENTAL_EXPIRED", "message": "Upłynął termin dostępu do filmu."}
+```
+
+<a name="dostawca-odtwarzania"></a>
+
+### Zewnętrzny kontrakt z dostawcą odtwarzania
+
+Propozycja dla [C4-02](03_architektura.md#c4-02) i [SEQ-02](#seq-02). To wywołania wychodzące z API. Dostawca przekazuje film bezpośrednio do Web. Sposób uwierzytelnienia stron, mapowanie `film_id` na zasób dostawcy i format przekazania zgody do odtwarzacza wymagają uzgodnienia.
+
+| Krok | Dane przekazane dostawcy | Oczekiwany wynik i reakcja na błąd |
+|---|---|---|
+| Sprawdzenie gotowości w API-05 | Referencja filmu | Gotowość, odmowa lub brak odpowiedzi. Samo sprawdzenie nie przyznaje dostępu. Przy braku gotowości API nie otwiera seansu. |
+| Zgoda po zapisie w API-05, odnowienie w API-12 | Referencja filmu, `playback_session_id`, nieprzekraczalny `expires_at` | Dostawca wiąże transmisję z tym seansem i zatrzymuje ją najpóźniej w chwili wygaśnięcia. Brak potwierdzenia wymaga uzgodnienia stanu tego samego seansu. Zapisane daty pozostają w mocy. |
+| Zatrzymanie w API-08 | `playback_session_id` | Potwierdzenie zatrzymania albo informacja, że transmisja już ustała. Po braku odpowiedzi sprawdzamy stan przed potwierdzeniem zakończenia. |
+
 ### Do uzgodnienia przed implementacją
 
 - **Z operatorem płatności.** Format i weryfikacja powiadomień, identyfikatory transakcji, odpowiedzi i zasady ponawiania, sprawdzanie stanu przy braku odpowiedzi oraz ochrona przed ponownym obciążeniem. Ustalić obsługę opóźnionych i sprzecznych zdarzeń, uzgadniania rachunków i ewentualnych zwrotów.
 - **W zespole i z zamawiającym.** Zatwierdzić sposób akceptacji zmienionej ceny i zachowania należności z chwili złożenia zamówienia, waluty, czas oczekiwania na operatora oraz warunki zezwolenia na kolejną próbę. Klucze ponowień, nazwy stanów technicznych i kody błędów są propozycjami.
-- **Z dostawcą odtwarzania.** Sprawdzić możliwość wyegzekwowania terminu wygaśnięcia i dalsze zasady opisane w [PROC-02](02_wymagania.md#proc-02) oraz [C4-02](03_architektura.md#c4-02). SEQ-01 nie rozstrzyga limitu seansów ani zwalniania miejsca.
+- **Z dostawcą odtwarzania.** Sprawdzić możliwość wyegzekwowania terminu wygaśnięcia i dalsze zasady opisane w [PROC-02](02_wymagania.md#proc-02) oraz [C4-02](03_architektura.md#c4-02). Uzgodnić limit, sposób liczenia seansów, odzyskanie transmisji po awarii i zwalnianie miejsca po zerwaniu połączenia.
+- **W zespole.** Ustalić reguły wyszukiwania, normalizację loginu, wymianę wyzwania i tokenu CSRF, wykrywanie duplikatów ofert, źródło wersji ceny oraz zaokrąglanie czasu w historii.
 
-[Powiązania E15 w matrycy śledzenia](06_macierz_sledzenia.md#powiazania-dane-api).
+[Powiązania API-01–12 w matrycy śledzenia](06_macierz_sledzenia.md#powiazania-dane-api).
