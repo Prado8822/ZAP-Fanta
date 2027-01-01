@@ -16,8 +16,8 @@ flowchart TB
     Playback["INT-06 · Dostawca odtwarzania<br/>System zewnętrzny"]
 
     Guest -->|"Wyszukuje filmy i rejestruje konto · HTTPS"| Fanta
-    Customer -->|"Zamawia, płaci, sprawdza historię i żąda odtworzenia · HTTPS"| Fanta
-    Editor -->|"Loguje się i publikuje oferty · HTTPS"| Fanta
+    Customer -->|"Loguje się, zamawia, płaci, sprawdza historię<br/>i żąda odtworzenia · HTTPS"| Fanta
+    Editor -->|"Loguje się dwuskładnikowo i publikuje oferty · HTTPS"| Fanta
     Fanta -->|"Zleca płatność · HTTPS"| Pay
     Pay -->|"Przekazuje wynik · HTTPS"| Fanta
     Fanta -->|"Przekazuje zgodę i termin dostępu · HTTPS"| Playback
@@ -25,6 +25,8 @@ flowchart TB
 ```
 
 Fanta prowadzi katalog, obsługuje zamówienia i rozstrzyga o prawie do odtworzenia. Operator płatności rozlicza transakcję, a dostawca odtwarzania dostarcza film bezpośrednio do przeglądarki. Rozdzielenie odpowiedzialności pozwala wskazać, kto potwierdza płatność i kto stosuje termin dostępu do transmisji. Administrator infrastruktury (INT-04) pozostaje interesariuszem bez odrębnej roli biznesowej w MVP.
+
+W wariancie [ADR-003](adr/ADR-003-logowanie.md) Fanta sama rejestruje klientów i uwierzytelnia obie role. Dostawca odtwarzania otrzymuje zgodę na seans bez danych logowania użytkownika.
 
 Powiązania obejmują [ACT-01–03](02_wymagania.md#act-01), [INT-05–06](01_karta_projektu.md#int-05), [PROC-01–03](02_wymagania.md#proc-01) i [FR-01–09](02_wymagania.md#zestawienie).
 
@@ -42,16 +44,16 @@ flowchart TB
 
     subgraph Fanta["Granica systemu Fanta"]
         Web["Web · aplikacja przeglądarkowa<br/>Katalog, konto, historia, panel redakcji i odtwarzacz"]
-        API["API · proponowany monolit modułowy<br/>Reguły biznesowe, uprawnienia i integracje"]
-        DB[("Baza danych · kandydat PostgreSQL<br/>Dane katalogu, kont, zamówień i wypożyczeń")]
+        API["API · proponowany monolit modułowy<br/>Logowanie, kontrola sesji, reguły biznesowe i integracje"]
+        DB[("Baza danych · kandydat PostgreSQL<br/>Dane biznesowe, poświadczenia i rejestr sesji logowania")]
 
-        Web -->|"Żądania aplikacji · REST/JSON przez HTTPS"| API
+        Web -->|"Żądania i ciasteczko sesji<br/>REST/JSON przez HTTPS"| API
         API -->|"Odczyt i zapis · SQL przez TLS"| DB
     end
 
     Guest -->|"Katalog i rejestracja · HTTPS"| Web
-    Customer -->|"Zamówienia, historia i seanse · HTTPS"| Web
-    Editor -->|"Logowanie i publikacja ofert · HTTPS"| Web
+    Customer -->|"Logowanie, zamówienia, historia i seanse · HTTPS"| Web
+    Editor -->|"Hasło, drugi składnik i publikacja · HTTPS"| Web
     API -->|"Zlecenie i sprawdzanie stanu transakcji · HTTPS"| Pay
     Pay -->|"Powiadomienie o wyniku · webhook HTTPS"| API
     API -->|"Uzgodnienie odtworzenia i granicy dostępu · HTTPS"| Playback
@@ -60,9 +62,9 @@ flowchart TB
 
 | Kontener | Odpowiedzialność | Proponowana technologia i komunikacja |
 |---|---|---|
-| Web | Interfejs wspólny dla trzech ról. Historia pokazuje stan płatności, termin i czas pozostały do końca wypożyczenia. Odtwarzacz pobiera film od dostawcy. | React i TypeScript jako kandydaci. HTTPS dla przeglądarki, REST/JSON dla API. |
-| API | Jeden wdrażany backend z modułami Konto, Katalog, Zamówienie, Płatność, Odtwarzanie i Redakcja. Sprawdza rolę i własność zasobu przed operacją. | Java i Spring Boot jako kandydaci. REST/JSON dla Web, SQL przez TLS dla bazy. |
-| Baza danych | Dane biznesowe oraz proponowane ograniczenia integralności dla zamówień, płatności, wypożyczeń i seansów. | Relacyjna baza danych. PostgreSQL jako kandydat. Spośród kontenerów aplikacji dostęp ma wyłącznie API. |
+| Web | Wspólny interfejs obsługuje rejestrację, logowanie z dodatkowym składnikiem dla redaktora i wylogowanie. Historia pokazuje stan płatności, termin i czas pozostały do końca wypożyczenia. Odtwarzacz pobiera film od dostawcy. | React i TypeScript jako kandydaci. HTTPS dla przeglądarki, REST/JSON dla API. |
+| API | Jeden wdrażany backend z modułami Konto, Katalog, Zamówienie, Płatność, Odtwarzanie i Redakcja. Moduł Konto weryfikuje składniki logowania i unieważnia sesje. API sprawdza rolę i własność zasobu przed operacją. | Java i Spring Boot jako kandydaci. REST/JSON dla Web, SQL przez TLS dla bazy. |
+| Baza danych | Przechowuje dane biznesowe i egzekwuje ograniczenia integralności. Dane techniczne modułu Konto, w tym skróty haseł, klucze publiczne i rejestr sesji logowania, pozostają oddzielone od danych seansów. | Relacyjna baza danych. PostgreSQL jako kandydat. Spośród kontenerów aplikacji dostęp ma wyłącznie API. |
 
 **Właściciele integracji w API**
 
@@ -79,7 +81,8 @@ Powiązania z wymaganiami i weryfikacją są opisane w [matrycy](06_macierz_sled
 | Backend | Java i Spring Boot | Wydzielone moduły, wspólna kontrola dostępu i lokalne transakcje (FR-04–05, FR-09, NFR-02 i NFR-05). Wersje i kompetencje zespołu wykonawczego do sprawdzenia. |
 | Baza | PostgreSQL | Wspólna transakcja dla zapłaty i prawa oraz osobna dla pierwszej zgody i seansu. [ADR-002](adr/ADR-002-model-danych.md) opisuje wpływ blokad na czas decyzji (NFR-02). Odtworzenie danych wymaga osobnego projektu i próby (NFR-04). |
 | Protokoły | HTTPS oraz REST/JSON dla Web–API | Wspólny kontrakt aplikacji. Protokoły i formaty kontraktów dostawców do zweryfikowania. |
-| Tożsamość i uruchomienie | Do uzgodnienia | Porównać konta własne z zewnętrznym dostawcą tożsamości, w tym obsługę drugiego składnika dla redaktora (NFR-06). Ustalić hosting, monitoring i warunki odtworzenia (NFR-03–04). |
+| Tożsamość | Konta lokalne, sesje serwerowe i WebAuthn dla redaktora | [ADR-003](adr/ADR-003-logowanie.md) porównuje obsługę kont i wylogowania z usługą zewnętrzną. [Model sesji](05_bezpieczenstwo_eksploatacja.md#sesja-logowania) opisuje odwołanie dostępu i drugi składnik (FR-02, FR-06, NFR-06). |
+| Uruchomienie | Do uzgodnienia | Ustalić hosting, monitoring i warunki odtworzenia (NFR-03–04). |
 
 Wartości progowe i warunki pomiarów NFR pozostają [propozycjami do uzgodnienia](02_wymagania.md#jakosc). Wybór technologii sam w sobie nie potwierdza osiągnięcia progów.
 
@@ -89,6 +92,7 @@ Wartości progowe i warunki pomiarów NFR pozostają [propozycjami do uzgodnieni
 |---|---|---|---|
 | [ADR-001](adr/ADR-001-styl-architektury.md) | Styl architektury API dla MVP | Proponowana | FR-03–05, FR-07–09, NFR-01–06, OGR-01 |
 | [ADR-002](adr/ADR-002-model-danych.md) | Model danych i współbieżność operacji | Proponowana | FR-03–05, FR-08–09, NFR-02, NFR-04–05 |
+| [ADR-003](adr/ADR-003-logowanie.md) | Logowanie i unieważnianie sesji | Proponowana | [FR-02, FR-06, NFR-06](06_macierz_sledzenia.md#adr-003) |
 
 [ERD-01](04_dane_i_logika.md#erd-01) rozwija kontener bazy danych z C4-02. [RI-01–06](04_dane_i_logika.md#reguly-integralnosci) rozdzielają ograniczenia bazy i obowiązki API. [Matryca](06_macierz_sledzenia.md#powiazania-ri) wskazuje przypadki do sprawdzenia.
 
