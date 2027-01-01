@@ -224,6 +224,19 @@ Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynnoś�
 | [FR-02](#wiersz-fr-02), [FR-06](#wiersz-fr-06), [FR-09](#wiersz-fr-09), [NFR-05](#wiersz-nfr-05) | Account i RentalOrder. Zajęty login nie pozwala przejąć konta. Redaktor nie odczyta cudzych zamówień ([GWT-12](02_wymagania.md#gwt-12), [GWT-28](02_wymagania.md#gwt-28)). |
 | [FR-07](#wiersz-fr-07), [FR-14](#wiersz-fr-14) · [PROC-03](#powiazania-proc-03) | [AuditEvent](04_dane_i_logika.md#audit-event), Account, Offer i Film. Opcjonalny dziennik pokazuje własne publikacje z tytułem i czasem, bez danych klientów ([GWT-37](02_wymagania.md#gwt-37)). |
 
+<a name="powiazania-sekwencji"></a>
+
+### Stany prawa i sekwencje operacji
+
+[ST-01](04_dane_i_logika.md#st-01) opisuje prawo klienta. [SEQ-01](04_dane_i_logika.md#seq-01) pokazuje, jak to prawo powstaje, a [SEQ-02](04_dane_i_logika.md#seq-02) pokazuje, kiedy zaczyna biec termin. [SEQ-03](04_dane_i_logika.md#seq-03) dotyczy publikacji w katalogu. We wszystkich sekwencjach Web komunikuje się z bazą przez API zgodnie z [C4-02](03_architektura.md#c4-02).
+
+| Model i proces | Wymagania i dane | Przypadek do sprawdzenia |
+|---|---|---|
+| [ST-01](04_dane_i_logika.md#st-01) · [PROC-01](#powiazania-proc-01) i [PROC-02](#powiazania-proc-02) | [FR-04](#wiersz-fr-04), [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [FR-09](#wiersz-fr-09) · [Rental](04_dane_i_logika.md#rental) | Po zapłacie oba pola czasu są puste. Pierwsza zgoda wyznacza jeden termin. W historii sprawdzić [ostatnią sekundę i wygaśnięcie](#granica-czasu) zgodnie z [RI-03](04_dane_i_logika.md#ri-03) i [RI-04](04_dane_i_logika.md#ri-04). |
+| [SEQ-02](04_dane_i_logika.md#seq-02) · [PROC-02](#powiazania-proc-02) | [FR-05](#wiersz-fr-05), [NFR-02](#wiersz-nfr-02) · Rental, [PlaybackSession](04_dane_i_logika.md#playback-session) | Wymusić odmowę dostawcy przed pierwszą zgodą. Sprawdzić brak nowego seansu, wolne miejsce i obie daty równe `NULL`. Po udanej próbie liczyć 72 godziny od zgody ([GWT-09](02_wymagania.md#gwt-09)). W pomiarze uwzględnić oczekiwanie na dostawcę. |
+| [SEQ-02](04_dane_i_logika.md#seq-02) · [RI-05](04_dane_i_logika.md#ri-05) | [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08) · Account, PlaybackSession | Sprawdzić równoczesne żądania i brak miejsca ([GWT-23](02_wymagania.md#gwt-23), [GWT-30](02_wymagania.md#gwt-30)). Zakończenie zwalnia miejsce. Wznowienie zachowuje termin, a wygaśnięcie kończy również trwający seans ([GWT-26](02_wymagania.md#gwt-26)). Zwolnienie po przerwaniu wymaga uzgodnienia. |
+| [SEQ-03](04_dane_i_logika.md#seq-03) · [PROC-03](#powiazania-proc-03) | [FR-02](#wiersz-fr-02), [FR-07](#wiersz-fr-07) · Account, [Film](04_dane_i_logika.md#film), [Offer](04_dane_i_logika.md#offer), [AuditEvent](04_dane_i_logika.md#audit-event) | Sprawdzić publikację dla obu wariantów filmu, odmowę przy braku uprawnień i błąd ceny ([GWT-13](02_wymagania.md#gwt-13), [GWT-14](02_wymagania.md#gwt-14), [GWT-25](02_wymagania.md#gwt-25)). Przy duplikacie lub awarii zapisu zdarzenia porównać katalog i dziennik ze stanem sprzed próby. Żaden częściowy zapis nie może pozostać. |
+
 ## 6.3. Kontrola pokrycia
 
 <a name="pokrycie"></a>Każdy identyfikator liczymy raz. FR-02 i FR-09 występują w dwóch procesach. Scenariusze oznaczone jako propozycje pozostają do uzgodnienia.
@@ -243,6 +256,7 @@ Powiązania z [celami biznesowymi](#cele-biznesowe) wskazują, którą czynnoś�
 | Historie Must Have ujęte na diagramach procesów | 9 z 9. [PROC-01](#powiazania-proc-01), [PROC-02](#powiazania-proc-02) i [PROC-03](#powiazania-proc-03). Wspólne wymagania liczymy raz. |
 | Reguły biznesowe powiązane z wymaganiami | 6 z 6. Propozycje wymagają potwierdzenia. |
 | Historie Must Have powiązane ze szkicem architektury | 9 z 9. [Powiązania robocze](#powiazania-architektury) obejmują Web, API i bazę. |
+| Procesy z diagramem sekwencji | 3 z 3. [Sekwencje](#powiazania-sekwencji) obejmują płatność, kontrolę dostępu i publikację oferty. |
 | Historie Must Have z kontraktem API, modelem danych i sekwencją E15 | 3 z 9. [FR-03, FR-04 i FR-09](#powiazania-dane-api) mają cztery proponowane kontrakty i powiązania z ERD-01 oraz SEQ-01. |
 | NFR z progiem, modułem, celem, procesem i procedurą weryfikacji | [8 z 8](#powiazania-nfr) w pięciu charakterystykach. Pomiary zaplanowano na część 2. |
 | NFR powiązane ze szkicem architektury | 8 z 8. [Powiązania robocze](#powiazania-architektury) służą do dyskusji o projekcie. Potwierdzenie rozwiązań i pomiary pozostają do wykonania. |
