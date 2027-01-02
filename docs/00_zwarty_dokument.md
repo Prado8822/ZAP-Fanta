@@ -51,7 +51,7 @@ Wydanie v0.5 obejmuje wymagania i sposoby ich sprawdzenia. W ramach v0.9 rozwija
 6. [Matryca Śledzenia Wymagań (Traceability Matrix)](06_macierz_sledzenia.md)
    - [Cele biznesowe](06_macierz_sledzenia.md#cele-biznesowe) · [Wymagania funkcjonalne](06_macierz_sledzenia.md#wiersz-fr-01) · [Wymagania jakościowe](06_macierz_sledzenia.md#powiazania-nfr) · [Powiązania RI](06_macierz_sledzenia.md#powiazania-ri) · [Powiązania ADR-003](06_macierz_sledzenia.md#adr-003) · [Kontrola płatności](06_macierz_sledzenia.md#kontrola-platnosci) · [Kontrola pokrycia](06_macierz_sledzenia.md#pokrycie)
 
-[Rejestr decyzji architektonicznych (ADR)](adr/README.md) · [Załączniki i planowane makiety](zalaczniki/README.md)
+[Rejestr decyzji architektonicznych (ADR)](adr/README.md) · [Załącznik C. Makiety](zalaczniki/README.md) · [UI-01. Oferta i cena](zalaczniki/ui-01-oferta.svg) · [UI-02. Moje wypożyczenia](zalaczniki/ui-02-wypozyczenia.svg)
 
 <div style="page-break-after: always;"></div>
 
@@ -93,8 +93,10 @@ Wydanie v0.5 obejmuje wymagania i sposoby ich sprawdzenia. W ramach v0.9 rozwija
 
 @import "adr/ADR-004-platnosci.md"
 
-<!-- Opcjonalnie — makiety: dopisz poniżej (poza komentarzem, od początku linii) @import "zalaczniki/README.md" -->
-
 ## Załącznik B. Recenzje i odbiór
 
 Rejestr uwag z recenzji krzyżowej i od Zamawiającego: Issues z etykietami `recenzja`, `uwaga-prowadzacego` i `uwaga-odbioru` w repozytorium. Protokół zdawczo-odbiorczy zostanie dołączony na etapie odbioru.
+
+<div style="page-break-after: always;"></div>
+
+@import "zalaczniki/README.md"
