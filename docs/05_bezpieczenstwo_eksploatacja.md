@@ -144,33 +144,109 @@ W każdym wierszu rozpatrujemy wnioski o **dostęp i kopię, sprostowanie, usuni
 
 Podstawy analizy — [RODO, art. 5–9, 12–21, 25–26, 28 i 32](https://eur-lex.europa.eu/eli/reg/2016/679/oj/pol/pdf), [UODO o ustalaniu okresów przechowywania](https://www.uodo.gov.pl/pl/676/4260) i [UODO o informacji i prawach osób](https://uodo.gov.pl/pl/493/2254). [Plan sprawdzenia powiązań i usuwania](06_macierz_sledzenia.md#kontrola-rodo).
 
+<a name="srodowiska"></a>
+
 ## 5.3. Wymagania infrastrukturalne i środowiskowe
 
-| Środowisko | Przeznaczenie | Parametry (rekomendowane) | Uwagi |
-|---|---|---|---|
-| Produkcyjne | [ ] | [np. 2 × vCPU 4, RAM 8 GB dla API; zarządzana baza PostgreSQL 2 vCPU / 4 GB / 100 GB SSD] | [region UE] |
-| Testowe (staging) | [ ] | [ ] | [dane fikcyjne / zanonimizowane] |
-| Deweloperskie | [ ] | [np. Docker Compose na stacji roboczej] | |
+Poniższe parametry to **propozycja do sprawdzenia w testach** dla [Web, API i bazy z C4-02](03_architektura.md#c4-02). Przyjmujemy wariant z PostgreSQL opisany w [ADR-002](adr/ADR-002-model-danych.md). Dostawca wysyła film bezpośrednio do przeglądarki. W budżecie Fanta uwzględniamy metadane filmu, obsługę zamówień i decyzje o dostępie. Hosting, wersje oprogramowania i rzeczywisty ruch wymagają uzgodnienia.
 
-**Sieć i bezpieczeństwo brzegowe:** [np. TLS 1.2+, reverse proxy / WAF, baza niedostępna z Internetu]
-**Monitoring i logowanie:** [co monitorujemy, progi alarmowe — powiązanie z NFR-03]
-**Gotowość na automatyzację (CI/CD w cz. 2):** [np. aplikacja konfigurowana zmiennymi środowiskowymi, konteneryzacja]
+| Środowisko | Przeznaczenie | Proponowane zasoby | Uzasadnienie i sposób sprawdzenia |
+|---|---|---|---|
+| Deweloperskie | Lokalna praca jednej osoby, testy funkcjonalne i symulatory obu dostawców | Łącznie 2 vCPU, 4 GiB RAM i 20 GiB SSD na stacji roboczej. Web, API i baza w Docker Compose. | Mały katalog i pojedyncze żądania pozwalają sprawdzić przepływ od zamówienia do seansu. Dysk obejmuje obrazy, dane fikcyjne i logi. |
+| Testowe (staging) | Pełne próby NFR-01–04 oraz awarie bramki na danych syntetycznych | Na czas pomiarów konfiguracja produkcyjna. Osobny generator i symulatory na 2 vCPU, 4 GiB RAM i 20 GiB SSD. Na czas DR-01 dodatkowa izolowana instancja wielkości bazy produkcyjnej. | Odtwarzamy katalog 10 000 filmów i obciążenie 100 użytkowników. Sprawdzamy, czy generator utrzymuje 50 żądań/s w teście decyzji. Odtworzenie wymaga miejsca na niezależny zestaw danych. |
+| Produkcyjne | Katalog, logowanie, rozliczenia i kontrola dostępu | Dwa węzły po 2 vCPU, 4 GiB RAM i 20 GiB SSD na Web i API. Osobna baza z 4 vCPU, 16 GiB RAM i 100 GiB SSD. | Przy równym podziale na węzeł przypada 50 wyszukujących lub 25 decyzji/s w osobnych próbach. Dwa węzły umożliwią wymianę jednej instancji podczas wdrożenia. Sprawdzimy także obciążenie pojedynczego węzła. |
+
+**Dobór pojemności.** Na każdym węźle rezerwujemy roboczo 2 GiB dla procesu API i 2 GiB dla Web, systemu i narzędzi. W bazie zakładamy 40 GiB na dane z indeksami, 20 GiB na lokalny dziennik transakcji (WAL), 20 GiB na operacje tymczasowe i 20 GiB rezerwy. Dla bazy zakładamy równoległą obsługę wyszukiwania, zapisu decyzji i archiwizacji. Przy 16 GiB RAM sprawdzimy, czy najczęściej czytane strony katalogu i indeksy mieszczą się w pamięci. Rozmiar historii i tempo przyrostu WAL trzeba zmierzyć. Magazyn kopii liczymy oddzielnie. Po próbach porównamy p95, obciążenie CPU, zajętość pamięci, czas operacji dyskowych i oczekiwanie na blokady. Przed zwiększeniem zasobów sprawdzimy plan wyszukiwania i czas transakcji.
+
+### Sieć i wdrożenia
+
+- **Wejście.** Publiczny serwer pośredniczący udostępnia Web i ścieżki API pod wspólnym adresem HTTPS. Proponujemy TLS 1.3 i TLS 1.2 dla zgodności. Ruch rozdzielamy między zdrowe węzły. Dla [API-11](#operator-api-11) sprawdzamy osobno tożsamość operatora, uprawnienie i integralność komunikatu.
+- **Sieć prywatna.** Zapora domyślnie odrzuca ruch. Do bazy spośród aplikacji łączy się tylko API przez SQL z TLS. Baza nie ma publicznego adresu. Wyjście do usług płatności i odtwarzania ograniczamy do uzgodnionych adresów HTTPS. Obsługa kopii i administracja korzystają z odrębnych uprawnień, prywatnego połączenia i rejestru dostępu. Rozdzielamy sieci, konta i klucze środowisk.
+- **CI/CD w części 2.** Budować wersjonowane obrazy Web i API, przekazywać konfigurację przy uruchomieniu, a sekrety pobierać z magazynu danego środowiska. W staging sprawdzić migracje i testy kontraktów z symulatorami. Ten sam obraz wdrażać po jednym węźle. Przy błędzie sondy przerwać wdrożenie i wrócić do poprzedniego obrazu po sprawdzeniu zgodności schematu.
+
+Punkty odniesienia dla projektu sieci — OWASP o [segmentacji](https://cheatsheetseries.owasp.org/cheatsheets/Network_Segmentation_Cheat_Sheet.html) i [TLS](https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html).
+
+<a name="monitoring"></a>
+
+### Monitoring i reakcja na alarmy
+
+**Dostępność.** Zewnętrzna sonda co minutę UTC pobiera własne zamówienie kontrolne przez [API-09](04_dane_i_logika.md#api-09). Wymagamy w ciągu 5 s odpowiedzi `200`, stanu `PAID` i prawa z pustymi `activated_at` i `expires_at`. Konto sondy odnawia logowanie według [§5.1](#sesja-logowania). W [NFR-03](02_wymagania.md#pomiar-03) dzielimy liczbę sukcesów przez wszystkie minuty miesiąca. Brak próbki, błędną odpowiedź lub przekroczenie czasu liczymy jako nieudaną próbę, także podczas prac serwisowych. Dla 28 dni próg 99,5% dopuszcza 201 nieudanych prób z 40 320. Po 120 nieudanych próbach zostaje 81.
+
+**Wydajność.** Na staging stosujemy generator w sieci lokalnej API i osobne próby z §2.4. Dla [NFR-01](02_wymagania.md#pomiar-01) 100 osób wyszukuje po 100 tytułów, p95 ma wynieść ≤ 500 ms. Dla [NFR-02](02_wymagania.md#pomiar-02) przez 10 min w każdej sekundzie oczekujemy 25 pierwszych zgód i 25 poprawnych odmów po terminie, p95 ma wynieść ≤ 1 s. Błąd, zły wynik lub brak odpowiedzi po 5 s liczymy jako czas nieskończony. Osobno sprawdzamy poprawność wszystkich odpowiedzi.
+
+| Sygnał | Proponowany próg alarmu | Pierwsze działanie dyżurnego |
+|---|---|---|
+| Sonda i baza | Dwie kolejne nieudane próby lub utrata połączeń z bazą na obu węzłach | Sprawdzić sieć, konto sondy i stan bazy. Przy potwierdzonej utracie danych uruchomić [DR-01](#dr-01). |
+| Czasy API i zasoby | p95 wyszukiwania powyżej 500 ms lub decyzji powyżej 1 s przez dwa kolejne okna po 5 min albo wolne miejsce poniżej 20% | Sprawdzić liczbę żądań i błędów, blokady, obciążenie oraz przyrost WAL. Progi produkcyjne służą do diagnostyki. |
+| Operator płatności | Trzy kolejne przekroczenia czasu odpowiedzi lub najstarsza nierozstrzygnięta próba starsza niż 5 min | Sprawdzić łączność i kolejkę odczytów według [DR-02](#dr-02). Każdy konflikt wyniku przekazać do wyjaśnienia. |
+| Kopie i WAL | Nieudana kopia, luka w archiwum lub opóźnienie trwałego zapisu ponad 8 min przy aktywnych zapisach | Sprawdzić magazyn, wolne miejsce i ostatni ciągły punkt odtworzenia. Przy zagrożeniu RPO wstrzymać nowe zapisy i powiadomić odpowiedzialnego za bazę. |
+
+Alerty i wyniki sondy przechowujemy poza monitorowaną bazą. Dyżurny zapisuje czasy UTC, etap, rodzaj błędu i liczebności. Logi i dostęp do nich podlegają [zasadom §5.2](#zakres-danych). Nie zapisujemy treści płatności, loginów, identyfikatorów sesji ani ciasteczek.
+
+<a name="kopie"></a>
 
 ## 5.4. Polityka backupu i scenariusze awaryjne (Disaster Recovery)
 
-| Parametr | Wartość | Uzasadnienie |
+**Cele [NFR-04](02_wymagania.md#pomiar-04) dla utraty bazy** to przywrócenie usługi w czasie RTO ≤ 2 h i utrata najwyżej 15 min zapisów (RPO). Poniższe czasy są szacunkami do weryfikacji. Wyniki wpiszemy do protokołu po próbie.
+
+| Element | Proponowana polityka | Kontrola |
 |---|---|---|
-| **RPO** (maks. akceptowalna utrata danych) | [np. 15 min] | [np. utrata rezerwacji z dłuższego okresu jest nieakceptowalna dla klienta] |
-| **RTO** (maks. czas przywrócenia działania) | [np. 4 h] | [spójne z NFR-03] |
-| Kopia pełna | [np. codziennie 2:00, retencja 30 dni] | |
-| Kopia przyrostowa / WAL | [np. ciągła archiwizacja co 15 min] | |
-| Lokalizacja kopii | [np. inny region UE, szyfrowane] | |
-| Test odtworzenia | [np. raz na kwartał, raport] | |
+| Kopia pełna | Codziennie o 02:00 UTC fizyczna kopia bazowa. Dla PostgreSQL stosujemy [odtwarzanie z archiwum WAL](https://www.postgresql.org/docs/current/continuous-archiving.html). | Sprawdzić zakończenie, sumy kontrolne i dostępność ciągłego WAL od początku kopii. Zachować poprzedni sprawny zestaw. |
+| Dziennik WAL | Archiwizować każdy zamknięty segment. Przy małym ruchu proponujemy [archive_timeout](https://www.postgresql.org/docs/current/runtime-config-wal.html) równy 5 min. | Porównywać pozycję zapisu z ostatnią ciągłą pozycją potwierdzoną przez magazyn. Samo zamknięcie segmentu nie potwierdza dostarczenia. |
+| Miejsce i retencja | Szyfrowany magazyn w odrębnej lokalizacji w UE, poza domeną awarii bazy. Osobne klucze i uprawnienia do zapisu, odczytu i usuwania. Proponujemy do 30 dni dla zestawów i WAL zgodnie z [§5.2](#zakres-danych). | Przed rotacją sprawdzić zależności kopii i ciągłość WAL dla zachowanych punktów. Uzgodnić retencję, lokalizację i dostęp z administratorem danych. Sprawdzać dostęp do kluczy w izolacji. |
+| Próba odtworzenia | Przed uruchomieniem, następnie co kwartał i po zmianie mechanizmu kopii. Użyć izolowanego staging i kopii danych syntetycznych. | Dyżurny bazy odtwarza dane. Osoba odpowiedzialna za API uzgadnia płatności. Druga osoba porównuje wynik ze wzorcem i podpisuje protokół. |
 
-### Scenariusze awaryjne
+<a name="dr-01"></a>
 
-| ID | Scenariusz | Wykrycie | Reakcja | Czas przywrócenia |
-|---|---|---|---|---|
-| DR-01 | Awaria serwera aplikacji | [monitoring] | [ ] | [ ] |
-| DR-02 | Utrata / uszkodzenie bazy danych | [ ] | [odtworzenie z kopii + WAL] | [≤ RTO] |
-| DR-03 | Niedostępność systemu zewnętrznego (np. e-mail, płatności) | [ ] | [kolejkowanie, ponowienia] | [ ] |
+### DR-01 — utrata bazy danych
+
+**Wykrycie.** Oba węzły zgłaszają błędy odczytu i zapisu, a sonda historii przestaje zwracać poprawny stan. Dyżurny potwierdza utratę bazy w monitoringu magazynu danych. Czas liczymy od chwili awarii, łącznie z wykryciem.
+
+| Etap | Odpowiedzialny i czynność | Szacunek |
+|---|---|---:|
+| Wykrycie i zabezpieczenie | Dyżurny blokuje zapisy i automatyczne zlecenia, odcina dawną instancję od ruchu i zapisuje czas awarii. | 5 min |
+| Przygotowanie | Opiekun bazy uruchamia izolowaną instancję, wybiera najnowszy sprawny zestaw i sprawdza klucze. | 10 min |
+| Kopia bazowa | Opiekun bazy pobiera i odtwarza kopię o założonym rozmiarze do 40 GiB. Przy efektywnych 32 MiB/s zajmie to 21 min 20 s, pozostałe 3 min 40 s przeznaczamy na kontrolę. | 25 min |
+| Odtworzenie WAL | Opiekun bazy odtwarza ciągły dziennik do ostatniego spójnego punktu i mierzy utratę zapisów przed uzupełnieniem z zewnątrz. | 15 min |
+| Ochrona danych | Opiekun API unieważnia odtworzone sesje logowania i wyzwania. Stosuje ponownie [korekty, ograniczenia i usunięcia](#prawa-osob) z oddzielnego wykazu. | 10 min |
+| Uzgodnienie | Opiekun API porównuje transakcje z operatorem według [wspólnej procedury](#uzgodnienie-dr) i sprawdza prawa oraz pierwotne daty seansów. | 25 min |
+| Powrót do pracy | Dyżurny kieruje API do odtworzonej bazy, sprawdza zapis kontrolny i pierwszą udaną [próbę NFR-03](#monitoring), po czym otwiera ruch. | 5 min |
+
+**Szacunek RTO.** 5 + 10 + 25 + 15 + 10 + 25 + 5 = **95 min**. Z limitu 120 min pozostaje 25 min. Założenia obejmują dostępne klucze, ciągły WAL i działający odczyt wyników operatora. Na 15 min odtwarzania WAL zakładamy do 12 GiB dziennika od początku ostatniej kopii przy efektywnym tempie 16 MiB/s (12 min 48 s) i 2 min 12 s na porównanie ze wzorcem. Na uzgodnienie przyjmujemy do 600 zaległych prób przy jednej odpowiedzi na sekundę (10 min) i 15 min na sprawdzenie rozbieżności oraz praw. To założenia do sprawdzenia z operatorem i w teście obciążeniowym.
+
+**Szacunek RPO.** Zakładamy do 5 min na zamknięcie segmentu i do 3 min na dostarczenie oraz potwierdzenie w niezależnym magazynie. Dodajemy do 1 min na odstęp między seriami kontrolnymi. Przy ciągłym archiwum daje to **do 9 min** wobec limitu 15 min. Luka w WAL, opóźniona archiwizacja lub konieczność wyboru starszego punktu wymagają ponownego wyznaczenia straty.
+
+<a name="proba-dr"></a>
+
+#### Próba i kryteria zakończenia DR-01
+
+1. Na staging zapisać wersje, rozmiar bazy i konfigurację. Przez godzinę przed symulowaną utratą bazy co minutę zapisywać serię zamówień, wyników płatności i decyzji o odtworzeniu. Poza bazą przechować wzorzec z czasami zatwierdzenia, identyfikatorami, stanami i datami. Uwzględnić prawo przed aktywacją, aktywne, wygasłe i odmowę płatności.
+2. Zanotować moment awarii `t0`. Po odtworzeniu WAL **przed uzgodnieniem** porównać całe serie ze wzorcem. Wyznaczyć czas ostatniego zapisu w ostatniej pełnej minucie nieprzerwanego ciągu (`t1`). Strata wynosi `t0 − t1`. Późniejsze pojedyncze rekordy i dane od operatora nie przesuwają `t1`.
+3. Po kontrolach ochrony danych i uzgodnieniu płatności z symulatorem zapisać czas pierwszej udanej próby NFR-03 (`t2`). Czas powrotu wynosi `t2 − t0`. Zestawić w protokole czasy etapów, ostatni punkt, rozbieżności, liczbę praw na zamówienie i wynik sondy.
+4. **Warunek zaliczenia.** Wymagamy pełnego punktu, straty ≤ 15 min i powrotu ≤ 120 min bez zaokrąglania. Przed otwarciem ruchu potwierdzić spójność praw, brak podwójnych rozliczeń i nieskuteczność starych sesji logowania. Przy braku punktu, niespójności lub przekroczeniu limitu zapisać niepowodzenie, usunąć przyczynę i powtórzyć próbę. Odtwarzanie usługi kontynuować również po przekroczeniu RTO.
+
+<a name="dr-02"></a>
+
+### DR-02 — niedostępność bramki płatniczej
+
+**Wykrycie.** Rosną czasy oczekiwania na operatora oraz liczba prób `UNKNOWN` i zaległych `PENDING`. [Sonda historii](#monitoring) może nadal działać, ponieważ API-09 czyta dane lokalne. Dyżurny sprawdza stan połączenia z operatorem i osobno możliwość przyjmowania powiadomień.
+
+1. Opiekun API sprawdza, czy [API-04](04_dane_i_logika.md#api-04) zapisało próbę przed wysłaniem zlecenia. Po przekroczeniu czasu zmienia wyłącznie nadal oczekujące `PENDING` na `UNKNOWN`. Zamówienie pozostaje `PAYMENT_UNCONFIRMED`. Brak odpowiedzi nie dowodzi zapłaty, więc klient nie uzyskuje prawa ani możliwości ponownego obciążenia za to zamówienie.
+2. Zachować dostęp do katalogu, historii i wcześniej potwierdzonych praw. Dla właściciela ponowienie z tym samym kluczem zwraca tę samą próbę (`200`), a nowy klucz przy nierozstrzygniętej próbie daje `409`. Przyjmować wiarygodne powiadomienia, jeśli kanał działa.
+3. Po powrocie bramki opiekun API wykonuje [uzgodnienie](#uzgodnienie-dr). Dyżurny sprawdza odczyt wyniku u operatora, dostarczenie powiadomienia i zgodność historii. W staging symulator przyjmuje zlecenie na 12,00 PLN, gubi odpowiedź, a następnie przesyła ten sam wynik co odczyt kontrolny.
+
+**Zakończenie.** Potwierdzić obsługę obu kanałów, rozliczenie zaległych prób i jedno prawo na opłacone zamówienie. Dla konfliktów zablokować ponowne obciążenie i przekazać sprawę do wyjaśnienia. Odnotować osobno powrót łączności i zamknięcie ostatniej rozbieżności. Szacunek dla próby z symulatorem to do 5 min na reakcję i 15 min na kontrolę po przywróceniu bramki plus czas oczekiwania na operatora. Czas naprawy po stronie dostawcy i limity odczytów są do uzgodnienia. NFR-04 mierzymy w DR-01.
+
+<a name="uzgodnienie-dr"></a>
+
+### Wspólna procedura uzgadniania płatności
+
+Stosujemy propozycję [ADR-004](adr/ADR-004-platnosci.md), przebieg [SEQ-01](04_dane_i_logika.md#seq-01) i [kontrakt API-11](04_dane_i_logika.md#api-11).
+
+1. Po restarcie i okresowo API wybiera `UNKNOWN` oraz zaległe `PENDING`. Poza transakcją pyta o istniejącą próbę po `provider_transaction_id`, a przy jego braku po `payment_id`. Ponawia tylko odczyt z rosnącymi odstępami. Po wyczerpaniu limitu zgłasza sprawę. Brak wyniku pozostawia próbę otwartą. Odczyt i uwierzytelnione powiadomienie z API-11 trafiają do wspólnej kontroli.
+2. Zablokować najpierw zamówienie, potem próbę. Odczytać ponownie stan, sprawdzić referencje, kwotę, walutę i zgodność wyniku. Przy pierwszym zgodnym potwierdzeniu API zapisuje atomowo `CONFIRMED`, `PAID` i jedno `Rental`. [RI-02](04_dane_i_logika.md#ri-02) i unikalny `Rental.order_id` chronią przed podwójnym zapisem. Identyczna kopia zachowuje identyfikator i daty. Pierwsza zgodna odmowa daje `REJECTED` i `UNPAID` bez prawa.
+3. API-11 zwraca `204` po zatwierdzeniu lub rozpoznaniu kopii, `409` przy konflikcie bez zmiany rozliczenia i `503` po wycofaniu błędnego zapisu. Sprawdzić [sześć przypadków płatności](06_macierz_sledzenia.md#kontrola-platnosci), w tym równoczesny odczyt i powiadomienie.
+4. **Luka po utracie bazy.** Sama lista ocalałych prób pomija zlecenia utracone po ostatnim punkcie odtworzenia. W próbie porównać ją z wykazem symulatora za okres od tego punktu do wznowienia obsługi. W produkcji możliwość uzyskania takiego wykazu wymaga uzgodnienia z operatorem. Gdy nie można wykluczyć utraty zleceń, utrzymać blokadę nowych obciążeń w zagrożonym zakresie i zgłosić niepełne uzgodnienie. Dla nieznanego `payment_id` API-11 zwraca `404`. Wstrzymać ponowne zlecenia objęte luką i wyjaśnić brakujące powiązania przed dopuszczeniem ich do obsługi. Sam komunikat nie odtwarza zamówienia.
+5. Sprawdzić pierwotne `activated_at` i `expires_at`. **72 godziny biegną od pierwszej udanej zgody na odtworzenie.** Potwierdzenie płatności, jego kopia i wznowienie nie uruchamiają nowego okresu. Jeżeli w luce mogła zniknąć pierwsza zgoda, wstrzymać wydanie kolejnej do ustalenia pierwotnych dat. Źródło potwierdzenia u dostawcy odtwarzania i tryb wyjaśnienia są do uzgodnienia.
+
+[Matryca kontroli DR-01 i DR-02](06_macierz_sledzenia.md#kontrola-dr) wskazuje powiązane pomiary i oczekiwane wyniki.
