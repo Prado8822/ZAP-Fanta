@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="668" viewBox="0 0 960 668" role="img" aria-labelledby="title desc" lang="pl">
+  <title id="title">UI-01 · Oferta filmu Północny brzeg</title>
+  <desc id="desc">Zalogowany klient może zamówić wypożyczenie za 12 zł. Płatność następuje osobno. Dopiero pierwsza zgoda na odtworzenie rozpoczyna 72 godziny dostępu.</desc>
+  <defs>
+    <style>
+      text {font-family:Arial, sans-serif; fill:#112d3b; font-size:21px}
+      .strong {font-weight:700}
+      .small {font-size:18px}
+      .label {font-size:16px; font-weight:700; letter-spacing:1.6px}
+      .film {font-size:26px; font-weight:700}
+      .muted {fill:#486170}
+      .white {fill:#fff}
+      .sea {fill:#00675e}
+      .rust {fill:#a03325}
+      .panel {fill:#fff; stroke:#c9d8da; stroke-width:1.5}
+      .button {fill:#00675e}
+    </style>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#122d54"/><stop offset=".32" stop-color="#546a95"/>
+      <stop offset=".54" stop-color="#ef9473"/><stop offset=".69" stop-color="#ffe2a1"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#538e9c"/><stop offset=".55" stop-color="#0a506b"/><stop offset="1" stop-color="#07263c"/>
+    </linearGradient>
+    <clipPath id="crop"><rect width="300" height="420" rx="14"/></clipPath>
+    <g id="brzeg" clip-path="url(#crop)">
+      <rect width="300" height="420" fill="url(#sky)"/>
+      <path d="M0 128l75 8H0m300 56-94 5h94M12 181l71-4 30 4m30-30 52-5 34 5" fill="#ffcfb0" opacity=".48"/>
+      <circle cx="92" cy="220" r="52" fill="#ffe5ae"/>
+      <path d="M0 218l25-9 24 11 26 19 47 7 47 16H0" fill="#805878"/>
+      <path d="M0 231l54 15 13 9 55 10H0M300 226l-41 12-84 23h125" fill="#34496a"/>
+      <rect y="260" width="300" height="160" fill="url(#water)"/>
+      <path d="M48 264h94l-40 4 25 3-69 1 43-6M79 278h41l-35 3m-33 9h70l-26 4m-46 14 60 2-23 3m-33 12 48 5H64" fill="#ffd49e"/>
+      <path d="M0 278h44m93-6h44m-79 29h65m-83 43h70M6 323h27m82 54h57m-158-9h63m100-50h69" stroke="#92d3d4" stroke-width="2"/>
+      <path d="M300 208l-28 15-48 5-23 18-21 7-24 34 49-6 28 9 67-10Z" fill="#133753"/>
+      <path d="M188 164L19 207l169-25Z" fill="#fff5c3" opacity=".52"/>
+      <g id="latarnia">
+        <path d="M189 182h18l10 65-38 4Z" fill="#fff0ce"/>
+        <path d="M201 182h7l10 65-13 2Z" fill="#b1bbc1"/>
+        <path d="M186 201h25l2 14h-29Z" fill="#ca5038"/>
+        <path d="M193 248v-14a5 5 0 0 1 10 0v14M180 179h36v6h-36m4-22 14-13 14 13Z" fill="#092b45"/>
+        <path d="M188 164h20v15h-20Z" fill="#ffdf87" stroke="#102b46" stroke-width="3"/>
+        <path d="M198 151v-11m0 25v13" stroke="#102b46" stroke-width="2"/>
+      </g>
+      <path d="M300 239l-50 13-27-6-50 17-28 25-32 9 83-5 38 12 66-9Z" fill="#082940"/>
+      <path d="M300 292l-53 45-76 9-27 28-68 23L0 380v40h300Z" fill="#061f31"/>
+      <path d="M60 146q10-2 17 6 6-10 15-10m4-18q7 0 11 5 3-8 12-8m18 72q6-2 10 4 3-6 10-6" fill="none" stroke="#132e49" stroke-width="3"/>
+    </g>
+  </defs>
+  <rect width="960" height="668" fill="#f1f5f4"/>
+  <g id="nawigacja">
+    <rect width="960" height="80" fill="#0d293c"/>
+    <path d="M38 20h31l13 20-13 20H38z" fill="#68e2c3"/>
+    <path d="M51 29v22l17-11Z" fill="#0d293c"/>
+    <text x="94" y="52" class="white strong" style="font-size:34px">Fanta</text>
+    <text x="482" y="49" class="white">Katalog</text>
+    <text x="614" y="49" class="white">Moje wypożyczenia</text>
+    <path d="M481 77h74" stroke="#68e2c3" stroke-width="6"/>
+    <circle cx="898" cy="40" r="23" fill="#23465b"/>
+    <circle cx="898" cy="34" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>
+    <path d="M887 52a11 9 0 0 1 22 0" fill="none" stroke="#fff" stroke-width="2.5"/>
+  </g>
+  <g id="powrot">
+    <path d="M56 110l-10 10 10 10m-9-10h21" stroke="#00675e" stroke-width="3" fill="none"/>
+    <text x="82" y="127" class="sea strong">Wróć do katalogu</text>
+  </g>
+  <g id="oferta">
+    <rect x="34" y="153" width="892" height="476" rx="22" class="panel"/>
+    <g id="plakat" transform="translate(62 181)">
+      <use xlink:href="#brzeg"/>
+      <text x="150" y="59" text-anchor="middle" class="white strong" style="font-size:35px; letter-spacing:2px">PÓŁNOCNY</text>
+      <text x="151" y="99" text-anchor="middle" class="white strong" style="font-size:35px; letter-spacing:6px">BRZEG</text>
+    </g>
+    <text x="402" y="212" class="label sea">WYPOŻYCZENIE FILMU</text>
+    <text x="400" y="269" class="strong" style="font-size:46px">Północny brzeg</text>
+    <text x="402" y="306" class="muted" style="font-size:23px">Podróż wzdłuż wybrzeża.</text>
+    <path d="M402 337H894" stroke="#cfdddf" stroke-width="2"/>
+    <g id="cena">
+      <text x="402" y="387" class="strong">Cena wypożyczenia</text>
+      <text x="894" y="389" text-anchor="end" class="strong" style="font-size:34px">12,00 zł</text>
+    </g>
+    <g id="warunki">
+      <circle cx="418" cy="434" r="14" fill="none" stroke="#00675e" stroke-width="2.5"/>
+      <path d="M418 425v10l7 3" fill="none" stroke="#00675e" stroke-width="2.5"/>
+      <text x="446" y="441">Masz <tspan class="strong">72 godziny</tspan> od pierwszej zgody</text>
+      <text x="446" y="470">na odtworzenie filmu.</text>
+    </g>
+    <g id="zamowienie">
+      <rect x="402" y="501" width="492" height="64" rx="12" class="button"/>
+      <text x="648" y="541" class="white strong" text-anchor="middle" style="font-size:23px">Zamawiam za 12,00 zł</text>
+      <text x="648" y="597" class="muted" text-anchor="middle">Zapłacisz w następnym kroku.</text>
+    </g>
+  </g>
+  <text x="925" y="655" text-anchor="end" class="small muted">UI-01  ·  Dane przykładowe</text>
+</svg>
