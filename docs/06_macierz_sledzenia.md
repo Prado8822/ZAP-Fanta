@@ -210,6 +210,21 @@ Poniższe próby planujemy w [środowisku testowym](05_bezpieczenstwo_eksploatac
 | <a name="adr-003"></a>[ADR-003](adr/ADR-003-logowanie.md) · [§5.1](05_bezpieczenstwo_eksploatacja.md#sesja-logowania) | [FR-02](#wiersz-fr-02), [FR-06](#wiersz-fr-06), [NFR-06](#wiersz-nfr-06) | Sprawdzić zajęty login i próbę nadania roli redaktora ([GWT-12](02_wymagania.md#gwt-12), [GWT-24](02_wymagania.md#gwt-24)). W [próbach kontrolnych](05_bezpieczenstwo_eksploatacja.md#kontrola-logowania) odróżnić wylogowanie na jednym urządzeniu od blokady konta, porównać daty wypożyczenia i sprawdzić drugi składnik redaktora ([GWT-20](02_wymagania.md#gwt-20)). |
 | <a name="adr-004"></a>[ADR-004](adr/ADR-004-platnosci.md) · [C4-02](03_architektura.md#c4-02) | [FR-04](#wiersz-fr-04), [FR-09](#wiersz-fr-09), [RB-02](02_wymagania.md#rb-02) · [PROC-01](#powiazania-proc-01) | W [SEQ-01](04_dane_i_logika.md#seq-01) porównać skutek powiadomienia i odczytu stanu. [Próby kontrolne](#kontrola-platnosci) obejmują opóźnienie, konflikt i powtórzenie. |
 
+<a name="komponenty-api"></a>
+
+### C4-03 — kontrola komponentów API
+
+[Komponenty jednego API](03_architektura.md#c4-03) odpowiadają za poniższe operacje. Przypadki służą do przeglądu projektu i przyszłych testów. Dla [proponowanego stosu](03_architektura.md#stos) obowiązują [warunki pomiarów NFR](#powiazania-nfr).
+
+| Moduł i proces | Wymagania | Kontrakty | Przypadek kontrolny |
+|---|---|---|---|
+| Konto · [PROC-01](#powiazania-proc-01), [PROC-03](#powiazania-proc-03) | [FR-02](#wiersz-fr-02), [FR-06](#wiersz-fr-06), [NFR-06](#wiersz-nfr-06) | [API-02](04_dane_i_logika.md#api-02), [API-06](04_dane_i_logika.md#api-06), [API-10](04_dane_i_logika.md#api-10) | Rejestracja nie nadaje roli redaktora. Sprawdzić [drugi składnik i odwołanie sesji](05_bezpieczenstwo_eksploatacja.md#kontrola-logowania) także po zmianie węzła. |
+| Katalog · [PROC-01](#powiazania-proc-01), [PROC-03](#powiazania-proc-03) | [FR-01](#wiersz-fr-01), [NFR-01](#wiersz-nfr-01) | [API-01](04_dane_i_logika.md#api-01) | Po wycofaniu publikacji z powodu błędu zapisu wyszukiwanie nie zwraca nowej oferty. Zmierzyć p95 dla katalogu testowego. |
+| Zamówienie · [PROC-01](#powiazania-proc-01), [PROC-02](#powiazania-proc-02) | [FR-03](#wiersz-fr-03), [FR-09](#wiersz-fr-09), [NFR-05](#wiersz-nfr-05), [NFR-07](#wiersz-nfr-07) | [API-03](04_dane_i_logika.md#api-03), [API-09](04_dane_i_logika.md#api-09) | W [SEQ-01](04_dane_i_logika.md#seq-01) zmiana ceny blokuje zamówienie. [Filtr historii](#kontrola-rbac) nie ujawnia cudzych danych. Porównać termin przed wznowieniem i po nim. |
+| Płatność · [PROC-01](#powiazania-proc-01) | [FR-04](#wiersz-fr-04), [RB-02](02_wymagania.md#rb-02), [NFR-03](#wiersz-nfr-03), [NFR-04](#wiersz-nfr-04) | [API-04](04_dane_i_logika.md#api-04), [API-11](04_dane_i_logika.md#api-11) | W [SEQ-01](04_dane_i_logika.md#seq-01) odrzucić duplikat bez uwierzytelnienia operatora. [Zgodne powiadomienie i odczyt po restarcie](#kontrola-platnosci) dają jedno wypożyczenie bez aktywacji. |
+| Odtwarzanie · [PROC-02](#powiazania-proc-02) | [FR-05](#wiersz-fr-05), [FR-08](#wiersz-fr-08), [NFR-02](#wiersz-nfr-02) | [API-05](04_dane_i_logika.md#api-05), [API-08](04_dane_i_logika.md#api-08), [API-12](04_dane_i_logika.md#api-12) | W [SEQ-02](04_dane_i_logika.md#seq-02) odmowa przed aktywacją nie ustala dat. Cudze żądanie zatrzymania nie dociera do adaptera. W [chwili wygaśnięcia](#granica-czasu) nie można odnowić zgody. |
+| Redakcja · [PROC-03](#powiazania-proc-03) | [FR-07](#wiersz-fr-07), [NFR-06](#wiersz-nfr-06), [NFR-08](#wiersz-nfr-08) | [API-07](04_dane_i_logika.md#api-07) | W [SEQ-03](04_dane_i_logika.md#seq-03) klient nie może publikować nawet z pominięciem Web. Błąd zapisu zdarzenia wycofuje także ofertę i nowy film. |
+
 <a name="powiazania-dane-api"></a>
 
 ### Powiązania danych, sekwencji i API
@@ -335,6 +350,7 @@ Plan sprawdzenia [ADR-004](#adr-004) z symulatorem operatora. Dla każdej próby
 | Procesy z diagramem sekwencji | 3 z 3. [Sekwencje](#powiazania-sekwencji) obejmują płatność, kontrolę dostępu i publikację oferty. |
 | Historie Must Have z kontraktem API | [9 z 9](#powiazania-dane-api). Każda ma operację, dane i przypadki weryfikacji. |
 | Operacje API powiązane z wymaganiem Must Have | [12 z 12](04_dane_i_logika.md#kontrakty-api). API-10 uzupełnia logowanie, API-11 rozliczenie płatności, a API-12 kontrolę trwającego seansu. |
+| Operacje przypisane do komponentów API | [12 z 12](#komponenty-api) w sześciu modułach jednego API. |
 | Operacje API z decyzją dla każdej roli i przypadkiem odmowy | [12 z 12](05_bezpieczenstwo_eksploatacja.md#rbac). Łącznie 36 decyzji dla trzech ról. [Uprawnienie operatora](05_bezpieczenstwo_eksploatacja.md#operator-api-11) opisano osobno. |
 | NFR z progiem, modułem, celem, procesem i procedurą weryfikacji | [8 z 8](#powiazania-nfr) w pięciu charakterystykach. Pomiary zaplanowano na część 2. |
 | NFR powiązane ze szkicem architektury | 8 z 8. [Powiązania robocze](#powiazania-architektury) służą do dyskusji o projekcie. Potwierdzenie rozwiązań i pomiary pozostają do wykonania. |
